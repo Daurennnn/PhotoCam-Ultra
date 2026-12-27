@@ -82,8 +82,7 @@ object Help {
         "Merge into one focus-stacked DNG" to "Takes the sharpest parts from every frame and puts them into one RAW photo.",
         "Smooth exposure (holy grail)" to "At sunset the light changes a lot, and normal metering makes a timelapse flicker. This lets the brightness change only a little from photo to photo.",
         "Interval" to "Time from one photo to the next. Fast clouds: 2–5 s. Sunset: 5–10 s. Stars or shadows: 20–30 s. A finished video usually shows 25 photos per second.",
-        "Motion / lightning trigger|Sensitivity" to "High reacts to small movements and weak flashes, but also to leaves in the wind. Low needs a clear change.",
-        "NEX infrared timelapse" to "Older Sony NEX cameras can be released by infrared light. With a small IR emitter in the headphone or USB-C adapter, the phone becomes a timer for the camera.")
+        "Motion / lightning trigger|Sensitivity" to "High reacts to small movements and weak flashes, but also to leaves in the wind. Low needs a clear change.")
     fun setting(section: String, title: String): String? = settings["$section|$title"] ?: settings[title]
 }
 

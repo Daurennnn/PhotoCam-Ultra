@@ -19,7 +19,7 @@ All code is in `app/src/main/java/com/photocamultra`.
 | Merging | MergePlan (which exposures), Merge (MergeSession), Stackers (the methods), Align (lining up), Par (all cores) |
 | Colour | Looks (film recipes), FilmFx (grain, halation …), Luts (.cube files) |
 | Files | DngWriter, LJpeg (lossless packing), Storage, PhotoEdit (gallery edits, sharing), TimelapseVideo, Cleanup |
-| Other screens | SettingsActivity, FolderIcon, GalleryActivity (also the viewer and the capability report), SelfTestActivity, NexActivity, Crash |
+| Other screens | SettingsActivity, FolderIcon, GalleryActivity (also the viewer and the capability report), SelfTestActivity, Crash |
 | Settings | Prefs, Presets |
 
 ## Threads

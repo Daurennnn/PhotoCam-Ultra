@@ -356,8 +356,6 @@ brightness means lightning.
 
 **ND and long exposures** average many frames, so nothing burns out. `expS` in the file is the whole time.
 
-**Sony infrared remote** (`NexActivity`): old NEX cameras are released with an infrared code, played as sound through an LED on a headphone plug.
-
 ---
 
 ## 13. Screens, gallery and settings

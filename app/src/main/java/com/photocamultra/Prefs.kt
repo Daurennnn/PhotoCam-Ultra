@@ -93,7 +93,7 @@ fun settingsFile(ctx: Context, name: String = "photocam", old: String = "rawlab"
  */
 class Prefs(ctx: Context) {
     private val sp = settingsFile(ctx)
-    init { Look.app = ctx.applicationContext }
+    init { Look.app = ctx.applicationContext; if (java.io.File(ctx.dataDir, "shared_prefs/nex.xml").exists()) ctx.deleteSharedPreferences("nex") }          // left by a function that is gone
 
     private fun gi(k: String, d: Int) = sp.getInt(k, d)
     private fun si(k: String, v: Int) = sp.edit().putInt(k, v).apply()

@@ -8,7 +8,7 @@ GROUPS = [("Camera screen", "MainActivity OverlayView GlPreview Views FocusMap F
           ("Camera", "CameraController Lenses Frames Analyzer Tracker Faces Sounds Battery"),
           ("Merging", "MergePlan Merge Stackers Align Par"), ("Colour", "Looks FilmFx Luts"),
           ("Files", "DngWriter LJpeg Storage PhotoEdit TimelapseVideo Cleanup"),
-          ("Other screens", "SettingsActivity FolderIcon GalleryActivity SelfTestActivity NexActivity Crash"), ("Settings", "Prefs Presets")]
+          ("Other screens", "SettingsActivity FolderIcon GalleryActivity SelfTestActivity Crash"), ("Settings", "Prefs Presets")]
 DECL = re.compile(r"^(\s*)((?:(?:private|internal|override|inline|enum|data|abstract|open|sealed|protected|lateinit|const|@\w+(?:\([^)]*\))?)\s+)*)(class|object|interface|fun)\s+(?:<[^>]*>\s*)?([\w.<>]+)(.*)")
 
 def head(s):

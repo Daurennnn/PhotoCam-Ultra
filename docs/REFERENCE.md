@@ -8,7 +8,7 @@ this file, improve the comment in the code instead. For the ideas behind it, rea
 - **Merging**: [MergePlan](#mergeplankt) · [Merge](#mergekt) · [Stackers](#stackerskt) · [Align](#alignkt) · [Par](#parkt)
 - **Colour**: [Looks](#lookskt) · [FilmFx](#filmfxkt) · [Luts](#lutskt)
 - **Files**: [DngWriter](#dngwriterkt) · [LJpeg](#ljpegkt) · [Storage](#storagekt) · [PhotoEdit](#photoeditkt) · [TimelapseVideo](#timelapsevideokt) · [Cleanup](#cleanupkt)
-- **Other screens**: [SettingsActivity](#settingsactivitykt) · [FolderIcon](#foldericonkt) · [GalleryActivity](#galleryactivitykt) · [SelfTestActivity](#selftestactivitykt) · [NexActivity](#nexactivitykt) · [Crash](#crashkt)
+- **Other screens**: [SettingsActivity](#settingsactivitykt) · [FolderIcon](#foldericonkt) · [GalleryActivity](#galleryactivitykt) · [SelfTestActivity](#selftestactivitykt) · [Crash](#crashkt)
 - **Settings**: [Prefs](#prefskt) · [Presets](#presetskt)
 
 # Camera screen
@@ -340,11 +340,11 @@ this file, improve the comment in the code instead. For the ideas behind it, rea
 ## Help.kt
 
 - [`object Help`](../app/src/main/java/com/photocamultra/Help.kt#L12): Plain explanations behind the small question marks, and the short messages when something is picked.
-  - [`setting(section: String, title: String): String?`](../app/src/main/java/com/photocamultra/Help.kt#L87)
-- [`helpDialog(ctx: Context, title: String, text: String)`](../app/src/main/java/com/photocamultra/Help.kt#L91): Explanation window: closes with Okay or a tap anywhere outside it.
-- [`class HelpMark(ctx: Context) : Drawable()`](../app/src/main/java/com/photocamultra/Help.kt#L100): Small round question mark.
-- [`class DriveIcon(ctx: Context, private val d: Drive, color: Int) : Drawable()`](../app/src/main/java/com/photocamultra/Help.kt#L114): Simple line picture for every drive mode.
-- [`class MenuTab(ctx: Context) : View(ctx)`](../app/src/main/java/com/photocamultra/Help.kt#L155): Arrow in the top middle of the button area: hides the two button rows, so the wheels get their space. A small tab above the edge.
+  - [`setting(section: String, title: String): String?`](../app/src/main/java/com/photocamultra/Help.kt#L86)
+- [`helpDialog(ctx: Context, title: String, text: String)`](../app/src/main/java/com/photocamultra/Help.kt#L90): Explanation window: closes with Okay or a tap anywhere outside it.
+- [`class HelpMark(ctx: Context) : Drawable()`](../app/src/main/java/com/photocamultra/Help.kt#L99): Small round question mark.
+- [`class DriveIcon(ctx: Context, private val d: Drive, color: Int) : Drawable()`](../app/src/main/java/com/photocamultra/Help.kt#L113): Simple line picture for every drive mode.
+- [`class MenuTab(ctx: Context) : View(ctx)`](../app/src/main/java/com/photocamultra/Help.kt#L154): Arrow in the top middle of the button area: hides the two button rows, so the wheels get their space. A small tab above the edge.
 
 # Camera
 
@@ -892,22 +892,6 @@ this file, improve the comment in the code instead. For the ideas behind it, rea
     - [`ifd(off: Int): Map<Int, Triple<Int, Long, Long>>`](../app/src/main/java/com/photocamultra/SelfTestActivity.kt#L285): tag → (type, count, value-or-offset)
   - [`exifExposure(b: ByteArray): Double?`](../app/src/main/java/com/photocamultra/SelfTestActivity.kt#L295)
   - [`checkDng(name: String, b: ByteArray, expect16: Boolean)`](../app/src/main/java/com/photocamultra/SelfTestActivity.kt#L303): Reads a DNG back and checks its structure and values.
-
-## NexActivity.kt
-
-- [`object SonyIr`](../app/src/main/java/com/photocamultra/NexActivity.kt#L31): Sony infrared remote signal made from audio. Two IR LEDs wired the opposite way round between the left and right channels of a headphone plug each light on one half of a 20 kHz wave, giving the 40 kHz carrier the camera expects.
-  - [`pcm(code: Int, repeats: Int = 3): ShortArray`](../app/src/main/java/com/photocamultra/NexActivity.kt#L38): 16-bit stereo PCM: the code sent [repeats] times in 45 ms frames, as a real remote does.
-  - [`play(code: Int)`](../app/src/main/java/com/photocamultra/NexActivity.kt#L63): Plays an infrared code as sound, for an LED in the headphone socket.
-- [`class NexActivity : Activity()`](../app/src/main/java/com/photocamultra/NexActivity.kt#L76): Timer for an old Sony camera, released through an infrared LED on the headphone output. Separate from the phone's own camera.
-  - [`toast(s: String)`](../app/src/main/java/com/photocamultra/NexActivity.kt#L203)
-  - [`fire()`](../app/src/main/java/com/photocamultra/NexActivity.kt#L206): Sends the infrared code of the Sony remote.
-  - [`updateSummary()`](../app/src/main/java/com/photocamultra/NexActivity.kt#L208)
-  - [`fmt(ms: Long): String`](../app/src/main/java/com/photocamultra/NexActivity.kt#L216)
-  - [`start()`](../app/src/main/java/com/photocamultra/NexActivity.kt#L218)
-  - [`stop(msg: String)`](../app/src/main/java/com/photocamultra/NexActivity.kt#L226)
-  - [`armSleep()`](../app/src/main/java/com/photocamultra/NexActivity.kt#L259)
-  - [`sleep()`](../app/src/main/java/com/photocamultra/NexActivity.kt#L260)
-  - [`wake()`](../app/src/main/java/com/photocamultra/NexActivity.kt#L264)
 
 ## Crash.kt
 

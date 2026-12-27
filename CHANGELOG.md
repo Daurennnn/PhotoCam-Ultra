@@ -2,6 +2,10 @@
 
 What changed for people who use the app. Newest first. Before 0.69 the app was called RAW Lab, in 0.69 and 0.70 PhotoCam Pro.
 
+## 0.72
+
+- Removed: the infrared timelapse for old Sony NEX cameras.
+
 ## 0.71
 
 - New name: PhotoCam Ultra. Photos go to Pictures/PhotoCam Ultra and start with `PCU_`. Settings are kept, older photos stay where they are.

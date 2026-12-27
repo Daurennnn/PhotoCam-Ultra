@@ -768,8 +768,6 @@ class SettingsActivity : Activity() {
             }
             "Tools" -> {
         section("Tools")
-        action("NEX-5N timelapse (infrared)", { "Fires a Sony camera through a USB-C headphone adapter and a DIY IR plug" }) {
-            startActivity(Intent(this, NexActivity::class.java)) }
         action("Run self-test", { "Tests every lens, RAW files, merges, speed and memory, then gives a report to share" }) {
             startActivity(Intent(this, SelfTestActivity::class.java)) }
         action("Error log", { Crash.history(this).size.let { if (it == 0) "No errors so far" else if (it == 1) "1 report" else "$it reports" } }) { startActivity(Intent(this, ErrorLogActivity::class.java)) }
