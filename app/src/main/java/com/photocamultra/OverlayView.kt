@@ -17,7 +17,9 @@ class OverlayView(ctx: Context) : View(ctx) {
     var zoomLabel = ""
     var showHist = true
     var showLevel = true
-    var focusPoint: PointF? = null
+    /** A focus point or the focus zoom has come or gone: the AF points and their button depend on both. */
+    var onFocusShown: (() -> Unit)? = null
+    var focusPoint: PointF? = null; set(v) { val was = field == null; field = v; if (was != (v == null)) onFocusShown?.invoke() }
     /** true while the focus square is being dragged */
     var focusDragging = false
     /** Separate spot-metering point (null = metering follows the focus square). */
@@ -101,7 +103,7 @@ class OverlayView(ctx: Context) : View(ctx) {
     var nativeAspect = 4f / 3f
     /** Height of the top bar drawn over the preview; keeps the histogram and status text below it. */
     var topInset = 0f
-    var magLabel: String? = null
+    var magLabel: String? = null; set(v) { val was = field == null; field = v; if (was != (v == null)) onFocusShown?.invoke() }
     /** Dazz-style frame (true) or the preview itself is zoomed (false). */
     var cropFrame = true
     private var hist: IntArray? = null

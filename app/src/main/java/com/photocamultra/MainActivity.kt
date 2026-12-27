@@ -389,6 +389,7 @@ class MainActivity : Activity(), CameraController.Listener {
         // Top right, only while battery saving is on: tap to turn it off.
         ecoBtn = EcoButton(this).apply { visibility = View.GONE; setOnClickListener { prefs.eco = false; applyEco(); toast("Battery saving is off") } }
         previewFrame.addView(ecoBtn, FrameLayout.LayoutParams(dp(30f).toInt(), dp(30f).toInt(), Gravity.TOP or Gravity.END).apply { rightMargin = dp(8f).toInt() })
+        overlay.onFocusShown = { if (::afBtn.isInitialized && ::dotBtn.isInitialized) nameAf() }
         // Same place, in AF-C Wide: AF points on / off. Never both: battery saving switches the points off.
         dotBtn = DotButton(this).apply { visibility = View.GONE; setOnClickListener { prefs.afDots = !prefs.afDots; nameAf(); toast(if (prefs.afDots) "AF points on" else "AF points off") } }
         previewFrame.addView(dotBtn, FrameLayout.LayoutParams(dp(30f).toInt(), dp(30f).toInt(), Gravity.TOP or Gravity.END).apply { rightMargin = dp(8f).toInt() })
@@ -534,8 +535,8 @@ class MainActivity : Activity(), CameraController.Listener {
     private fun nameAf() {
         afBtn.text = when (cam.focusMode) { 1 -> "AF-S"; 2 -> "MF"; 3 -> "AF-T"
             else -> "AF-C" + if (overlay.focusPoint != null) " Spot" else when (prefs.focusArea) { 0 -> " Center"; 2 -> " Face"; else -> " Wide" } }
-        // Wide area: small squares show which places are sharp.
-        val wide = cam.focusMode == 0 && prefs.focusArea == 1 && overlay.focusPoint == null && !prefs.eco && lenses.getOrNull(lensIdx)?.canFocus != false
+        // AF points, and the button for them, only where they can be drawn: AF-C Wide without a point of your own and without focus zoom.
+        val wide = cam.focusMode == 0 && prefs.focusArea == 1 && overlay.focusPoint == null && overlay.magLabel == null && !prefs.eco && cam.analysisRunning && lenses.getOrNull(lensIdx)?.canFocus != false
         val dots = wide && prefs.afDots
         dotBtn.on = prefs.afDots; dotBtn.visibility = if (wide) View.VISIBLE else View.GONE
         val room = if (wide || prefs.eco) dp(34f) else 0f; if (overlay.statusRight != room) { overlay.statusRight = room; overlay.invalidate() }

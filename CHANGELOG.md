@@ -5,6 +5,7 @@ What changed for people who use the app. Newest first. Before 0.69 the app was c
 ## 0.72
 
 - Removed: the infrared timelapse for old Sony NEX cameras.
+- The button for the AF points only appears where they can be shown: in AF-C Wide, not during focus zoom or with a point of your own.
 
 ## 0.71
 
