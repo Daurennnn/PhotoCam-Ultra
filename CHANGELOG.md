@@ -6,6 +6,7 @@ What changed for people who use the app. Newest first. Before 0.69 the app was c
 
 - Changing lenses: the camera stays open when the next lens belongs to the same multi-camera. The capability report shows how long the last changes took.
 - When another app takes the camera, it comes back by itself. After an error of the camera or a stopped live picture it is started again.
+- Fixed: the app could close without a message when the lens was changed at an unlucky moment.
 - Phones that can't deliver RAW next to the live picture get JPGs instead of an error.
 - The gallery list can't be lost any more when the phone switches off while saving. Photos that don't fit on a full storage leave no broken files.
 - The code is sorted into folders, every function is explained, and there is a list of all settings.

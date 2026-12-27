@@ -54,6 +54,7 @@ class WheelView(ctx: Context) : View(ctx) {
     private val small = Paint(Paint.ANTI_ALIAS_FLAG).apply { color = 0xAAFFFFFF.toInt(); textSize = dp(9.5f); textAlign = Paint.Align.CENTER }
     private val ttl = Paint(Paint.ANTI_ALIAS_FLAG).apply { color = Theme.alpha(Theme.soft, 0xCC); textSize = dp(10f) }
 
+    /** Moves to a value without animation and without telling the listener. */
     fun setIndex(i: Int) {
         index = i.coerceIn(0, max(0, labels.size - 1)); pos = index * spacing; scroller.forceFinished(true); invalidate()
     }
@@ -619,6 +620,7 @@ class LensScroller(ctx: Context) : View(ctx) {
     private val txtSel = Paint(Paint.ANTI_ALIAS_FLAG).apply { color = Theme.accent; textSize = dp(13f); textAlign = Paint.Align.CENTER; typeface = Typeface.DEFAULT_BOLD }
     private val maxPos get() = max(0f, (labels.size - 1) * spacing)
 
+    /** Moves to a value without animation and without telling the listener. */
     fun setIndex(i: Int) { index = i.coerceIn(0, max(0, labels.size - 1)); shown = index; pos = index * spacing; scroller.forceFinished(true); invalidate() }
 
     /** The number closest to the middle. */

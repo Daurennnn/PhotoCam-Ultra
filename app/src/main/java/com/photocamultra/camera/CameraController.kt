@@ -312,6 +312,7 @@ class CameraController(private val ctx: Context, private val prefs: Prefs, priva
                 val o = lastOpen ?: return; unwatch(); handler.postDelayed({ if (device == null && lastOpen === o) open(o.first, o.second, o.third) }, if (SystemClock.elapsedRealtime() - from < 300) 1500 else 300) } }
         lostWatch = cb; runCatching { manager.registerAvailabilityCallback(cb, handler) }
     }
+    /** Ends [watch]. */
     private fun unwatch() { lostWatch?.let { runCatching { manager.unregisterAvailabilityCallback(it) } }; lostWatch = null }
 
     /** Closes the camera. */
@@ -330,7 +331,8 @@ class CameraController(private val ctx: Context, private val prefs: Prefs, priva
         val r = rawReader; val j = jpegReader; val a = anaReader
         rawReader = null; jpegReader = null; anaReader = null
         io.execute { r?.close(); j?.close() }
-        a?.close()
+        // On the thread that reads its pictures: closing it while one is being read would crash the whole app.
+        a?.let { r -> anaHandler.post { r.close() } }
         previewSurface?.release(); previewSurface = null
     }
 
@@ -372,7 +374,7 @@ class CameraController(private val ctx: Context, private val prefs: Prefs, priva
                 if (token != openToken) { s.close(); return }
                 session = s; analysisActive = withAna; jpegActive = jpegOn
                 if (!jpegOn && jpegReader != null) post { l.onMessage("This lens can't save RAW and JPG together here: saving RAW only") }
-                updatePreviewInternal(); seenResults = resultCount; handler.removeCallbacks(watchdog); handler.postDelayed(watchdog, 6000)
+                updatePreviewInternal(); seenResults = resultCount; handler.removeCallbacks(watchdog); handler.postDelayed(watchdog, 8000)
                 post { if (token == openToken) l.onCameraReady(ln, withAna) }
             }
             override fun onConfigureFailed(s: CameraCaptureSession) {
@@ -617,11 +619,11 @@ class CameraController(private val ctx: Context, private val prefs: Prefs, priva
     private val watchdog: Runnable = object : Runnable { override fun run() {
         val o = lastOpen
         if (session != null && o != null) {
-            if (resultCount == seenResults && !busy && seq == null && pending.isEmpty() && mode != ExpMode.M) { if (stalls++ < 3) { Crash.note("live picture stopped, camera started again", IllegalStateException("no frames for 6 s on ${o.first.label}")); open(o.first, o.second, o.third); return } }
+            if (resultCount == seenResults && !busy && seq == null && pending.isEmpty() && mode != ExpMode.M) { if (stalls++ < 3) { Crash.note("live picture stopped, camera started again", IllegalStateException("no frames for 8 s on ${o.first.label}")); open(o.first, o.second, o.third); return } }
             else if (resultCount != seenResults) stalls = 0
             seenResults = resultCount
         }
-        handler.postDelayed(this, 6000)
+        handler.postDelayed(this, 8000)
     } }
 
     private val previewCb = object : CameraCaptureSession.CaptureCallback() {

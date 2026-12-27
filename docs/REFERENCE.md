@@ -232,67 +232,67 @@ this file, improve the comment in the code instead. For the ideas behind it, rea
 - [`object Haptics`](../app/src/main/java/com/photocamultra/screen/Views.kt#L21): All vibration goes through here (Settings → Vibration).
 - [`View.buzz(c: Int): Boolean`](../app/src/main/java/com/photocamultra/screen/Views.kt#L23): A short vibration, unless it is switched off.
 - [`class WheelView(ctx: Context) : View(ctx)`](../app/src/main/java/com/photocamultra/screen/Views.kt#L26): Horizontal ruler-style scroll wheel.
-  - [`setIndex(i: Int)`](../app/src/main/java/com/photocamultra/screen/Views.kt#L57)
-  - [`updateIndex()`](../app/src/main/java/com/photocamultra/screen/Views.kt#L64): Position under the middle mark after a movement; ticks when it changes.
-  - [`snap()`](../app/src/main/java/com/photocamultra/screen/Views.kt#L115): Glides to the nearest value.
-  - [`onInitializeAccessibilityNodeInfo(n: android.view.accessibility.AccessibilityNodeInfo)`](../app/src/main/java/com/photocamultra/screen/Views.kt#L132): For screen readers: works like a slider, one step per swipe up or down.
-- [`fitText(t: String, p: Paint, maxW: Float): String`](../app/src/main/java/com/photocamultra/screen/Views.kt#L178): Shortens text with "…" to fit a width.
-- [`class ShutterButton(ctx: Context) : View(ctx)`](../app/src/main/java/com/photocamultra/screen/Views.kt#L186): The shutter: tap, or hold for a burst. The ring around it shows progress.
-- [`View.squishy(scale: Float = 0.92f)`](../app/src/main/java/com/photocamultra/screen/Views.kt#L222): Gentle press feedback: scales the view down a little while pressed.
-  - [`anim(s: Float, d: Long)`](../app/src/main/java/com/photocamultra/screen/Views.kt#L225): Shrinks or grows the button smoothly.
-- [`class WbPadView(ctx: Context) : View(ctx)`](../app/src/main/java/com/photocamultra/screen/Views.kt#L236): White balance pad: x = temperature (2000–10000 K), y = tint (green at top, magenta at bottom).
-    - [`kToX(k: Int): Float`](../app/src/main/java/com/photocamultra/screen/Views.kt#L251): Mired scale feels even across the range.
-  - [`set(k: Int, t: Int)`](../app/src/main/java/com/photocamultra/screen/Views.kt#L256): Shows these values without telling the listener.
-- [`class SleepView(ctx: Context) : View(ctx)`](../app/src/main/java/com/photocamultra/screen/Views.kt#L301): Black "sleep" screen for long timelapses: OLED pixels off, tiny dim status text that moves now and then (no burn-in), and a small slide-to-wake control. All other touches are swallowed.
-  - [`trackLeft()`](../app/src/main/java/com/photocamultra/screen/Views.kt#L314): Left edge of the wake-up slider.
-  - [`trackTop()`](../app/src/main/java/com/photocamultra/screen/Views.kt#L316): Top edge of the wake-up slider.
-  - [`reset()`](../app/src/main/java/com/photocamultra/screen/Views.kt#L319): Slider back to the start.
-- [`class Mi(val text: String, val selected: Boolean = false, val sub: List<Mi>? = null,`](../app/src/main/java/com/photocamultra/screen/Views.kt#L347): One row of a themed menu. sub = a small side menu that opens next to this row.
-- [`colorDotText(name: String, color: Int, dotSize: Float = 1.25f): CharSequence`](../app/src/main/java/com/photocamultra/screen/Views.kt#L351): "● Name" with the dot and the text in [color] (theme colour picker).
-- [`object Theme`](../app/src/main/java/com/photocamultra/screen/Views.kt#L358): App accent colour (settings → Theme colour). Read once per screen; screens recreate when it changes.
-  - [`load(ctx: Context)`](../app/src/main/java/com/photocamultra/screen/Views.kt#L369): Corner style factor: 1 rounded, 0.4 slightly rounded, 0 straight.
-  - [`r(px: Float)`](../app/src/main/java/com/photocamultra/screen/Views.kt#L379): A corner radius after the corner style.
-  - [`mix(a: Int, b: Int, t: Float): Int`](../app/src/main/java/com/photocamultra/screen/Views.kt#L381): Colour between two colours.
-  - [`alpha(c: Int, a: Int)`](../app/src/main/java/com/photocamultra/screen/Views.kt#L392): Same colour with alpha.
-  - [`a(alpha: Int)`](../app/src/main/java/com/photocamultra/screen/Views.kt#L394): Accent with a given alpha (0–255).
-- [`menuCardBase(ctx: Context): android.graphics.drawable.GradientDrawable`](../app/src/main/java/com/photocamultra/screen/Views.kt#L399): Background of menus: colour, border, corners.
-- [`menuCard(ctx: Context, bar: Boolean = false): android.graphics.drawable.Drawable`](../app/src/main/java/com/photocamultra/screen/Views.kt#L404): Menu card background; with bar = a bold theme-coloured line down the left side.
-- [`themedMenu(anchor: View, items: List<Mi>, title: String? = null, keepClear: View? = null): android.widget.PopupWindow`](../app/src/main/java/com/photocamultra/screen/Views.kt#L422): Menu in the app's own style: dark rounded card, white rows, the selected row in the accent colour, no bullets. A row with a sub-menu opens it beside the row (straight away if that row is already selected). Both cards live in one full-screen transparent window; tapping outside closes everything.
-  - [`openSub(row: View, sub: List<Mi>)`](../app/src/main/java/com/photocamultra/screen/Views.kt#L453): Opens a submenu to the right of its row.
-  - [`place()`](../app/src/main/java/com/photocamultra/screen/Views.kt#L493): Next to the button in any orientation: the turned menu's on-screen rectangle (width and height swap at 90°/270°) goes below the button, or above it when there's no room, kept inside the screen.
-- [`splitFirst(items: List<Mi>)`](../app/src/main/java/com/photocamultra/screen/Views.kt#L540): Puts a dividing line after a neutral first choice (Off, None, Auto, Standard …).
-- [`divider(ctx: Context)`](../app/src/main/java/com/photocamultra/screen/Views.kt#L543): Thin line between menu entries.
-- [`dividerLp(ctx: Context)`](../app/src/main/java/com/photocamultra/screen/Views.kt#L545): Size and margins of that line.
-- [`menuRow(ctx: Context, m: Mi)`](../app/src/main/java/com/photocamultra/screen/Views.kt#L549): One line of a menu, with icon, text and mark.
-- [`dropdown(anchor: View, items: List<String>, checked: Int = -1, title: String? = null, keepClear: View? = null, onPick: (Int) -> Unit)`](../app/src/main/java/com/photocamultra/screen/Views.kt#L574): Simple list in the themed style. checked = the selected row (-1 = none).
-- [`class LensScroller(ctx: Context) : View(ctx)`](../app/src/main/java/com/photocamultra/screen/Views.kt#L582): Horizontal lens strip: drag or fling to scroll, snaps to a lens, selects it when it settles. Tapping a lens also selects it. The selected lens sits in the middle inside a yellow circle.
-  - [`class Spot(var x: Float, var s: Float)`](../app/src/main/java/com/photocamultra/screen/Views.kt#L585): Where every number is drawn now (distance from the middle, size 0..1). It glides to its place, so a new number spreads the others apart.
-  - [`setItems(l: List<String>, crop: List<Boolean>, k: List<String>, at: Int)`](../app/src/main/java/com/photocamultra/screen/Views.kt#L588): New list at once, with [at] in the middle; [k] names the entries, so the ones that stay move instead of jumping.
-  - [`setIndex(i: Int)`](../app/src/main/java/com/photocamultra/screen/Views.kt#L622)
-  - [`nearest()`](../app/src/main/java/com/photocamultra/screen/Views.kt#L625): The number closest to the middle.
-  - [`settle()`](../app/src/main/java/com/photocamultra/screen/Views.kt#L628): Glides to the nearest number, then selects it.
-  - [`onInitializeAccessibilityNodeInfo(n: android.view.accessibility.AccessibilityNodeInfo)`](../app/src/main/java/com/photocamultra/screen/Views.kt#L673): For screen readers: works like a slider, one step per swipe up or down.
-- [`class FlipButton(ctx: Context) : View(ctx)`](../app/src/main/java/com/photocamultra/screen/Views.kt#L707): Round flip button (front / back camera) with a simple two-arrow glyph.
-- [`class ResetButton(ctx: Context) : View(ctx)`](../app/src/main/java/com/photocamultra/screen/Views.kt#L735): Back to the default shooting setup.
-- [`class LookButton(ctx: Context) : View(ctx)`](../app/src/main/java/com/photocamultra/screen/Views.kt#L755): Round "colour looks" button: a dotted circle, a ring and a solid circle overlapping.
-- [`android.app.Activity.pill(text: String, long: Boolean = false)`](../app/src/main/java/com/photocamultra/screen/Views.kt#L782): Short message in the app's style: a dark pill with a thin accent edge, near the top. Replaces Android toasts.
-- [`themedEdit(ctx: Context, value: String = "", hint: String? = null): android.widget.EditText`](../app/src/main/java/com/photocamultra/screen/Views.kt#L802): Text field styled for the dark dialogs.
-- [`themedDialog(ctx: Context, title: String, message: String? = null, content: View? = null, ok: String = "OK",`](../app/src/main/java/com/photocamultra/screen/Views.kt#L809): Dialog in the app's style: dark rounded card, white title, accent (or red) action and a plain Cancel.
-  - [`b(t: String, color: Int, bold: Boolean, f: () -> Unit)`](../app/src/main/java/com/photocamultra/screen/Views.kt#L822): A dialog button.
-- [`android.app.Activity.screenHeader(title: String, sub: String? = null): View`](../app/src/main/java/com/photocamultra/screen/Views.kt#L838): Screen header used by every secondary screen: back arrow and title (same as Settings).
-- [`class PresetIcon(ctx: Context) : View(ctx)`](../app/src/main/java/com/photocamultra/screen/Views.kt#L850): Bookmark outline: the shooting-presets button.
-  - [`onMeasure(w: Int, h: Int)`](../app/src/main/java/com/photocamultra/screen/Views.kt#L857): A plain View would take all the height it's offered in the top bar: keep it button-sized.
-  - [`onDraw(c: Canvas)`](../app/src/main/java/com/photocamultra/screen/Views.kt#L859): Three sliders with a bookmark over the right end of the upper two. Drawn on a 440 × 410 grid.
-- [`class ScrubList(ctx: Context) : View(ctx)`](../app/src/main/java/com/photocamultra/screen/Views.kt#L877): Options of a held button, listed along the long side of the phone from the top bar down, beside the finger. Labels stay upright: a normal list in portrait, a ruler (staggered when the names are long) in landscape.
-  - [`open(labels: List<String>, sel: Int, start: Float, end: Float, sideEdge: Float, up: Boolean)`](../app/src/main/java/com/photocamultra/screen/Views.kt#L888): From [start] away to [end]; [up] = towards the top. [sideEdge]: where the card starts (its right edge when up).
-  - [`indexAt(y: Float, now: Int, start: Int): Int`](../app/src/main/java/com/photocamultra/screen/Views.kt#L895): Option level with [y]; a little stickiness around [now] stops flicker. Back at the button: [start] (no change).
-- [`class AssistButton(ctx: Context) : View(ctx)`](../app/src/main/java/com/photocamultra/screen/Views.kt#L943): Zoom-assist button: a ring with a small focus frame inside.
-- [`class DottedText(ctx: Context) : android.widget.TextView(ctx)`](../app/src/main/java/com/photocamultra/screen/Views.kt#L965): Text with an optional faint dotted underline (marks personal filters).
-- [`class ZoomView(ctx: Context) : View(ctx)`](../app/src/main/java/com/photocamultra/screen/Views.kt#L983): Photo with pinch zoom, double-tap zoom and panning. A flick at normal size and a long press are reported to the owner.
-  - [`setPhoto(b: Bitmap?)`](../app/src/main/java/com/photocamultra/screen/Views.kt#L995): Shows a photo, fitted to the screen.
-  - [`fit(b: Bitmap)`](../app/src/main/java/com/photocamultra/screen/Views.kt#L998): Places the picture so that all of it is visible.
-  - [`clamp()`](../app/src/main/java/com/photocamultra/screen/Views.kt#L1000): Keeps the photo from being pushed off the screen.
-  - [`zoomTo(s: Float, fx: Float, fy: Float)`](../app/src/main/java/com/photocamultra/screen/Views.kt#L1006): Zooms so that the point under the fingers stays there.
+  - [`setIndex(i: Int)`](../app/src/main/java/com/photocamultra/screen/Views.kt#L58): Moves to a value without animation and without telling the listener.
+  - [`updateIndex()`](../app/src/main/java/com/photocamultra/screen/Views.kt#L65): Position under the middle mark after a movement; ticks when it changes.
+  - [`snap()`](../app/src/main/java/com/photocamultra/screen/Views.kt#L116): Glides to the nearest value.
+  - [`onInitializeAccessibilityNodeInfo(n: android.view.accessibility.AccessibilityNodeInfo)`](../app/src/main/java/com/photocamultra/screen/Views.kt#L133): For screen readers: works like a slider, one step per swipe up or down.
+- [`fitText(t: String, p: Paint, maxW: Float): String`](../app/src/main/java/com/photocamultra/screen/Views.kt#L179): Shortens text with "…" to fit a width.
+- [`class ShutterButton(ctx: Context) : View(ctx)`](../app/src/main/java/com/photocamultra/screen/Views.kt#L187): The shutter: tap, or hold for a burst. The ring around it shows progress.
+- [`View.squishy(scale: Float = 0.92f)`](../app/src/main/java/com/photocamultra/screen/Views.kt#L223): Gentle press feedback: scales the view down a little while pressed.
+  - [`anim(s: Float, d: Long)`](../app/src/main/java/com/photocamultra/screen/Views.kt#L226): Shrinks or grows the button smoothly.
+- [`class WbPadView(ctx: Context) : View(ctx)`](../app/src/main/java/com/photocamultra/screen/Views.kt#L237): White balance pad: x = temperature (2000–10000 K), y = tint (green at top, magenta at bottom).
+    - [`kToX(k: Int): Float`](../app/src/main/java/com/photocamultra/screen/Views.kt#L252): Mired scale feels even across the range.
+  - [`set(k: Int, t: Int)`](../app/src/main/java/com/photocamultra/screen/Views.kt#L257): Shows these values without telling the listener.
+- [`class SleepView(ctx: Context) : View(ctx)`](../app/src/main/java/com/photocamultra/screen/Views.kt#L302): Black "sleep" screen for long timelapses: OLED pixels off, tiny dim status text that moves now and then (no burn-in), and a small slide-to-wake control. All other touches are swallowed.
+  - [`trackLeft()`](../app/src/main/java/com/photocamultra/screen/Views.kt#L315): Left edge of the wake-up slider.
+  - [`trackTop()`](../app/src/main/java/com/photocamultra/screen/Views.kt#L317): Top edge of the wake-up slider.
+  - [`reset()`](../app/src/main/java/com/photocamultra/screen/Views.kt#L320): Slider back to the start.
+- [`class Mi(val text: String, val selected: Boolean = false, val sub: List<Mi>? = null,`](../app/src/main/java/com/photocamultra/screen/Views.kt#L348): One row of a themed menu. sub = a small side menu that opens next to this row.
+- [`colorDotText(name: String, color: Int, dotSize: Float = 1.25f): CharSequence`](../app/src/main/java/com/photocamultra/screen/Views.kt#L352): "● Name" with the dot and the text in [color] (theme colour picker).
+- [`object Theme`](../app/src/main/java/com/photocamultra/screen/Views.kt#L359): App accent colour (settings → Theme colour). Read once per screen; screens recreate when it changes.
+  - [`load(ctx: Context)`](../app/src/main/java/com/photocamultra/screen/Views.kt#L370): Corner style factor: 1 rounded, 0.4 slightly rounded, 0 straight.
+  - [`r(px: Float)`](../app/src/main/java/com/photocamultra/screen/Views.kt#L380): A corner radius after the corner style.
+  - [`mix(a: Int, b: Int, t: Float): Int`](../app/src/main/java/com/photocamultra/screen/Views.kt#L382): Colour between two colours.
+  - [`alpha(c: Int, a: Int)`](../app/src/main/java/com/photocamultra/screen/Views.kt#L393): Same colour with alpha.
+  - [`a(alpha: Int)`](../app/src/main/java/com/photocamultra/screen/Views.kt#L395): Accent with a given alpha (0–255).
+- [`menuCardBase(ctx: Context): android.graphics.drawable.GradientDrawable`](../app/src/main/java/com/photocamultra/screen/Views.kt#L400): Background of menus: colour, border, corners.
+- [`menuCard(ctx: Context, bar: Boolean = false): android.graphics.drawable.Drawable`](../app/src/main/java/com/photocamultra/screen/Views.kt#L405): Menu card background; with bar = a bold theme-coloured line down the left side.
+- [`themedMenu(anchor: View, items: List<Mi>, title: String? = null, keepClear: View? = null): android.widget.PopupWindow`](../app/src/main/java/com/photocamultra/screen/Views.kt#L423): Menu in the app's own style: dark rounded card, white rows, the selected row in the accent colour, no bullets. A row with a sub-menu opens it beside the row (straight away if that row is already selected). Both cards live in one full-screen transparent window; tapping outside closes everything.
+  - [`openSub(row: View, sub: List<Mi>)`](../app/src/main/java/com/photocamultra/screen/Views.kt#L454): Opens a submenu to the right of its row.
+  - [`place()`](../app/src/main/java/com/photocamultra/screen/Views.kt#L494): Next to the button in any orientation: the turned menu's on-screen rectangle (width and height swap at 90°/270°) goes below the button, or above it when there's no room, kept inside the screen.
+- [`splitFirst(items: List<Mi>)`](../app/src/main/java/com/photocamultra/screen/Views.kt#L541): Puts a dividing line after a neutral first choice (Off, None, Auto, Standard …).
+- [`divider(ctx: Context)`](../app/src/main/java/com/photocamultra/screen/Views.kt#L544): Thin line between menu entries.
+- [`dividerLp(ctx: Context)`](../app/src/main/java/com/photocamultra/screen/Views.kt#L546): Size and margins of that line.
+- [`menuRow(ctx: Context, m: Mi)`](../app/src/main/java/com/photocamultra/screen/Views.kt#L550): One line of a menu, with icon, text and mark.
+- [`dropdown(anchor: View, items: List<String>, checked: Int = -1, title: String? = null, keepClear: View? = null, onPick: (Int) -> Unit)`](../app/src/main/java/com/photocamultra/screen/Views.kt#L575): Simple list in the themed style. checked = the selected row (-1 = none).
+- [`class LensScroller(ctx: Context) : View(ctx)`](../app/src/main/java/com/photocamultra/screen/Views.kt#L583): Horizontal lens strip: drag or fling to scroll, snaps to a lens, selects it when it settles. Tapping a lens also selects it. The selected lens sits in the middle inside a yellow circle.
+  - [`class Spot(var x: Float, var s: Float)`](../app/src/main/java/com/photocamultra/screen/Views.kt#L586): Where every number is drawn now (distance from the middle, size 0..1). It glides to its place, so a new number spreads the others apart.
+  - [`setItems(l: List<String>, crop: List<Boolean>, k: List<String>, at: Int)`](../app/src/main/java/com/photocamultra/screen/Views.kt#L589): New list at once, with [at] in the middle; [k] names the entries, so the ones that stay move instead of jumping.
+  - [`setIndex(i: Int)`](../app/src/main/java/com/photocamultra/screen/Views.kt#L624): Moves to a value without animation and without telling the listener.
+  - [`nearest()`](../app/src/main/java/com/photocamultra/screen/Views.kt#L627): The number closest to the middle.
+  - [`settle()`](../app/src/main/java/com/photocamultra/screen/Views.kt#L630): Glides to the nearest number, then selects it.
+  - [`onInitializeAccessibilityNodeInfo(n: android.view.accessibility.AccessibilityNodeInfo)`](../app/src/main/java/com/photocamultra/screen/Views.kt#L675): For screen readers: works like a slider, one step per swipe up or down.
+- [`class FlipButton(ctx: Context) : View(ctx)`](../app/src/main/java/com/photocamultra/screen/Views.kt#L709): Round flip button (front / back camera) with a simple two-arrow glyph.
+- [`class ResetButton(ctx: Context) : View(ctx)`](../app/src/main/java/com/photocamultra/screen/Views.kt#L737): Back to the default shooting setup.
+- [`class LookButton(ctx: Context) : View(ctx)`](../app/src/main/java/com/photocamultra/screen/Views.kt#L757): Round "colour looks" button: a dotted circle, a ring and a solid circle overlapping.
+- [`android.app.Activity.pill(text: String, long: Boolean = false)`](../app/src/main/java/com/photocamultra/screen/Views.kt#L784): Short message in the app's style: a dark pill with a thin accent edge, near the top. Replaces Android toasts.
+- [`themedEdit(ctx: Context, value: String = "", hint: String? = null): android.widget.EditText`](../app/src/main/java/com/photocamultra/screen/Views.kt#L804): Text field styled for the dark dialogs.
+- [`themedDialog(ctx: Context, title: String, message: String? = null, content: View? = null, ok: String = "OK",`](../app/src/main/java/com/photocamultra/screen/Views.kt#L811): Dialog in the app's style: dark rounded card, white title, accent (or red) action and a plain Cancel.
+  - [`b(t: String, color: Int, bold: Boolean, f: () -> Unit)`](../app/src/main/java/com/photocamultra/screen/Views.kt#L824): A dialog button.
+- [`android.app.Activity.screenHeader(title: String, sub: String? = null): View`](../app/src/main/java/com/photocamultra/screen/Views.kt#L840): Screen header used by every secondary screen: back arrow and title (same as Settings).
+- [`class PresetIcon(ctx: Context) : View(ctx)`](../app/src/main/java/com/photocamultra/screen/Views.kt#L852): Bookmark outline: the shooting-presets button.
+  - [`onMeasure(w: Int, h: Int)`](../app/src/main/java/com/photocamultra/screen/Views.kt#L859): A plain View would take all the height it's offered in the top bar: keep it button-sized.
+  - [`onDraw(c: Canvas)`](../app/src/main/java/com/photocamultra/screen/Views.kt#L861): Three sliders with a bookmark over the right end of the upper two. Drawn on a 440 × 410 grid.
+- [`class ScrubList(ctx: Context) : View(ctx)`](../app/src/main/java/com/photocamultra/screen/Views.kt#L879): Options of a held button, listed along the long side of the phone from the top bar down, beside the finger. Labels stay upright: a normal list in portrait, a ruler (staggered when the names are long) in landscape.
+  - [`open(labels: List<String>, sel: Int, start: Float, end: Float, sideEdge: Float, up: Boolean)`](../app/src/main/java/com/photocamultra/screen/Views.kt#L890): From [start] away to [end]; [up] = towards the top. [sideEdge]: where the card starts (its right edge when up).
+  - [`indexAt(y: Float, now: Int, start: Int): Int`](../app/src/main/java/com/photocamultra/screen/Views.kt#L897): Option level with [y]; a little stickiness around [now] stops flicker. Back at the button: [start] (no change).
+- [`class AssistButton(ctx: Context) : View(ctx)`](../app/src/main/java/com/photocamultra/screen/Views.kt#L945): Zoom-assist button: a ring with a small focus frame inside.
+- [`class DottedText(ctx: Context) : android.widget.TextView(ctx)`](../app/src/main/java/com/photocamultra/screen/Views.kt#L967): Text with an optional faint dotted underline (marks personal filters).
+- [`class ZoomView(ctx: Context) : View(ctx)`](../app/src/main/java/com/photocamultra/screen/Views.kt#L985): Photo with pinch zoom, double-tap zoom and panning. A flick at normal size and a long press are reported to the owner.
+  - [`setPhoto(b: Bitmap?)`](../app/src/main/java/com/photocamultra/screen/Views.kt#L997): Shows a photo, fitted to the screen.
+  - [`fit(b: Bitmap)`](../app/src/main/java/com/photocamultra/screen/Views.kt#L1000): Places the picture so that all of it is visible.
+  - [`clamp()`](../app/src/main/java/com/photocamultra/screen/Views.kt#L1002): Keeps the photo from being pushed off the screen.
+  - [`zoomTo(s: Float, fx: Float, fy: Float)`](../app/src/main/java/com/photocamultra/screen/Views.kt#L1008): Zooms so that the point under the fingers stays there.
 
 ## FocusMap.kt
 
@@ -371,78 +371,78 @@ this file, improve the comment in the code instead. For the ideas behind it, rea
   - [`open(wanted: Lens, texture: SurfaceTexture, fmt: Format): Boolean`](../app/src/main/java/com/photocamultra/camera/CameraController.kt#L225): Opens a lens and starts the preview on [texture]. When the camera that is open already contains the lens (Samsung's back cameras are one multi-camera), it stays open and only gets a new session, which saves most of the waiting. Otherwise the old one is closed first.
   - [`failed(msg: String)`](../app/src/main/java/com/photocamultra/camera/CameraController.kt#L304): Tells the screen that the camera can't be used.
   - [`watch(id: String)`](../app/src/main/java/com/photocamultra/camera/CameraController.kt#L307): Opens the last lens again as soon as Android says that camera [id] is free.
-  - [`unwatch()`](../app/src/main/java/com/photocamultra/camera/CameraController.kt#L315)
-  - [`close()`](../app/src/main/java/com/photocamultra/camera/CameraController.kt#L318): Closes the camera.
-  - [`closeInternal(keep: Boolean = false)`](../app/src/main/java/com/photocamultra/camera/CameraController.kt#L321): Ends session and streams; the camera too, unless [keep].
-  - [`choose(sizes: Array<Size>?, aspect: Float, maxW: Int): Size`](../app/src/main/java/com/photocamultra/camera/CameraController.kt#L338): Largest size with the wanted shape that isn't wider than [maxW].
-  - [`createSession(withAna: Boolean, withJpeg: Boolean = true)`](../app/src/main/java/com/photocamultra/camera/CameraController.kt#L352): Opens the capture session. Not every phone can run preview + analysis + RAW + JPEG at once (only the top hardware level guarantees four streams), so it steps down: without the analysis stream, then RAW-only without the JPEG.
-  - [`builder(template: Int): CaptureRequest.Builder`](../app/src/main/java/com/photocamultra/camera/CameraController.kt#L395): An empty request for this lens; for a lens inside a multi-camera also with settings of its own.
-  - [`CaptureRequest.Builder.put(key: CaptureRequest.Key<T>, v: T)`](../app/src/main/java/com/photocamultra/camera/CameraController.kt#L408): How hand-set focus is sent for a lens reached through a multi-camera: 0 = both the multi-camera's setting and the lens's own, 1 = the lens's own only, 2 = the multi-camera's only. Some phones limit one route to the lens's stated minimum distance while another reaches as close as autofocus does.
-  - [`probeFocusRoutes(target: Float, done: (Int, Float) -> Unit)`](../app/src/main/java/com/photocamultra/camera/CameraController.kt#L419): Tries each focus route with focus set to [target] and reports, for the best one, how close the lens really got (by its own reading). Leaves that route selected. Returns (route, reached) on the main thread.
-  - [`spotAf(ln: Lens)`](../app/src/main/java/com/photocamultra/camera/CameraController.kt#L445): In continuous mode many phones (Samsung) quietly ignore the chosen area after a moment and focus on the middle. So a point is focused with single AF runs, which do respect it, and a new run starts as soon as the picture there changes.
-  - [`watchSpot()`](../app/src/main/java/com/photocamultra/camera/CameraController.kt#L449): Tells the analyzer which place to watch.
-  - [`kickAf()`](../app/src/main/java/com/photocamultra/camera/CameraController.kt#L454): Starts one autofocus run on the present area.
-  - [`CaptureRequest.Builder.commonFocus(ln: Lens, overrideD: Float?)`](../app/src/main/java/com/photocamultra/camera/CameraController.kt#L460): Focus settings that live picture and photos share.
-  - [`CaptureRequest.Builder.commonColor(ln: Lens)`](../app/src/main/java/com/photocamultra/camera/CameraController.kt#L475): White balance settings that live picture and photos share.
-  - [`priorityFor(ln: Lens): Int`](../app/src/main/java/com/photocamultra/camera/CameraController.kt#L502): Only while the metered exposure fits between the limits of a 24–30 fps preview; otherwise normal metering is right.
-  - [`instantOn(ln: Lens)`](../app/src/main/java/com/photocamultra/camera/CameraController.kt#L516): Setting: on = RAW frames run along with the preview.
-  - [`dropRing()`](../app/src/main/java/com/photocamultra/camera/CameraController.kt#L520): Gives back the RAW frames kept for zero shutter lag.
-  - [`instantFrame(sp: ShotSpec): Pair<Image, TotalCaptureResult>?`](../app/src/main/java/com/photocamultra/camera/CameraController.kt#L523): The newest finished frame of the running preview, when it is just what a photo taken now would be.
-  - [`previewBuilder(): CaptureRequest.Builder?`](../app/src/main/java/com/photocamultra/camera/CameraController.kt#L537): The request that runs all the time: exposure as the photo will have it, focus, colour, faces, meter.
-  - [`updatePreview()`](../app/src/main/java/com/photocamultra/camera/CameraController.kt#L595): Applies changed settings to the running preview. Call after changing any field.
-  - [`updatePreviewInternal()`](../app/src/main/java/com/photocamultra/camera/CameraController.kt#L598): Sends the live picture request again with the current settings.
-  - [`physical(r: TotalCaptureResult, pid: String): CaptureResult?`](../app/src/main/java/com/photocamultra/camera/CameraController.kt#L607): Result of the single lens behind a multi-camera.
-  - [`now0()`](../app/src/main/java/com/photocamultra/camera/CameraController.kt#L613): Milliseconds now.
-  - [`planned(): Triple<Long, Int, Float>`](../app/src/main/java/com/photocamultra/camera/CameraController.kt#L676): Exposure that a shot taken now would use, plus the error in stops if limits forced a compromise.
-  - [`stops(a: Double, b: Double)`](../app/src/main/java/com/photocamultra/camera/CameraController.kt#L696): Difference of two exposures in stops.
-  - [`toSensor(ln: Lens, vx: Float, ny: Float): Pair<Float, Float>`](../app/src/main/java/com/photocamultra/camera/CameraController.kt#L701): Place on the upright screen (0..1) → place on the sensor.
-  - [`toView(ln: Lens, sx: Float, sy: Float): Pair<Float, Float>`](../app/src/main/java/com/photocamultra/camera/CameraController.kt#L709): Place on the sensor (0..1) → place on the upright screen.
-  - [`facesOn(ln: Lens)`](../app/src/main/java/com/photocamultra/camera/CameraController.kt#L725): Whether face priority is in charge now.
-  - [`watchFaces()`](../app/src/main/java/com/photocamultra/camera/CameraController.kt#L727): Starts or stops the app's own search to match the focus mode.
-  - [`readFaces(ln: Lens, r: CaptureResult)`](../app/src/main/java/com/photocamultra/camera/CameraController.kt#L735): Takes the faces from a camera result, if this lens reports any.
-  - [`useFaces(ln: Lens, f: List<android.graphics.Rect>)`](../app/src/main/java/com/photocamultra/camera/CameraController.kt#L746): Shows the faces (the main one first) and focuses on the main one.
-  - [`rectAt(ln: Lens, sx: Float, sy: Float, frac: Float): MeteringRectangle`](../app/src/main/java/com/photocamultra/camera/CameraController.kt#L762): A metering or focus area around a place, [frac] of the frame wide.
-  - [`aeRegions(ln: Lens): Array<MeteringRectangle>?`](../app/src/main/java/com/photocamultra/camera/CameraController.kt#L771): Areas for metering: none (matrix), a soft middle, or one spot.
-  - [`areaSize()`](../app/src/main/java/com/photocamultra/camera/CameraController.kt#L778): AF-S / AF-C tap: a precise spot (small box); AF-T a larger zone that copes with movement.
-  - [`defaultRegions(ln: Lens): Array<MeteringRectangle>?`](../app/src/main/java/com/photocamultra/camera/CameraController.kt#L780): AF-C with no point: a center box, or nothing (= the camera decides over the whole frame / faces).
-  - [`tapFocus(nx: Float, ny: Float, trigger: Boolean = true)`](../app/src/main/java/com/photocamultra/camera/CameraController.kt#L787): Focus (and spot metering) at a point. trigger = a deliberate tap: in AF-C it fires a one-shot focus straight away, then hands back to continuous AF once locked. Tracking updates move the area silently.
-  - [`clearFocusArea()`](../app/src/main/java/com/photocamultra/camera/CameraController.kt#L808): Wide area: let the camera choose (whole frame, faces first when enabled).
-  - [`calibrateWb()`](../app/src/main/java/com/photocamultra/camera/CameraController.kt#L811): Daylight reference for manual white balance (camera gains + color matrix under the D55 preset).
-  - [`srgbOfKelvin(k: Int): FloatArray`](../app/src/main/java/com/photocamultra/camera/CameraController.kt#L825): Colour of light with this temperature, as linear RGB.
-  - [`manualGains(day: RggbChannelVector): RggbChannelVector`](../app/src/main/java/com/photocamultra/camera/CameraController.kt#L836): Red, green and blue amplification for the chosen kelvin and tint, relative to daylight.
-  - [`setExposurePoint(nx: Float, ny: Float)`](../app/src/main/java/com/photocamultra/camera/CameraController.kt#L845): Separate spot-metering point (when not linked to focus).
-  - [`resetFocus()`](../app/src/main/java/com/photocamultra/camera/CameraController.kt#L852): Forgets point, lock and tracking.
-  - [`class Pending(val meta: ShotMeta, val spec: ShotSpec, val needRaw: Boolean, val needJpeg: Boolean)`](../app/src/main/java/com/photocamultra/camera/CameraController.kt#L867): A photo whose RAW, JPG and result haven't all arrived yet.
-  - [`captureBurst(spec: ShotSpec, meta: ShotMeta, fps: Int, rawOnly: Boolean)`](../app/src/main/java/com/photocamultra/camera/CameraController.kt#L892): Shoots until cancel(), [fps] photos a second (0 = as fast as this lens can). [rawOnly] leaves the JPG out, which is faster on most phones; the gallery picture is then made from the RAW data.
-  - [`capture(specs: List<ShotSpec>, meta: ShotMeta)`](../app/src/main/java/com/photocamultra/camera/CameraController.kt#L904): Takes these exposures one after the other; with a merge in [meta] the frames go there.
-  - [`settleFocus(target: Float, ln: Lens, done: (Float) -> Unit)`](../app/src/main/java/com/photocamultra/camera/CameraController.kt#L945): Manual focus at [target] as reported by the camera; calls back with the correction to apply to commands.
-  - [`cancel()`](../app/src/main/java/com/photocamultra/camera/CameraController.kt#L970): Stops a series after the present frame.
-  - [`finishSeq()`](../app/src/main/java/com/photocamultra/camera/CameraController.kt#L973): A series has ended: back to the normal preview.
-  - [`next()`](../app/src/main/java/com/photocamultra/camera/CameraController.kt#L982): Takes the next exposure of a series, or waits when too many photos are still being written.
-  - [`stillRequest(sp: ShotSpec, meta: ShotMeta, withJpeg: Boolean, withPreview: Boolean, withRaw: Boolean = true, minNs: Long = 0L): CaptureRequest`](../app/src/main/java/com/photocamultra/camera/CameraController.kt#L1003): Builds a still request. Merge bursts skip the JPEG after the first frame and keep the preview alive.
-  - [`stillCallback(sp: ShotSpec, meta: ShotMeta, needRaw: Boolean, needJpeg: Boolean, sound: Boolean, done: () -> Unit)`](../app/src/main/java/com/photocamultra/camera/CameraController.kt#L1039): Collects the result of a photo.
-  - [`shoot(sp: ShotSpec)`](../app/src/main/java/com/photocamultra/camera/CameraController.kt#L1066): Sends one still request.
-  - [`depth(sp: ShotSpec)`](../app/src/main/java/com/photocamultra/camera/CameraController.kt#L1086): Frames queued ahead. Fewer when they are long, so stopping doesn't take many seconds.
-  - [`pumpFast()`](../app/src/main/java/com/photocamultra/camera/CameraController.kt#L1092): Keeps several frames queued, so the sensor runs back to back without a gap between exposures. Merges take a JPG with the first frame only; bursts take it with every frame if it was asked for.
-    - [`room()`](../app/src/main/java/com/photocamultra/camera/CameraController.kt#L1098): Room for one more? Merges: buffers not yet merged. Bursts: copies not yet written (JPG bursts sit in the app's own memory).
-  - [`startSequence()`](../app/src/main/java/com/photocamultra/camera/CameraController.kt#L1122): Starts a series. For a merge, focus and white balance are held, so all frames match.
-  - [`drain(r: ImageReader, isRaw: Boolean)`](../app/src/main/java/com/photocamultra/camera/CameraController.kt#L1139): Takes new frames from a reader. A reader lends out only a few frames at a time and throws when all are out (crash reported on 0.65): then frames nobody asked for are given back first; otherwise the new one simply waits its turn.
-  - [`onImage(img: Image, isRaw: Boolean)`](../app/src/main/java/com/photocamultra/camera/CameraController.kt#L1152): A RAW or JPG has arrived: finds the photo it belongs to by its time stamp.
-  - [`tryComplete(ts: Long, p: Pending)`](../app/src/main/java/com/photocamultra/camera/CameraController.kt#L1168): Saves the photo as soon as all its parts are there.
-  - [`class Shot(val meta: ShotMeta, val spec: ShotSpec, val raw: RawPx?, val rawResult: TotalCaptureResult, val jpeg: ByteArray?, val burst: Boolean)`](../app/src/main/java/com/photocamultra/camera/CameraController.kt#L1179): What is needed to write a photo, no longer tied to the camera's own few buffers when it comes from a burst.
-  - [`bytesOf(img: Image): ByteArray`](../app/src/main/java/com/photocamultra/camera/CameraController.kt#L1182): The JPEG bytes of a camera image.
-  - [`hand(p: Pending)`](../app/src/main/java/com/photocamultra/camera/CameraController.kt#L1185): Passes a complete photo on to be written.
-  - [`saveRoom(p: RawPx)`](../app/src/main/java/com/photocamultra/camera/CameraController.kt#L1218): Gives the frame back to the pool after saving.
-  - [`store(name: String, mime: String, len: Int, put: (java.io.OutputStream) -> Unit): String`](../app/src/main/java/com/photocamultra/camera/CameraController.kt#L1227): Writes a file and remembers its size, for the count of photos left.
-  - [`gpsOf(meta: ShotMeta): DoubleArray?`](../app/src/main/java/com/photocamultra/camera/CameraController.kt#L1234): Latitude, longitude and height for the file, if geotagging is on.
-  - [`cropInfo(meta: ShotMeta): Pair<Boolean, Float>`](../app/src/main/java/com/photocamultra/camera/CameraController.kt#L1237): Whether this photo is cropped, and to which shape.
-  - [`xmpOf(meta: ShotMeta, w: Int, h: Int): String?`](../app/src/main/java/com/photocamultra/camera/CameraController.kt#L1246): Lightroom settings for the file: crop and look, both changeable there. The sensor picture itself stays whole.
-  - [`writeDng(base: String, f: DngWriter.File)`](../app/src/main/java/com/photocamultra/camera/CameraController.kt#L1253): Writes a finished DNG; returns its address.
-  - [`coloured(j: ByteArray, meta: ShotMeta): ByteArray`](../app/src/main/java/com/photocamultra/camera/CameraController.kt#L1256): The photo's look or LUT baked into a JPEG.
-  - [`entryOf(meta: ShotMeta, jpg: String?, dng: String?, base: String, info: String, prev: String?, original: ByteArray?): GalleryEntry`](../app/src/main/java/com/photocamultra/camera/CameraController.kt#L1264): The gallery entry of a finished photo.
-  - [`save(p: Shot)`](../app/src/main/java/com/photocamultra/camera/CameraController.kt#L1272): Writes DNG and JPG of one photo.
-  - [`attach(ms: MergeSession, meta: ShotMeta, label: String, onProgress: (Int, Int) -> Unit)`](../app/src/main/java/com/photocamultra/camera/CameraController.kt#L1326): Hooks a merge session up so its result is written like any other shot.
-  - [`post(r: () -> Unit)`](../app/src/main/java/com/photocamultra/camera/CameraController.kt#L1356): Runs something on the main thread.
+  - [`unwatch()`](../app/src/main/java/com/photocamultra/camera/CameraController.kt#L316): Ends [watch].
+  - [`close()`](../app/src/main/java/com/photocamultra/camera/CameraController.kt#L319): Closes the camera.
+  - [`closeInternal(keep: Boolean = false)`](../app/src/main/java/com/photocamultra/camera/CameraController.kt#L322): Ends session and streams; the camera too, unless [keep].
+  - [`choose(sizes: Array<Size>?, aspect: Float, maxW: Int): Size`](../app/src/main/java/com/photocamultra/camera/CameraController.kt#L340): Largest size with the wanted shape that isn't wider than [maxW].
+  - [`createSession(withAna: Boolean, withJpeg: Boolean = true)`](../app/src/main/java/com/photocamultra/camera/CameraController.kt#L354): Opens the capture session. Not every phone can run preview + analysis + RAW + JPEG at once (only the top hardware level guarantees four streams), so it steps down: without the analysis stream, then RAW-only without the JPEG.
+  - [`builder(template: Int): CaptureRequest.Builder`](../app/src/main/java/com/photocamultra/camera/CameraController.kt#L397): An empty request for this lens; for a lens inside a multi-camera also with settings of its own.
+  - [`CaptureRequest.Builder.put(key: CaptureRequest.Key<T>, v: T)`](../app/src/main/java/com/photocamultra/camera/CameraController.kt#L410): How hand-set focus is sent for a lens reached through a multi-camera: 0 = both the multi-camera's setting and the lens's own, 1 = the lens's own only, 2 = the multi-camera's only. Some phones limit one route to the lens's stated minimum distance while another reaches as close as autofocus does.
+  - [`probeFocusRoutes(target: Float, done: (Int, Float) -> Unit)`](../app/src/main/java/com/photocamultra/camera/CameraController.kt#L421): Tries each focus route with focus set to [target] and reports, for the best one, how close the lens really got (by its own reading). Leaves that route selected. Returns (route, reached) on the main thread.
+  - [`spotAf(ln: Lens)`](../app/src/main/java/com/photocamultra/camera/CameraController.kt#L447): In continuous mode many phones (Samsung) quietly ignore the chosen area after a moment and focus on the middle. So a point is focused with single AF runs, which do respect it, and a new run starts as soon as the picture there changes.
+  - [`watchSpot()`](../app/src/main/java/com/photocamultra/camera/CameraController.kt#L451): Tells the analyzer which place to watch.
+  - [`kickAf()`](../app/src/main/java/com/photocamultra/camera/CameraController.kt#L456): Starts one autofocus run on the present area.
+  - [`CaptureRequest.Builder.commonFocus(ln: Lens, overrideD: Float?)`](../app/src/main/java/com/photocamultra/camera/CameraController.kt#L462): Focus settings that live picture and photos share.
+  - [`CaptureRequest.Builder.commonColor(ln: Lens)`](../app/src/main/java/com/photocamultra/camera/CameraController.kt#L477): White balance settings that live picture and photos share.
+  - [`priorityFor(ln: Lens): Int`](../app/src/main/java/com/photocamultra/camera/CameraController.kt#L504): Only while the metered exposure fits between the limits of a 24–30 fps preview; otherwise normal metering is right.
+  - [`instantOn(ln: Lens)`](../app/src/main/java/com/photocamultra/camera/CameraController.kt#L518): Setting: on = RAW frames run along with the preview.
+  - [`dropRing()`](../app/src/main/java/com/photocamultra/camera/CameraController.kt#L522): Gives back the RAW frames kept for zero shutter lag.
+  - [`instantFrame(sp: ShotSpec): Pair<Image, TotalCaptureResult>?`](../app/src/main/java/com/photocamultra/camera/CameraController.kt#L525): The newest finished frame of the running preview, when it is just what a photo taken now would be.
+  - [`previewBuilder(): CaptureRequest.Builder?`](../app/src/main/java/com/photocamultra/camera/CameraController.kt#L539): The request that runs all the time: exposure as the photo will have it, focus, colour, faces, meter.
+  - [`updatePreview()`](../app/src/main/java/com/photocamultra/camera/CameraController.kt#L597): Applies changed settings to the running preview. Call after changing any field.
+  - [`updatePreviewInternal()`](../app/src/main/java/com/photocamultra/camera/CameraController.kt#L600): Sends the live picture request again with the current settings.
+  - [`physical(r: TotalCaptureResult, pid: String): CaptureResult?`](../app/src/main/java/com/photocamultra/camera/CameraController.kt#L609): Result of the single lens behind a multi-camera.
+  - [`now0()`](../app/src/main/java/com/photocamultra/camera/CameraController.kt#L615): Milliseconds now.
+  - [`planned(): Triple<Long, Int, Float>`](../app/src/main/java/com/photocamultra/camera/CameraController.kt#L678): Exposure that a shot taken now would use, plus the error in stops if limits forced a compromise.
+  - [`stops(a: Double, b: Double)`](../app/src/main/java/com/photocamultra/camera/CameraController.kt#L698): Difference of two exposures in stops.
+  - [`toSensor(ln: Lens, vx: Float, ny: Float): Pair<Float, Float>`](../app/src/main/java/com/photocamultra/camera/CameraController.kt#L703): Place on the upright screen (0..1) → place on the sensor.
+  - [`toView(ln: Lens, sx: Float, sy: Float): Pair<Float, Float>`](../app/src/main/java/com/photocamultra/camera/CameraController.kt#L711): Place on the sensor (0..1) → place on the upright screen.
+  - [`facesOn(ln: Lens)`](../app/src/main/java/com/photocamultra/camera/CameraController.kt#L727): Whether face priority is in charge now.
+  - [`watchFaces()`](../app/src/main/java/com/photocamultra/camera/CameraController.kt#L729): Starts or stops the app's own search to match the focus mode.
+  - [`readFaces(ln: Lens, r: CaptureResult)`](../app/src/main/java/com/photocamultra/camera/CameraController.kt#L737): Takes the faces from a camera result, if this lens reports any.
+  - [`useFaces(ln: Lens, f: List<android.graphics.Rect>)`](../app/src/main/java/com/photocamultra/camera/CameraController.kt#L748): Shows the faces (the main one first) and focuses on the main one.
+  - [`rectAt(ln: Lens, sx: Float, sy: Float, frac: Float): MeteringRectangle`](../app/src/main/java/com/photocamultra/camera/CameraController.kt#L764): A metering or focus area around a place, [frac] of the frame wide.
+  - [`aeRegions(ln: Lens): Array<MeteringRectangle>?`](../app/src/main/java/com/photocamultra/camera/CameraController.kt#L773): Areas for metering: none (matrix), a soft middle, or one spot.
+  - [`areaSize()`](../app/src/main/java/com/photocamultra/camera/CameraController.kt#L780): AF-S / AF-C tap: a precise spot (small box); AF-T a larger zone that copes with movement.
+  - [`defaultRegions(ln: Lens): Array<MeteringRectangle>?`](../app/src/main/java/com/photocamultra/camera/CameraController.kt#L782): AF-C with no point: a center box, or nothing (= the camera decides over the whole frame / faces).
+  - [`tapFocus(nx: Float, ny: Float, trigger: Boolean = true)`](../app/src/main/java/com/photocamultra/camera/CameraController.kt#L789): Focus (and spot metering) at a point. trigger = a deliberate tap: in AF-C it fires a one-shot focus straight away, then hands back to continuous AF once locked. Tracking updates move the area silently.
+  - [`clearFocusArea()`](../app/src/main/java/com/photocamultra/camera/CameraController.kt#L810): Wide area: let the camera choose (whole frame, faces first when enabled).
+  - [`calibrateWb()`](../app/src/main/java/com/photocamultra/camera/CameraController.kt#L813): Daylight reference for manual white balance (camera gains + color matrix under the D55 preset).
+  - [`srgbOfKelvin(k: Int): FloatArray`](../app/src/main/java/com/photocamultra/camera/CameraController.kt#L827): Colour of light with this temperature, as linear RGB.
+  - [`manualGains(day: RggbChannelVector): RggbChannelVector`](../app/src/main/java/com/photocamultra/camera/CameraController.kt#L838): Red, green and blue amplification for the chosen kelvin and tint, relative to daylight.
+  - [`setExposurePoint(nx: Float, ny: Float)`](../app/src/main/java/com/photocamultra/camera/CameraController.kt#L847): Separate spot-metering point (when not linked to focus).
+  - [`resetFocus()`](../app/src/main/java/com/photocamultra/camera/CameraController.kt#L854): Forgets point, lock and tracking.
+  - [`class Pending(val meta: ShotMeta, val spec: ShotSpec, val needRaw: Boolean, val needJpeg: Boolean)`](../app/src/main/java/com/photocamultra/camera/CameraController.kt#L869): A photo whose RAW, JPG and result haven't all arrived yet.
+  - [`captureBurst(spec: ShotSpec, meta: ShotMeta, fps: Int, rawOnly: Boolean)`](../app/src/main/java/com/photocamultra/camera/CameraController.kt#L894): Shoots until cancel(), [fps] photos a second (0 = as fast as this lens can). [rawOnly] leaves the JPG out, which is faster on most phones; the gallery picture is then made from the RAW data.
+  - [`capture(specs: List<ShotSpec>, meta: ShotMeta)`](../app/src/main/java/com/photocamultra/camera/CameraController.kt#L906): Takes these exposures one after the other; with a merge in [meta] the frames go there.
+  - [`settleFocus(target: Float, ln: Lens, done: (Float) -> Unit)`](../app/src/main/java/com/photocamultra/camera/CameraController.kt#L947): Manual focus at [target] as reported by the camera; calls back with the correction to apply to commands.
+  - [`cancel()`](../app/src/main/java/com/photocamultra/camera/CameraController.kt#L972): Stops a series after the present frame.
+  - [`finishSeq()`](../app/src/main/java/com/photocamultra/camera/CameraController.kt#L975): A series has ended: back to the normal preview.
+  - [`next()`](../app/src/main/java/com/photocamultra/camera/CameraController.kt#L984): Takes the next exposure of a series, or waits when too many photos are still being written.
+  - [`stillRequest(sp: ShotSpec, meta: ShotMeta, withJpeg: Boolean, withPreview: Boolean, withRaw: Boolean = true, minNs: Long = 0L): CaptureRequest`](../app/src/main/java/com/photocamultra/camera/CameraController.kt#L1005): Builds a still request. Merge bursts skip the JPEG after the first frame and keep the preview alive.
+  - [`stillCallback(sp: ShotSpec, meta: ShotMeta, needRaw: Boolean, needJpeg: Boolean, sound: Boolean, done: () -> Unit)`](../app/src/main/java/com/photocamultra/camera/CameraController.kt#L1041): Collects the result of a photo.
+  - [`shoot(sp: ShotSpec)`](../app/src/main/java/com/photocamultra/camera/CameraController.kt#L1068): Sends one still request.
+  - [`depth(sp: ShotSpec)`](../app/src/main/java/com/photocamultra/camera/CameraController.kt#L1088): Frames queued ahead. Fewer when they are long, so stopping doesn't take many seconds.
+  - [`pumpFast()`](../app/src/main/java/com/photocamultra/camera/CameraController.kt#L1094): Keeps several frames queued, so the sensor runs back to back without a gap between exposures. Merges take a JPG with the first frame only; bursts take it with every frame if it was asked for.
+    - [`room()`](../app/src/main/java/com/photocamultra/camera/CameraController.kt#L1100): Room for one more? Merges: buffers not yet merged. Bursts: copies not yet written (JPG bursts sit in the app's own memory).
+  - [`startSequence()`](../app/src/main/java/com/photocamultra/camera/CameraController.kt#L1124): Starts a series. For a merge, focus and white balance are held, so all frames match.
+  - [`drain(r: ImageReader, isRaw: Boolean)`](../app/src/main/java/com/photocamultra/camera/CameraController.kt#L1141): Takes new frames from a reader. A reader lends out only a few frames at a time and throws when all are out (crash reported on 0.65): then frames nobody asked for are given back first; otherwise the new one simply waits its turn.
+  - [`onImage(img: Image, isRaw: Boolean)`](../app/src/main/java/com/photocamultra/camera/CameraController.kt#L1154): A RAW or JPG has arrived: finds the photo it belongs to by its time stamp.
+  - [`tryComplete(ts: Long, p: Pending)`](../app/src/main/java/com/photocamultra/camera/CameraController.kt#L1170): Saves the photo as soon as all its parts are there.
+  - [`class Shot(val meta: ShotMeta, val spec: ShotSpec, val raw: RawPx?, val rawResult: TotalCaptureResult, val jpeg: ByteArray?, val burst: Boolean)`](../app/src/main/java/com/photocamultra/camera/CameraController.kt#L1181): What is needed to write a photo, no longer tied to the camera's own few buffers when it comes from a burst.
+  - [`bytesOf(img: Image): ByteArray`](../app/src/main/java/com/photocamultra/camera/CameraController.kt#L1184): The JPEG bytes of a camera image.
+  - [`hand(p: Pending)`](../app/src/main/java/com/photocamultra/camera/CameraController.kt#L1187): Passes a complete photo on to be written.
+  - [`saveRoom(p: RawPx)`](../app/src/main/java/com/photocamultra/camera/CameraController.kt#L1220): Gives the frame back to the pool after saving.
+  - [`store(name: String, mime: String, len: Int, put: (java.io.OutputStream) -> Unit): String`](../app/src/main/java/com/photocamultra/camera/CameraController.kt#L1229): Writes a file and remembers its size, for the count of photos left.
+  - [`gpsOf(meta: ShotMeta): DoubleArray?`](../app/src/main/java/com/photocamultra/camera/CameraController.kt#L1236): Latitude, longitude and height for the file, if geotagging is on.
+  - [`cropInfo(meta: ShotMeta): Pair<Boolean, Float>`](../app/src/main/java/com/photocamultra/camera/CameraController.kt#L1239): Whether this photo is cropped, and to which shape.
+  - [`xmpOf(meta: ShotMeta, w: Int, h: Int): String?`](../app/src/main/java/com/photocamultra/camera/CameraController.kt#L1248): Lightroom settings for the file: crop and look, both changeable there. The sensor picture itself stays whole.
+  - [`writeDng(base: String, f: DngWriter.File)`](../app/src/main/java/com/photocamultra/camera/CameraController.kt#L1255): Writes a finished DNG; returns its address.
+  - [`coloured(j: ByteArray, meta: ShotMeta): ByteArray`](../app/src/main/java/com/photocamultra/camera/CameraController.kt#L1258): The photo's look or LUT baked into a JPEG.
+  - [`entryOf(meta: ShotMeta, jpg: String?, dng: String?, base: String, info: String, prev: String?, original: ByteArray?): GalleryEntry`](../app/src/main/java/com/photocamultra/camera/CameraController.kt#L1266): The gallery entry of a finished photo.
+  - [`save(p: Shot)`](../app/src/main/java/com/photocamultra/camera/CameraController.kt#L1274): Writes DNG and JPG of one photo.
+  - [`attach(ms: MergeSession, meta: ShotMeta, label: String, onProgress: (Int, Int) -> Unit)`](../app/src/main/java/com/photocamultra/camera/CameraController.kt#L1328): Hooks a merge session up so its result is written like any other shot.
+  - [`post(r: () -> Unit)`](../app/src/main/java/com/photocamultra/camera/CameraController.kt#L1358): Runs something on the main thread.
 
 ## Lenses.kt
 

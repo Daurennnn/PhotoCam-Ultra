@@ -41,7 +41,7 @@ Until the first picture arrives, the last one glides to the new focal length (`G
 ## When the camera fails
 - another app takes it: a message, and `watch` opens it again when Android says it is free
 - the camera or Android's camera service reports an error: two more tries, then a message
-- the live picture stops for 6 s although nothing is being taken (`watchdog`): the camera is started again, three times at most
+- the live picture stops for 8 s although nothing is being taken (`watchdog`): the camera is started again, three times at most
 All of this is noted in the error log.
 
 ## Continuous zoom (MainActivity: pinchTo, pinchGoOn)
