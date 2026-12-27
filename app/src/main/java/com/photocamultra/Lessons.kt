@@ -6,6 +6,7 @@ import android.view.View
 import kotlin.math.PI
 import kotlin.math.cos
 import kotlin.math.exp
+import kotlin.math.min
 import kotlin.math.sin
 
 /**
@@ -207,8 +208,15 @@ class GuidePic(ctx: Context, private val kind: Int) : View(ctx) {
                 for (k in 0..46) { val a = k / 46f; val m = listOf(.02f, .48f, .98f)[i]; val s = listOf(.16f, .20f, .16f)[i]; path.lineTo(x + a * 92f, 96f - 66f * exp(-(a - m) * (a - m) / (2 * s * s))) }; path.lineTo(x + 92f, 96f); path.close(); c.drawPath(path, fill(if (i == 1) A else 0xFFBDBDBD.toInt())); c.frame(x, 20f, x + 92f, 96f)
                 c.say(listOf("too dark", "balanced", "burnt out")[i], x + 46f, 114f) }
             THIRDS -> { c.scene(70f, 8f, 250f, 126f, 1f, false); c.drawCircle(130f, 80f, 6f, fill(0xFFC62828.toInt())); c.drawRect(126f, 86f, 134f, 104f, fill(0xFFC62828.toInt())); for (i in 1..2) { c.drawLine(70f + i * 60f, 8f, 70f + i * 60f, 126f, line(0xCCFFFFFF.toInt(), 1f)); c.drawLine(70f, 8f + i * 39.3f, 250f, 8f + i * 39.3f, p) }; c.drawCircle(130f, 86.6f, 12f, line(A, 1.8f)) }
-            SPIRAL -> { c.frame(65f, 10f, 255f, 127f); c.save(); c.clipRect(65f, 10f, 255f, 127f); path.reset(); val g = 0.30635; val cx = 65f + 190f * .7236f; val cy = 10f + 117.4f * .7236f
-                for (k in 0..240) { val a = k / 240.0 * 5 * PI; val r = 196.0 * exp(-g * a); val x = cx + (r * cos(PI + .24 + a)).toFloat(); val y = cy + (r * sin(PI + .24 + a)).toFloat(); if (k == 0) path.moveTo(x, y) else path.lineTo(x, y) }; c.drawPath(path, line(A, 2f)); c.restore(); c.drawCircle(cx, cy, 5f, fill(W)); c.say("subject here", cx - 44f, cy + 20f) }
+            SPIRAL -> { // A golden rectangle: cut off a square, the rest is a golden rectangle again. A quarter circle in every square makes the spiral.
+                var x = 65f; var y = 5f; var w = 190f; var h = 190f / 1.618f; c.frame(x, y, x + w, y + h); path.reset()
+                for (k in 0..8) { val s = min(w, h); val mx: Float; val my: Float
+                    when (k % 4) { 0 -> { mx = x + s; my = y + s; x += s; w -= s; if (k < 5) c.drawLine(x, y, x, y + h, line(0x40FFFFFF, 1f)) }
+                        1 -> { mx = x; my = y + s; y += s; h -= s; if (k < 5) c.drawLine(x, y, x + w, y, line(0x40FFFFFF, 1f)) }
+                        2 -> { mx = x + w - s; my = y; w -= s; if (k < 5) c.drawLine(x + w, y, x + w, y + h, line(0x40FFFFFF, 1f)) }
+                        else -> { mx = x + s; my = y + h - s; h -= s; if (k < 5) c.drawLine(x, y + h, x + w, y + h, line(0x40FFFFFF, 1f)) } }
+                    path.arcTo(mx - s, my - s, mx + s, my + s, 180f + 90f * (k % 4), 90f, k == 0) }
+                c.drawPath(path, line(A, 2.2f)); c.drawCircle(x + w / 2, y + h / 2, 4.5f, fill(W)); c.say("The subject goes where the spiral tightens", 160f, 136f) }
             DIAGONAL -> { c.drawRect(65f, 10f, 255f, 126f, fill(0xFF2A3A44.toInt())); path.reset(); path.moveTo(65f, 126f); path.lineTo(110f, 126f); path.lineTo(255f, 14f); path.lineTo(255f, 10f); path.close(); c.drawPath(path, fill(0xFF6B6B6B.toInt())); c.drawLine(65f, 126f, 255f, 10f, line(A, 1.6f)); c.drawLine(65f, 10f, 137f, 82f, line(0xCCFFFFFF.toInt(), 1f)); c.drawLine(255f, 126f, 183f, 54f, p); c.frame(65f, 10f, 255f, 126f) }
             HDR -> { for ((i, k) in listOf(.4f, .9f, 1.7f).withIndex()) { c.scene(12f + i * 48f, 36f, 56f + i * 48f, 92f, k); }; c.arrow(162f, 64f, 186f); c.scene(196f, 18f, 308f, 104f, 1.05f); c.say("dark · normal · bright", 80f, 112f); c.say("everything visible", 252f, 122f) }
             AVERAGE -> { for (i in 0..2) { c.scene(12f + i * 48f, 36f, 56f + i * 48f, 92f); c.speck(12f + i * 48f, 36f, 56f + i * 48f, 92f, 330, 120, i + 1L) }; c.arrow(162f, 64f, 186f); c.scene(196f, 18f, 308f, 104f); c.say("noisy frames", 80f, 112f); c.say("averaged: clean", 252f, 122f) }
