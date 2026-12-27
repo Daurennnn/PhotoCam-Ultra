@@ -1,0 +1,15 @@
+# Signing key and passwords: never in the repository
+*.jks
+*.keystore
+*.p12
+*.pem
+signing.env
+# Built or local
+build/
+.gradle/
+local.properties
+*.apk
+__pycache__/
+.idea/
+*.iml
+.DS_Store

@@ -1,0 +1,45 @@
+# Runs when a tag such as v0.71 is pushed: builds the APK, signs it with the official key and puts it on the Releases page.
+# Needs three repository secrets (Settings > Secrets and variables > Actions): KEYSTORE_BASE64 (the key file: base64 -w0 keystore.jks),
+# KEY_ALIAS and KEY_PASS, and the variable AUTO_RELEASE set to true. Without that variable it does nothing, so releases can also be made by hand.
+name: Release
+
+on:
+  push:
+    tags: ['v*']
+
+permissions:
+  contents: write
+
+jobs:
+  release:
+    if: vars.AUTO_RELEASE == 'true'
+    runs-on: ubuntu-latest
+    env:
+      KEYSTORE_BASE64: ${{ secrets.KEYSTORE_BASE64 }}
+      KEY_ALIAS: ${{ secrets.KEY_ALIAS }}
+      KEY_PASS: ${{ secrets.KEY_PASS }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-java@v4
+        with: { distribution: temurin, java-version: 17 }
+      - name: Tools
+        run: |
+          yes | "$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager" "platforms;android-35" "build-tools;35.0.0" > /dev/null
+          curl -fsSL -o "$RUNNER_TEMP/kotlinc.zip" https://github.com/JetBrains/kotlin/releases/download/v2.1.21/kotlin-compiler-2.1.21.zip
+          unzip -q "$RUNNER_TEMP/kotlinc.zip" -d "$RUNNER_TEMP"; echo "KOTLIN_HOME=$RUNNER_TEMP/kotlinc" >> "$GITHUB_ENV"
+      - name: Signing key
+        run: |
+          [ -n "$KEYSTORE_BASE64" ] || { echo "::error::The signing secrets are missing, see the top of release.yml"; exit 1; }
+          echo "$KEYSTORE_BASE64" | base64 -d > "$RUNNER_TEMP/keystore.jks"
+          printf "KEYSTORE='%s'\nKEY_ALIAS='%s'\nKEY_PASS='%s'\n" "$RUNNER_TEMP/keystore.jks" "$KEY_ALIAS" "$KEY_PASS" > "$RUNNER_TEMP/signing.env"
+      - name: Build
+        run: |
+          v=${GITHUB_REF_NAME#v}; code=$(python3 -c "import sys; a, b = sys.argv[1].split('.')[:2]; print(int(a) * 100 + int(b))" "$v")
+          SIGNING="$RUNNER_TEMP/signing.env" VERSION_CODE=$code VERSION_NAME=$v ./build.sh
+          cp build/PhotoCamUltra.apk "PhotoCamUltra-$v.apk"; sha256sum "PhotoCamUltra-$v.apk" > "PhotoCamUltra-$v.apk.sha256"
+      - name: Publish
+        env: { GH_TOKEN: '${{ github.token }}' }
+        run: gh release create "$GITHUB_REF_NAME" PhotoCamUltra-*.apk PhotoCamUltra-*.sha256 --title "PhotoCam Ultra ${GITHUB_REF_NAME#v}" --generate-notes
+      - name: Remove the key
+        if: always()
+        run: rm -f "$RUNNER_TEMP/keystore.jks" "$RUNNER_TEMP/signing.env"

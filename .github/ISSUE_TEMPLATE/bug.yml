@@ -1,0 +1,19 @@
+name: Something doesn't work
+description: A crash, a wrong photo, a button that does nothing …
+labels: [bug]
+body:
+  - type: input
+    id: phone
+    attributes: { label: Phone and Android version, placeholder: "Galaxy S25 Ultra, Android 16" }
+    validations: { required: true }
+  - type: input
+    id: version
+    attributes: { label: App version, description: "At the bottom of the settings", placeholder: "0.71" }
+    validations: { required: true }
+  - type: textarea
+    id: what
+    attributes: { label: "What happened, and what did you expect?", description: "Which lens, mode and settings? Does it happen every time?" }
+    validations: { required: true }
+  - type: textarea
+    id: report
+    attributes: { label: Report, description: "Settings > App, sound & battery > Error log (after a crash) or Run self-test. Paste it here. It contains phone model and camera data, no photos and no location.", render: text }

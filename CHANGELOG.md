@@ -1,0 +1,47 @@
+# Changelog
+
+What changed for people who use the app. Newest first. Before 0.69 the app was called RAW Lab, in 0.69 and 0.70 PhotoCam Pro.
+
+## 0.71
+
+- New name: PhotoCam Ultra. Photos go to Pictures/PhotoCam Ultra and start with `PCU_`. Settings are kept, older photos stay where they are.
+- Fixed: the settings could crash when another page was opened while the old one was still scrolling.
+
+## 0.70
+
+- New name everywhere: source folder, photo folder (Pictures/PhotoCam Pro) and file names (`PCP_…`). Settings are taken over; older photos stay where they are.
+- Open source: user guide, a guide on how everything was made, a code reference, automatic builds and tests.
+
+## 0.69
+
+- Renamed from RAW Lab to PhotoCam Pro.
+
+## 0.68
+
+- Tutorial: "Check your understanding" with a hidden answer in all 40 lessons.
+- Front camera: the map of the focus zoom and the filter previews are mirrored like the live picture.
+
+## 0.67
+
+- The face box is back, and works on lenses that don't report faces.
+- AF points: faster, no flicker, one group on the subject, with a button to hide them.
+- "Standard" instead of "Natural"; neutral choices are separated in menus.
+- Error log.
+
+## 0.66
+
+- Focus really stays on the chosen point, the tracked subject or the face.
+- Continuous zoom changes lenses in the middle of a pinch.
+- Errors are shown without closing the app.
+- Tutorial with drawings, ten films, filter list in a window.
+
+## 0.65
+
+- Real film LUTs, import of every common LUT type, Low noise mode, sharper High resolution.
+- Exact focal lengths in the lens strip, full-size previews in DNGs, photography terms.
+
+## 0.64
+
+- New merge engine: alignment in small tiles, packed DNGs, 12, 14 or 16 bit.
+- Light trails without gaps, stars that stay points, focus stacking in layers, High resolution.
+- Bursts at sensor speed, zero shutter lag, timelapse video, film effects.
