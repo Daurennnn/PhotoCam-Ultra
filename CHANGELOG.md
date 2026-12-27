@@ -2,6 +2,16 @@
 
 What changed for people who use the app. Newest first. Before 0.69 the app was called RAW Lab, in 0.69 and 0.70 PhotoCam Pro.
 
+## 0.73
+
+- Make JPG: develops a full-size JPG from photos that only have a RAW file (merged photos, fast bursts), with the film look and crop. In the gallery, for one or many photos; after bursts also by itself, if you switch it on.
+- Sharing a merged photo or burst photo as JPEG sends the full size instead of a small preview.
+- Stabilisation can be switched off on more lenses, also on the main lens of phones that hide it (not confirmed on a real phone yet).
+- Held sideways, lens numbers and the line with shutter and ISO turn too.
+- A button for Android's quick settings.
+- Drawings for the last 14 tutorial parts.
+- Screen readers: wheels, lens numbers and drawn buttons are named and can be changed by swiping.
+
 ## 0.72
 
 - Hist button: histogram with red, green and blue, waveform, RGB parade or vectorscope, each explained in the tutorial.

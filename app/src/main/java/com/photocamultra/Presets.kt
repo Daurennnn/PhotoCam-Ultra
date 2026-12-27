@@ -10,7 +10,7 @@ import org.json.JSONObject
  */
 object Presets {
     private val EXCLUDE = setOf("tree", "folder", "prefix", "lrSend", "sound", "haptics", "hiddenLooks", "eco", "ecoPause", "filterPrev", "pinchLens", "pinchMode", "menuHidden", "focusZoom", "tutorialSeen",
-        "mergeBits", "rawPacked", "instant", "backSingle", "bigPreview", "pinchZoom", "afDots", "burstFps", "burstRawOnly")
+        "mergeBits", "rawPacked", "instant", "backSingle", "bigPreview", "pinchZoom", "afDots", "burstFps", "burstRawOnly", "burstJpg")
     private fun store(ctx: Context) = ctx.getSharedPreferences("presets", Context.MODE_PRIVATE)
     private fun main(ctx: Context) = settingsFile(ctx)
 

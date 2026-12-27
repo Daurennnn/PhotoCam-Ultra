@@ -1,6 +1,6 @@
 # Limitations, and what to work on next
 
-An honest list of what the app can't do, does badly or was never tried. If you want to help, start here. **State: version 0.72.**
+An honest list of what the app can't do, does badly or was never tried. If you want to help, start here. **State: version 0.73.**
 
 Difficulty: 🟢 a good first task · 🟡 needs some time · 🔴 hard, or needs special phones · ⛔ can't be solved by an app
 
@@ -12,8 +12,7 @@ Difficulty: 🟢 a good first task · 🟡 needs some time · 🔴 hard, or need
 | ⛔ No 50 or 200 MP RAW, RAW has 10 bits, no dual gain | Samsung keeps these for its own app | on other phones, read `SENSOR_PIXEL_MODE_MAXIMUM_RESOLUTION` 🟡 |
 | ⛔ Manual focus of the 111 mm lens ends at 80 cm | limit for apps, autofocus gets closer | tried three ways (`probeFocusRoutes`) |
 | ⛔ Android doesn't tell which AF points were used | no such interface | the app measures sharpness instead (`Analyzer.dots`) |
-| ⛔ Image stabilisation can't be switched on every lens | the main camera of the S25 Ultra doesn't offer it | open the lens behind it directly 🟡 |
-| ⛔ Bursts with JPG are slow (about 9 per second) | the phone's JPEG encoder | RAW only, or make the JPG afterwards from the RAW 🟡 |
+| ⛔ Image stabilisation can't be switched on every lens | the main camera of the S25 Ultra doesn't offer it | the app now opens the lens behind it instead (`Lens.steady`); whether the phone obeys is not confirmed |
 
 ## Photos
 
@@ -21,7 +20,7 @@ Difficulty: 🟢 a good first task · 🟡 needs some time · 🔴 hard, or need
 |---|---|---|
 | Imported LUTs aren't stored in RAW files; only their effect on the JPG | Lightroom needs a camera profile (`.dcp`) for that | 🔴 |
 | Film looks in Lightroom are close, not exact | `Look.Fit` measures curves and eight colours only | 🟡 |
-| JPGs of merged photos are developed by the app with a simple recipe | `RawLook`: no local contrast, no noise reduction | 🟡 |
+| JPGs made from RAW use one simple recipe; High-res photos come out at a quarter of their pixels | `Develop`: no local contrast, no lens correction | 🟡 |
 | Moving things in HDR merges come from one frame, so they are noisier there | `HdrStacker` | 🟡 |
 | Straight edges can look soft in High resolution with fewer than 12 frames | `DetailStacker` | 🔴 |
 | No video, except timelapses | never planned, but asked for in every camera app | 🔴 |
@@ -39,10 +38,8 @@ Difficulty: 🟢 a good first task · 🟡 needs some time · 🔴 hard, or need
 
 | Limitation | Where | Difficulty |
 |---|---|---|
-| Lens numbers, wheel scales and the bottom line don't turn with the phone | `LensStrip` and `RulerWheel` in `Views` | 🟢 |
+| The scales of the wheels don't turn with the phone | `WheelView` in `Views`: too little height for turned numbers | 🟡 |
 | English only: all texts are inside the code | move them into resources first | 🟡 |
-| Little support for screen readers and large system fonts | `contentDescription` is missing on many drawn buttons | 🟢 |
-| 14 of 43 tutorial parts have no drawing | `GuidePic` in `Lessons` | 🟢 |
 | Tablets and foldables: the layout fits, but doesn't use the space | `MainActivity.buildUi` | 🟡 |
 
 ## Code
@@ -52,7 +49,6 @@ Difficulty: 🟢 a good first task · 🟡 needs some time · 🔴 hard, or need
 | `MainActivity` has over 2,700 lines | drive modes, zoom and menus could become files of their own | 🟡 |
 | Merges are tested automatically, screens aren't | `tools/tests` | 🟡 |
 | Merging uses the processor only | the graphics chip would be faster | 🔴 |
-| The tests on made-up scenes report numbers but don't fail on bad ones | `tools/tests/MergeTests.kt` | 🟢 |
 
 ## Never tried on a real phone
 

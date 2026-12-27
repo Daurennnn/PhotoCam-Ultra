@@ -33,19 +33,19 @@ object Lessons {
                 q = "Snow looks grey in your photo. Do you turn EV up or down?",
                 a = "Up, by about +0.7 to +1.3. The phone tries to make everything middle grey, so white scenes need more light than it thinks."))),
         Topic("Focus", "AF-C, AF-S, AF-T, MF, focus areas, magnifier, peaking", listOf(
-            Part("Focus modes", "• AF-S (single): focuses once where you tap and holds. For things that stay still.\n• AF-C (continuous): keeps focusing. For people and everything that moves.\n• AF-T (tracking): tap a subject; the box and the focus follow it.\n• MF (manual): you turn the focus wheel. For night sky, close-ups and tripod work.",
+            Part("Focus modes", "• AF-S (single): focuses once where you tap and holds. For things that stay still.\n• AF-C (continuous): keeps focusing. For people and everything that moves.\n• AF-T (tracking): tap a subject; the box and the focus follow it.\n• MF (manual): you turn the focus wheel. For night sky, close-ups and tripod work.", GuidePic.AFMODES,
                 q = "A cyclist rides towards you. Why is AF-S a bad choice, and what is better?",
                 a = "AF-S focuses once and holds, so the cyclist soon leaves the sharp distance. AF-C keeps focusing, and AF-T also follows him across the picture."),
             Part("Focus areas in AF-C", "• Center area: the middle of the picture.\n• Wide area: the phone chooses. A group of green squares marks the subject in focus.\n• Face priority: a coloured box shows the face in focus.\n• Spot: tap the picture. The button shows AF-C Spot until you remove the point with the ×.", GuidePic.AREAS,
                 q = "In Wide area the phone keeps choosing a branch in front of the bird. What can you do?",
                 a = "Use Spot: tap the bird, and the focus works on that point only. The × removes the point again."),
-            Part("Focus magnifier", "Hold the focus zoom button to look closer. It follows the box, the tracked subject or the face. In MF it shows the middle; double-tap the picture to look somewhere else.\n\nThe small window shows which part you are seeing.",
+            Part("Focus magnifier", "Hold the focus zoom button to look closer. It follows the box, the tracked subject or the face. In MF it shows the middle; double-tap the picture to look somewhere else.\n\nThe small window shows which part you are seeing.", GuidePic.MAGNIFY,
                 q = "You focus by hand on a flower at the edge of the picture, but the magnifier shows the middle. How do you look at the flower?",
                 a = "Double-tap the picture where the flower is."),
             Part("Focus peaking", "Colours the edges that are in focus. Turn on Peak, choose MF and turn the wheel until the coloured edges lie on your subject.\n\nIf everything is coloured, set the peaking level to Low in the settings.", GuidePic.PEAKING,
                 q = "You turn the MF wheel and the coloured edges move from the fence to the face behind it. What does that tell you?",
                 a = "The focus has moved from the fence to the face. The colour shows which edges are sharp now, so stop there if the face is your subject."),
-            Part("Why some distances can't be focused", "Every lens has a closest distance. To focus nearer, its glass has to move further forward, and there is only so much room in a phone. Long lenses need more movement, so they can't get as close as wide ones.\n\nMF can end earlier than autofocus: apps may only set the range the phone maker allows for the lens.\n\nFor close-ups use the wide or ultrawide lens and crop.",
+            Part("Why some distances can't be focused", "Every lens has a closest distance. To focus nearer, its glass has to move further forward, and there is only so much room in a phone. Long lenses need more movement, so they can't get as close as wide ones.\n\nMF can end earlier than autofocus: apps may only set the range the phone maker allows for the lens.\n\nFor close-ups use the wide or ultrawide lens and crop.", GuidePic.CLOSEST,
                 q = "You are 10 cm from a coin and the long lens can't focus on it. What do you do?",
                 a = "Change to the wide or ultrawide lens, which can focus closer, and crop. Or move further away with the long lens."))),
         Topic("Metering and colour", "How the phone measures light, and white balance", listOf(
@@ -74,7 +74,7 @@ object Lessons {
             Part("Vectorscope", "Shows only colour, no brightness. The direction from the middle is the hue, the distance is how strong it is. Grey things sit in the middle.\n\n• The small boxes mark strong red, yellow, green, cyan, blue and magenta.\n• The line shows where skin lies. This is true for every skin tone.\n• A cloud that sits beside the middle means a colour cast.", GuidePic.VECTOR,
                 q = "In a portrait the skin lies clearly on the green side of the line. What is wrong?",
                 a = "The picture has a green cast, often from lamps or leaves. Move the tint of the white balance away from green."),
-            Part("RAW clipping check", "The histogram describes the JPEG. After each shot the app also reads the real RAW data and tells how much is burnt out per colour, and how much brighter you could have gone. Turn it on under Camera & controls.",
+            Part("RAW clipping check", "The histogram describes the JPEG. After each shot the app also reads the real RAW data and tells how much is burnt out per colour, and how much brighter you could have gone. Turn it on under Camera & controls.", GuidePic.RAWCLIP,
                 q = "The histogram touches the right edge, but the RAW check reports nothing burnt out. Which one do you believe if you shoot RAW?",
                 a = "The RAW check. The histogram describes the finished JPEG, and a RAW often still holds detail that the JPEG has lost."))),
         Topic("Composition guides", "Thirds, golden ratio, diagonals, level", listOf(
@@ -103,13 +103,13 @@ object Lessons {
             Part("High-res", "Your hands always shake a little, so each frame sees the scene slightly shifted. Together they show detail between the pixels: twice the width and height.\n\nHold the phone in your hands, not on a tripod. Best in good light with a still subject.", GuidePic.HIRES,
                 q = "Why does High-res work better in your hands than on a tripod?",
                 a = "It needs the small shifts from your hands to see detail between the pixels. On a tripod every frame shows the same thing."),
-            Part("Exposure bracketing (AEB)", "The same photo at different brightnesses, saved one by one, and merged if you like. Use it when you want to choose later. 3 frames with 2 EV steps suit most scenes.",
+            Part("Exposure bracketing (AEB)", "The same photo at different brightnesses, saved one by one, and merged if you like. Use it when you want to choose later. 3 frames with 2 EV steps suit most scenes.", GuidePic.BRACKET,
                 q = "You take 3 frames with 2 EV steps. How do they differ in brightness?",
                 a = "One is normal, one is 2 EV darker (a quarter of the light) and one 2 EV brighter (four times the light)."),
             Part("Focus bracketing", "Close-ups are sharp only in a thin slice. Here the focus moves step by step, and the sharp parts are put together. Use a tripod and small steps for flowers, insects and products.", GuidePic.STACK,
                 q = "In a close-up only the front leg of a beetle is sharp. Which mode helps, and what do you need?",
                 a = "Focus bracketing with a tripod and small steps. The beetle must also stay still."),
-            Part("Multiple exposure", "Several photos on top of each other. Lighten works well on dark backgrounds, darken on bright ones. Try a portrait over leaves.",
+            Part("Multiple exposure", "Several photos on top of each other. Lighten works well on dark backgrounds, darken on bright ones. Try a portrait over leaves.", GuidePic.MULTI,
                 q = "You lay a person over a black background with city lights. Lighten or darken?",
                 a = "Lighten. It keeps the brighter pixel each time, so the lights show up on the dark parts."))),
         Topic("Long exposure and night", "ND, light trails, stars", listOf(
@@ -123,39 +123,39 @@ object Lessons {
                 q = "Why does the app need many frames of the stars instead of one exposure of several minutes?",
                 a = "The Earth turns, so in one long exposure the stars become lines. The app lines up many short frames and the stars stay points."))),
         Topic("Action and time", "Bursts, timelapse, triggers", listOf(
-            Part("Continuous shooting", "Hold the shutter button. The speed can be set under Shooting modes. For jumps, animals and laughing children: use AF-C or AF-T, and S mode with 1/500 or faster.",
+            Part("Continuous shooting", "Hold the shutter button. The speed can be set under Shooting modes. With RAW+JPG only the RAW files are saved, which is much faster; the JPGs can be made from them afterwards. For jumps, animals and laughing children: use AF-C or AF-T, and S mode with 1/500 or faster.", GuidePic.BURST,
                 q = "You shoot a burst of a jump and every frame is blurred. What did you forget?",
                 a = "A short shutter speed. A burst takes more photos, but doesn't freeze movement. Use S mode with 1/500 s or faster."),
-            Part("Zero shutter lag", "Normally a photo starts a moment after you press. With this option the app keeps the last frames ready and saves the one from the press itself. It uses more battery.",
+            Part("Zero shutter lag", "Normally a photo starts a moment after you press. With this option the app keeps the last frames ready and saves the one from the press itself. It uses more battery.", GuidePic.ZSL,
                 q = "What is the price for getting the exact moment you pressed?",
                 a = "More battery use, because the app keeps taking and holding frames before you press."),
             Part("Timelapse", "A photo every few seconds becomes a film in which time runs fast.\n\n• Fast clouds: every 2–5 s\n• Sunset: every 5–10 s\n• Stars, shadows: every 20–30 s\n\n10 seconds of film need about 250 photos. At one every 5 s that is 21 minutes. The MP4 is made by itself.", GuidePic.TIMELAPSE,
                 q = "You want 10 seconds of film from a sunset with a photo every 10 s. How long must the phone stand there?",
                 a = "About 42 minutes: 250 photos × 10 s = 2500 s."),
-            Part("Motion and lightning trigger", "The phone watches and shoots by itself. Put it on a tripod, press the shutter to start watching and again to stop. Sensitivity High also reacts to leaves in the wind.",
+            Part("Motion and lightning trigger", "The phone watches and shoots by itself. Put it on a tripod, press the shutter to start watching and again to stop. Sensitivity High also reacts to leaves in the wind.", GuidePic.TRIGGER,
                 q = "The motion trigger keeps shooting although no animal is there. What is the likely reason?",
                 a = "Leaves or grass moving in the wind. Choose a lower sensitivity, or point the phone at a calmer background."))),
         Topic("Lenses and zoom", "Focal length, crop, pinch", listOf(
             Part("Focal length", "The number in millimetres says how much you see.\n\n• 13 mm: very wide. Rooms, architecture, big skies. Go close.\n• 24 mm: the main lens, best quality. Streets, everyday.\n• 67 mm: people and details.\n• 111 mm: far things, calm backgrounds.\n\nNumbers with a dot are real lenses. The others are crops: part of the picture of the lens before.", GuidePic.LENSES,
                 q = "Which is the better portrait lens, 13 mm or 67 mm, and why?",
                 a = "67 mm. You stand further away, so the face keeps its natural shape. With 13 mm you must go very close, and the nose looks too big."),
-            Part("Zooming", "Slide the numbers, or pinch the picture. With Pinch zoom set to Continuous, the next lens takes over the moment its focal length is reached. In between, the exact number gets its own circle.\n\nCrops lose resolution. If you can, walk closer or use the next lens.",
+            Part("Zooming", "Slide the numbers, or pinch the picture. With Pinch zoom set to Continuous, the next lens takes over the moment its focal length is reached. In between, the exact number gets its own circle.\n\nCrops lose resolution. If you can, walk closer or use the next lens.", GuidePic.ZOOMING,
                 q = "50 mm has no dot below its number. What does that mean for the quality?",
                 a = "It is a crop of the lens before, so the photo has less resolution. Walking closer with the real lens gives more detail."))),
         Topic("Files, films and gallery", "RAW or JPEG, film looks, Lightroom", listOf(
             Part("RAW and JPEG", "• JPEG: finished picture, small, ready to share.\n• RAW (DNG): everything the sensor saw. Looks plain at first, but brightness, colours and white balance can be changed much further.\n\nRAW+JPEG gives you both.", GuidePic.RAW,
                 q = "You want to brighten dark shadows a lot at home. Which file do you use?",
                 a = "The RAW. It holds many more brightness steps, so shadows can be raised much further before they break up."),
-            Part("Pack RAW files", "Works like a ZIP file made for photos: smaller, but every pixel comes back exactly as it was. Unlike a ZIP you don't have to unpack it; RAW apps open it directly.",
+            Part("Pack RAW files", "Works like a ZIP file made for photos: smaller, but every pixel comes back exactly as it was. Unlike a ZIP you don't have to unpack it; RAW apps open it directly.", GuidePic.PACK,
                 q = "Does packing a RAW file cost picture quality?",
                 a = "No. Every pixel comes back exactly as it was; only the file is smaller."),
-            Part("Film looks", "The round button at the lower right. Tap for the live strip, or hold and slide up. Effects… adds grain, halation, glow and more.\n\nA JPEG has the film in it. A RAW keeps its own colours, and the film is stored as Lightroom settings that you can change or remove.",
+            Part("Film looks", "The round button at the lower right. Tap for the live strip, or hold and slide up. Effects… adds grain, halation, glow and more.\n\nA JPEG has the film in it. A RAW keeps its own colours, and the film is stored as Lightroom settings that you can change or remove.", GuidePic.FILMS,
                 q = "You chose a film and later don't like it. Can you get rid of it?",
                 a = "In the RAW, yes: the film is only stored as settings there. In the JPEG it is part of the picture."),
-            Part("Gallery", "Tap the small picture. Pinch to zoom, hold to compare with the original, hold a thumbnail to select several. Lightroom sends the photo there, crop included.",
+            Part("Gallery", "Tap the small picture. Pinch to zoom, hold to compare with the original, hold a thumbnail to select several. Lightroom sends the photo there, crop included. Make JPG develops a full-size JPG from photos that only have a RAW file.", GuidePic.GALLERY,
                 q = "How do you see what the film or edit has changed in a photo?",
                 a = "Hold the picture. The original shows for as long as you hold it."),
-            Part("Presets", "The bookmark at the top saves your whole setup, for example Night tripod or Street. One tap brings it back.",
+            Part("Presets", "The bookmark at the top saves your whole setup, for example Night tripod or Street. One tap brings it back.", GuidePic.PRESETS,
                 q = "You often switch between tripod nights and street photos. How do you save time?",
                 a = "Save each setup as a preset with the bookmark at the top. One tap then brings back all its settings."))))
 }
@@ -268,12 +268,49 @@ class GuidePic(ctx: Context, private val kind: Int) : View(ctx) {
                 repeat(34) { val a = q.nextFloat() * 6.28f; val r = 10f + q.nextFloat() * 95f; val cx = l + 40f; val cy = 90f; if (i == 0) c.drawArc(cx - r, cy - r, cx + r, cy + r, Math.toDegrees(a.toDouble()).toFloat(), 14f, false, line(0xFFDDE6FF.toInt(), 1.1f)) else c.drawCircle(cx + r * cos(a), cy + r * sin(a), 1.2f, fill(0xFFFFFFFF.toInt())) }
                 path.reset(); path.moveTo(l, 104f); path.lineTo(l, 88f); path.lineTo(l + 50f, 76f); path.lineTo(l + 130f, 92f); path.lineTo(l + 130f, 104f); path.close(); c.drawPath(path, fill(0xFF05070C.toInt())); c.restore(); c.frame(l, 14f, l + 130f, 104f); c.say(if (i == 0) "stars as short lines" else "stars followed: points", l + 65f, 122f) }
             TIMELAPSE -> { for (i in 0..3) { val l = 14f + i * 76f; c.scene(l, 24f, l + 64f, 78f, 1f - i * .2f, false); c.drawCircle(l + 10f + i * 13f, 34f + i * 8f, 5f, fill(0xFFFFE082.toInt())); c.say(listOf("18:00", "18:05", "18:10", "18:15")[i], l + 32f, 94f); if (i < 3) c.drawCircle(l + 70f, 51f, 1.5f, fill(A)) }; c.say("a photo every few seconds → film", 160f, 118f) }
-            LENSES -> { c.scene(50f, 8f, 270f, 124f); for ((i, a) in listOf("13" to 1f, "24" to .54f, "67" to .22f, "111" to .12f).withIndex()) { val w = 110f * a.second; val h = 58f * a.second; c.drawRect(150f - w * 1f, 62f - h, 150f + w, 62f + h, line(if (i == 0) W else A, 1.6f)); if (i < 3) c.say(a.first, 150f - w + 11f, 62f - h + 11f, W) else c.say(a.first, 150f, 84f, W) } }
+            LENSES -> { c.scene(50f, 8f, 270f, 124f); for ((i, a) in listOf("13" to 1f, "24" to .54f, "67" to .22f, "111" to .12f).withIndex()) { val w = 110f * a.second; val h = 58f * a.second; c.drawRect(160f - w * 1f, 66f - h, 160f + w, 66f + h, line(if (i == 0) W else A, 1.6f)); if (i < 3) c.say(a.first, 160f - w + 11f, 66f - h + 11f, W) else c.say(a.first, 160f, 84f, W) } }
+            AFMODES -> { val nm = listOf("AF-S: once", "AF-C: always", "AF-T: follows", "MF: you")
+                for (i in 0..3) { val x = 8f + i * 77f; c.frame(x, 14f, x + 70f, 96f); val g = 0xFF69F0AE.toInt()
+                    when (i) { 0 -> { c.drawCircle(x + 35f, 55f, 10f, fill(0xFFE3C16B.toInt())); c.drawRect(x + 19f, 39f, x + 51f, 71f, line(g, 1.8f)) }
+                        1 -> { for (k in 0..2) c.runner(x + 18f + k * 16f, 56f, Color.argb(70 + 90 * k, 232, 232, 232)); c.drawRect(x + 36f, 30f, x + 66f, 74f, line(g, 1.8f)) }
+                        2 -> { path.reset(); path.moveTo(x + 10f, 80f); path.quadTo(x + 20f, 30f, x + 50f, 42f); c.drawPath(path, line(0x80FFFFFF.toInt(), 1.2f)); c.drawCircle(x + 50f, 42f, 7f, fill(0xFFE3C16B.toInt())); c.drawRect(x + 38f, 30f, x + 62f, 54f, line(A, 2f)) }
+                        else -> { for (k in 0..8) c.drawLine(x + 7f + k * 7f, 84f, x + 7f + k * 7f, if (k == 4) 66f else 76f, line(if (k == 4) A else W, if (k == 4) 2.2f else 1.2f)); c.say("50 cm", x + 35f, 56f, A) } }
+                    c.say(nm[i], x + 35f, 114f) } }
+            MAGNIFY -> { c.scene(20f, 14f, 140f, 104f); c.drawCircle(98f, 60f, 5f, fill(0xFFC62828.toInt())); c.drawRect(82f, 48f, 114f, 72f, line(A, 1.8f)); c.arrow(146f, 59f, 168f)
+                c.save(); c.clipRect(180f, 14f, 300f, 104f); c.drawRect(180f, 14f, 300f, 104f, fill(0xFF8FBCE6.toInt())); c.drawRect(180f, 80f, 300f, 104f, fill(0xFF5C8A4A.toInt())); c.drawCircle(240f, 59f, 19f, fill(0xFFC62828.toInt())); c.restore(); c.frame(180f, 14f, 300f, 104f, A, 1.8f)
+                c.drawRect(184f, 18f, 212f, 39f, fill(0xFF26292B.toInt())); c.frame(184f, 18f, 212f, 39f); c.drawRect(198f, 26f, 206f, 32f, line(A, 1.4f)); c.say("whole picture", 80f, 122f); c.say("focus zoom", 240f, 122f) }
+            CLOSEST -> for ((i, a) in listOf("13" to "5 cm", "24" to "10 cm", "67" to "40 cm", "111" to "80 cm").withIndex()) { val y = 24f + i * 26f; val r = floatArrayOf(.10f, .17f, .52f, .97f)[i]; c.say("${a.first} mm", 28f, y + 3.5f)
+                c.drawRect(52f, y - 7f, 52f + 200f * r, y + 7f, fill(0x40FF5252)); c.drawRect(52f + 200f * r, y - 7f, 268f, y + 7f, fill(0x5069F0AE)); c.drawLine(52f + 200f * r, y - 9f, 52f + 200f * r, y + 9f, line(A, 2f)); c.say(a.second, 292f, y + 3.5f); if (i == 3) c.say("red: too close · for example on a Galaxy S25 Ultra", 160f, 128f, 0xFF9E9E9E.toInt()) }
+            RAWCLIP -> { c.scene(20f, 16f, 134f, 100f, 1.3f); c.say("the photo", 77f, 118f); for ((k, a) in listOf(0xFFE53935 to .62f, 0xFF43A047 to .81f, 0xFF1E88E5 to .70f).withIndex()) { val y = 34f + k * 21f
+                    c.drawRect(164f, y - 6f, 294f, y + 6f, fill(0xFF26292B.toInt())); c.drawRect(164f, y - 6f, 164f + 130f * a.second, y + 6f, fill(a.first.toInt())) }; c.drawLine(294f, 22f, 294f, 90f, line(W, 1.6f)); c.say("limit of the sensor", 250f, 104f); c.say("room left: +0.3 EV", 229f, 122f, A) }
+            BRACKET -> { for ((i, k) in listOf(.35f, 1f, 1.7f).withIndex()) { val x = 14f + i * 100f; c.scene(x, 20f, x + 92f, 90f, k); c.frame(x, 20f, x + 92f, 90f); c.say(listOf("−2 EV", "0", "+2 EV")[i], x + 46f, 108f) }; c.say("three files, choose later", 160f, 128f, 0xFF9E9E9E.toInt()) }
+            MULTI -> { val leaf = { l: Float, a: Int -> val q = java.util.Random(9); c.save(); c.clipRect(l, 24f, l + 84f, 94f); repeat(26) { val x = l + q.nextFloat() * 84f; val y = 24f + q.nextFloat() * 70f; c.save(); c.rotate(q.nextFloat() * 180f, x, y); c.drawOval(x - 9f, y - 3.5f, x + 9f, y + 3.5f, fill((a shl 24) or 0x7DBB5A)); c.restore() }; c.restore() }
+                val head = { l: Float, a: Int -> c.drawCircle(l + 42f, 50f, 16f, fill((a shl 24) or 0xC9A48C)); c.drawRect(l + 20f, 72f, l + 64f, 94f, fill((a shl 24) or 0x4F6E8C)) }
+                for (i in 0..2) { val l = 14f + i * 104f; c.drawRect(l, 24f, l + 84f, 94f, fill(0xFF14181B.toInt())); if (i != 1) head(l, 255); if (i != 0) leaf(l, if (i == 1) 255 else 170); c.frame(l, 24f, l + 84f, 94f) }
+                t.textSize = 16f; c.say("+", 108f, 64f, A); c.say("=", 212f, 64f, A); t.textSize = 9.5f; c.say("one photo made of two", 160f, 116f) }
+            BURST -> { for (i in 0..5) { val l = 12f + i * 50f; c.frame(l, 24f, l + 45f, 84f); val y = floatArrayOf(68f, 60f, 51f, 49f, 58f, 68f)[i]; c.runner(l + 23f, y, if (i == 3) A else W) }; c.drawLine(12f, 98f, 307f, 98f, line(0xFF9E9E9E.toInt())); c.say("hold the shutter: many photos, keep the best", 160f, 116f) }
+            ZSL -> { c.drawLine(20f, 60f, 300f, 60f, line(0xFF9E9E9E.toInt())); for (i in 0..9) { val x = 34f + i * 27f; c.drawRect(x - 9f, 48f, x + 9f, 72f, if (i == 6) fill(A) else fill(if (i < 6) 0xFF55585A.toInt() else 0xFF26292B.toInt())) }
+                c.drawLine(196f, 22f, 196f, 44f, line(W, 2f)); c.drawLine(196f, 44f, 191f, 38f, p); c.drawLine(196f, 44f, 201f, 38f, p); c.say("you press", 196f, 16f); c.say("frames kept ready", 100f, 92f); c.say("saved: this very moment", 210f, 92f, A) }
+            TRIGGER -> { for (i in 0..1) { val l = 20f + i * 150f; c.save(); c.clipRect(l, 14f, l + 130f, 104f); c.drawRect(l, 14f, l + 130f, 104f, fill(0xFF1A2030.toInt())); c.drawRect(l, 88f, l + 130f, 104f, fill(0xFF0B0E14.toInt()))
+                    if (i == 1) { path.reset(); path.moveTo(l + 70f, 14f); path.lineTo(l + 56f, 40f); path.lineTo(l + 72f, 46f); path.lineTo(l + 52f, 88f); c.drawPath(path, line(0xFFE8ECFF.toInt(), 2.6f)) }; c.restore(); c.frame(l, 14f, l + 130f, 104f, if (i == 1) A else 0xFF9E9E9E.toInt()) }
+                c.say("watching …", 85f, 122f); c.say("something changes: photo", 235f, 122f, A) }
+            ZOOMING -> { val v = listOf("13", "24", "50", "67", "111"); c.drawLine(24f, 60f, 296f, 60f, line(0xFF55585A.toInt(), 1.2f)); for ((i, m) in v.withIndex()) { val x = 40f + i * 60f; if (i == 2) { c.drawCircle(x, 60f, 17f, fill(0xFF14181B.toInt())); c.drawCircle(x, 60f, 17f, line(A, 1.8f)) } else c.drawCircle(x, 60f, 14f, fill(0xFF1B1B1B.toInt()))
+                    c.say(m, x, 63.5f, if (i == 2) A else W); if (i != 2) c.drawCircle(x, 72f, 1.6f, fill(W)) }; c.say("dot = a real lens", 70f, 104f); c.say("no dot = crop", 160f, 30f, A); c.say("pinch or slide", 250f, 104f) }
+            PACK -> { for (i in 0..1) { val l = if (i == 0) 50f else 196f; val h = if (i == 0) 84f else 50f; c.drawRect(l, 104f - h, l + 74f, 104f, fill(if (i == 0) 0xFF55585A.toInt() else 0xFF4F7A5A.toInt())); c.frame(l, 104f - h, l + 74f, 104f); c.say("DNG", l + 37f, 104f - h / 2 + 3.5f, W); c.say(if (i == 0) "24 MB" else "about 14 MB", l + 37f, 120f) }
+                c.arrow(134f, 70f, 184f); c.say("same pixels", 159f, 60f) }
+            FILMS -> { val m = listOf(floatArrayOf(1f, 1f, 1f), floatArrayOf(1.1f, .98f, .78f), floatArrayOf(.86f, 1f, 1.12f), floatArrayOf(-1f, 0f, 0f)); for (i in 0..3) { val l = 10f + i * 76f; c.scene(l, 26f, l + 70f, 86f); if (i > 0) { val o = m[i]
+                        if (o[0] < 0) { val cm = android.graphics.ColorMatrix().apply { setSaturation(0f) }; val lay = Paint().apply { colorFilter = android.graphics.ColorMatrixColorFilter(cm) }; c.saveLayer(l, 26f, l + 70f, 86f, lay); c.scene(l, 26f, l + 70f, 86f); c.restore() }
+                        else c.drawRect(l, 26f, l + 70f, 86f, fill(if (i == 1) 0x48FFB050 else 0x404070FF)) }; c.frame(l, 26f, l + 70f, 86f, if (i == 1) A else 0xFF9E9E9E.toInt(), if (i == 1) 2f else 1.2f); c.say(listOf("Standard", "warm", "cool", "black & white")[i], l + 35f, 104f) } }
+            GALLERY -> { for (y in 0..1) for (x in 0..2) { val l = 24f + x * 42f; val u0 = 18f + y * 44f; c.scene(l, u0, l + 38f, u0 + 40f, .7f + .15f * (x + y)); if (x == 1 && y == 0) { c.frame(l, u0, l + 38f, u0 + 40f, A, 2.4f); c.drawCircle(l + 31f, u0 + 8f, 5f, fill(A)) } }
+                c.arrow(158f, 60f, 180f); c.scene(190f, 18f, 300f, 102f); c.say("hold: select several", 86f, 122f); c.say("hold: see the original", 245f, 122f) }
+            PRESETS -> { for ((i, a) in listOf("Night tripod" to "M · ISO 1600 · 10 s", "Street" to "S · 1/500 · AF-C", "Portrait" to "67 mm · Face").withIndex()) { val y = 14f + i * 38f; c.drawRect(60f, y, 260f, y + 32f, fill(if (i == 1) A else 0xFF26292B.toInt())); val ink = if (i == 1) 0xFF111111.toInt() else W
+                    path.reset(); path.moveTo(72f, y + 7f); path.lineTo(82f, y + 7f); path.lineTo(82f, y + 24f); path.lineTo(77f, y + 19f); path.lineTo(72f, y + 24f); path.close(); c.drawPath(path, line(ink, 1.5f)); c.say(a.first, 125f, y + 19.5f, ink); c.say(a.second, 210f, y + 19.5f, ink) } }
             RAW -> { for (i in 0..1) { val l = 24f; val y = 30f + i * 46f; val n = if (i == 0) 8 else 32; val w = 272f / n; for (k in 0 until n) c.drawRect(l + k * w, y, l + (k + 1) * w + .3f, y + 24f, fill(grey(k * 255 / (n - 1)))); }; c.say("JPEG: few steps, done", 160f, 24f); c.say("RAW: many steps, room for editing", 160f, 118f) }
         }
         c.restore()
     }
     companion object { const val SHUTTER = 1; const val ISO = 2; const val MODES = 3; const val EV = 4; const val AREAS = 5; const val PEAKING = 6; const val METER = 7; const val WB = 8; const val ZEBRA = 9; const val FC = 10; const val HISTOGRAM = 11
         const val THIRDS = 12; const val SPIRAL = 13; const val DIAGONAL = 14; const val HDR = 15; const val AVERAGE = 16; const val HIRES = 17; const val STACK = 18; const val ND = 19; const val TRAILS = 20; const val STARS = 21; const val TIMELAPSE = 22; const val LENSES = 23; const val RAW = 24
-        const val WAVE = 25; const val PARADE = 26; const val VECTOR = 27; const val CENTER = 28; const val LEVEL = 29 }
+        const val WAVE = 25; const val PARADE = 26; const val VECTOR = 27; const val CENTER = 28; const val LEVEL = 29
+        const val AFMODES = 30; const val MAGNIFY = 31; const val CLOSEST = 32; const val RAWCLIP = 33; const val BRACKET = 34; const val MULTI = 35; const val BURST = 36; const val ZSL = 37; const val TRIGGER = 38; const val ZOOMING = 39; const val PACK = 40; const val FILMS = 41; const val GALLERY = 42; const val PRESETS = 43 }
 }

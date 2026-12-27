@@ -17,6 +17,7 @@ A camera app for Android that takes, merges and develops **RAW** photos. Under 1
 - **Focus** on faces, on a tracked subject or on a point, with AF points, peaking and a magnifier
 - **Sees problems before the photo**: zebra, false colour, RGB histogram, waveform, RGB parade, vectorscope, clipping check on the real RAW data
 - **Film looks** live on the picture, with grain and halation, and your own LUTs (`.cube`, `.3dl`, HaldCLUT)
+- **Develops RAW to JPG**, one by one or a whole burst
 - **Goes on in Lightroom**: crop and film are stored in the DNG as settings you can change
 - **Explains itself**: a tour, 43 short lessons with drawings and questions, and a plain explanation beside every harder setting
 
@@ -32,7 +33,7 @@ Download the newest APK from the [`apk`](apk) folder, or build it yourself. Then
 Any of these:
 
     ./gradlew :app:assembleRelease                      # needs a JDK 17 and the Android SDK
-    VERSION_CODE=72 VERSION_NAME=0.72 ./build.sh         # without Gradle; also needs kotlinc 2.1.21
+    VERSION_CODE=73 VERSION_NAME=0.73 ./build.sh         # without Gradle; also needs kotlinc 2.1.21
 
 or open the folder in Android Studio. `build.sh` finds the tools through `ANDROID_HOME` and `KOTLIN_HOME`.
 

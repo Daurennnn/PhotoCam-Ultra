@@ -273,6 +273,8 @@ class Prefs(ctx: Context) {
     /** Burst: photos per second, 0 = as fast as the phone can. */
     var burstFps: Int get() = gi("burstFps", 0); set(v) = si("burstFps", v)
     /** Burst leaves the JPG out when RAW is on, which most phones can shoot faster. */
+    /** After a RAW-only burst: make the JPGs from the RAW files. */
+    var burstJpg: Boolean get() = gb("burstJpg", false); set(v) = sb("burstJpg", v)
     var burstRawOnly: Boolean get() = gb("burstRawOnly", true); set(v) = sb("burstRawOnly", v)
     /** RAW frames are kept ready all the time, so the photo is from the moment of the press. */
     var instant: Boolean get() = gb("instant", false); set(v) = sb("instant", v)

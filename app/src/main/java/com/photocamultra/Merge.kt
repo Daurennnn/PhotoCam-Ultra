@@ -232,11 +232,7 @@ object RawLook {
         val gain = doubleArrayOf(1 / p.neutral[0], 1 / p.neutral[1], 1 / p.neutral[2]); val gm = gain.min()
         val ev = 2.0.pow(ev0); val cfa = p.cfa; val b = p.black[0]; val r = p.white - b
         val m = matrix(p)
-        // Curve through a table: linear light 0..16 → screen value.
-        val lut = IntArray(4096) { k -> var l = k / 4095.0; l = l * l * 16
-            if (shoulder && l > 0.6) l = 0.6 + 0.4 * (1 - Math.exp(-(l - 0.6) / 0.9)) / (1 - Math.exp(-(16 - 0.6) / 0.9))
-            l = l.coerceIn(0.0, 1.0); val v = if (l <= 0.0031308) 12.92 * l else 1.055 * l.pow(1 / 2.4) - 0.055
-            ((v * (1 - PUNCH) + v * v * (3 - 2 * v) * PUNCH) * 255).roundToInt() }
+        val lut = curve(shoulder)
         fun tone(c: Double): Int = lut[(Math.sqrt((c / 16).coerceIn(0.0, 1.0)) * 4095).toInt()]
         Par.rows(ph) { y0, y1 -> val r0 = ShortArray(w); val r1 = ShortArray(w)
             for (py in y0 until y1) { val y = py * step * 2
@@ -250,8 +246,14 @@ object RawLook {
         return outA
     }
 
+    /** Table from linear light (0..16, square root spacing) to a screen value. [shoulder]: tones above white roll off instead of being cut. */
+    internal fun curve(shoulder: Boolean) = IntArray(4096) { k -> var l = k / 4095.0; l = l * l * 16
+            if (shoulder && l > 0.6) l = 0.6 + 0.4 * (1 - Math.exp(-(l - 0.6) / 0.9)) / (1 - Math.exp(-(16 - 0.6) / 0.9))
+            l = l.coerceIn(0.0, 1.0); val v = if (l <= 0.0031308) 12.92 * l else 1.055 * l.pow(1 / 2.4) - 0.055
+            ((v * (1 - PUNCH) + v * v * (3 - 2 * v) * PUNCH) * 255).roundToInt() }
+
     /** White-balanced camera colours → linear sRGB. Grey stays grey whatever the numbers in the camera's matrices. */
-    private fun matrix(p: DngWriter.Params): DoubleArray {
+    internal fun matrix(p: DngWriter.Params): DoubleArray {
         val id = doubleArrayOf(1.0, 0.0, 0.0, 0.0, 1.0, 0.0, 0.0, 0.0, 1.0)
         val m = runCatching {
             val t = warmth(p)

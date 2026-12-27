@@ -165,6 +165,7 @@ sets how bright the photo becomes, the total time how clean. Phones allow only s
 - Photos are in **Pictures/PhotoCam Ultra**, videos in **Movies/PhotoCam Ultra**. Both the folder and the start of the file names can be changed under Settings → Photos & gallery.
 - **RAW files are DNG.** Lightroom, Snapseed, darktable, RawTherapee and others open them. *Pack RAW files* makes them about a third smaller without losing anything.
 - **Cropping** cuts JPGs. DNGs keep every pixel and carry the crop as a setting.
+- **Make JPG** in the gallery develops a full-size JPG from photos that only have a RAW file: merged photos and fast bursts. For bursts it can happen by itself: Settings → Shooting modes → *Make the JPGs afterwards*.
 - **In the gallery:** pinch to zoom, hold the photo to see the original, hold a thumbnail to select several. Share with or without crop and film, or send to Lightroom.
 - **Many phone galleries show only a preview** of a RAW file. *Full-size preview in RAW files* makes it sharp.
 
@@ -185,6 +186,6 @@ sets how bright the photo becomes, the total time how clean. Phones allow only s
 | **HDR shows doubled edges** | something moved: Settings → Shooting modes → *Deghosting* → Strong |
 | **Light trails have gaps** | leave *Automatic sub-exposure* on |
 | **Close things don't get sharp** | long lenses can't focus as near as wide ones: use a wider lens and crop |
-| **Bursts are slow** | RAW alone is much faster than RAW+JPG: Settings → Shooting modes → *RAW only in continuous shooting* |
+| **Bursts are slow** | RAW alone is much faster than RAW+JPG: Settings → Shooting modes → *RAW only in continuous shooting*. The JPGs can be made afterwards |
 | **It is slow** | switch off live filter previews, or use battery saving |
 | **An error appeared** | Settings → App, sound & battery → *Error log*, then [report it](https://github.com/Daurennnn/PhotoCam-Ultra/issues) |

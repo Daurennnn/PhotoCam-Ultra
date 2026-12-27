@@ -42,6 +42,10 @@
         <activity android:name=".ErrorLogActivity" android:exported="false" android:screenOrientation="sensor" />
         <activity android:name=".ReportActivity" android:exported="false" android:screenOrientation="sensor" />
         <service android:name=".CleanupJob" android:exported="false" android:permission="android.permission.BIND_JOB_SERVICE" />
+        <service android:name=".ShortcutTile" android:exported="true" android:icon="@drawable/ic_tile" android:label="PhotoCam Ultra"
+            android:permission="android.permission.BIND_QUICK_SETTINGS_TILE">
+            <intent-filter><action android:name="android.service.quicksettings.action.QS_TILE" /></intent-filter>
+        </service>
         <provider android:name=".ShareProvider" android:authorities="${applicationId}.share"
             android:exported="false" android:grantUriPermissions="true" />
         <receiver android:name=".BootReceiver" android:exported="false">

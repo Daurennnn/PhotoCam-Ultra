@@ -125,6 +125,12 @@ class WheelView(ctx: Context) : View(ctx) {
         }
     }
 
+    /** For screen readers: works like a slider, one step per swipe up or down. */
+    override fun onInitializeAccessibilityNodeInfo(n: android.view.accessibility.AccessibilityNodeInfo) { super.onInitializeAccessibilityNodeInfo(n); n.className = "android.widget.SeekBar"
+        n.contentDescription = "$title, ${labels.getOrNull(index) ?: ""}"; if (index < labels.size - 1) n.addAction(android.view.accessibility.AccessibilityNodeInfo.AccessibilityAction.ACTION_SCROLL_FORWARD); if (index > 0) n.addAction(android.view.accessibility.AccessibilityNodeInfo.AccessibilityAction.ACTION_SCROLL_BACKWARD) }
+    override fun performAccessibilityAction(a: Int, b: android.os.Bundle?): Boolean { val s = when (a) { android.view.accessibility.AccessibilityNodeInfo.ACTION_SCROLL_FORWARD -> 1; android.view.accessibility.AccessibilityNodeInfo.ACTION_SCROLL_BACKWARD -> -1; else -> return super.performAccessibilityAction(a, b) }
+        val i = (index + s).coerceIn(0, max(0, labels.size - 1)); if (i == index || !isEnabled) return false; setIndex(i); onChange?.invoke(i); announceForAccessibility(labels[i]); return true }
+
     override fun onDraw(c: Canvas) {
         val w = width.toFloat(); val h = height.toFloat(); val cx = w / 2
         val alphaMul = if (isEnabled) 1f else 0.35f
@@ -174,6 +180,7 @@ fun fitText(t: String, p: Paint, maxW: Float): String {
 }
 
 class ShutterButton(ctx: Context) : View(ctx) {
+    init { contentDescription = "Shutter" }
     /** True while a sequence / exposure runs: the inner disc dims and a progress arc shows on the ring. */
     var busy = false; set(v) { field = v; invalidate() }
     /** 0..1 progress shown on the ring while busy; negative = no arc. */
@@ -222,6 +229,7 @@ fun View.squishy(scale: Float = 0.92f) {
  * White balance pad: x = temperature (2000–10000 K), y = tint (green at top, magenta at bottom).
  */
 class WbPadView(ctx: Context) : View(ctx) {
+    init { contentDescription = "White balance pad: temperature and tint" }
     var kelvin = 5500; private set
     var tint = 0; private set
     var onChange: ((Int, Int) -> Unit)? = null
@@ -646,6 +654,12 @@ class LensScroller(ctx: Context) : View(ctx) {
         }
     }
 
+    /** For screen readers: works like a slider, one step per swipe up or down. */
+    override fun onInitializeAccessibilityNodeInfo(n: android.view.accessibility.AccessibilityNodeInfo) { super.onInitializeAccessibilityNodeInfo(n); n.className = "android.widget.SeekBar"
+        n.contentDescription = "Focal length in millimetres, ${labels.getOrNull(index) ?: ""}"; if (index < labels.size - 1) n.addAction(android.view.accessibility.AccessibilityNodeInfo.AccessibilityAction.ACTION_SCROLL_FORWARD); if (index > 0) n.addAction(android.view.accessibility.AccessibilityNodeInfo.AccessibilityAction.ACTION_SCROLL_BACKWARD) }
+    override fun performAccessibilityAction(a: Int, b: android.os.Bundle?): Boolean { val s = when (a) { android.view.accessibility.AccessibilityNodeInfo.ACTION_SCROLL_FORWARD -> 1; android.view.accessibility.AccessibilityNodeInfo.ACTION_SCROLL_BACKWARD -> -1; else -> return super.performAccessibilityAction(a, b) }
+        val i = (index + s).coerceIn(0, max(0, labels.size - 1)); if (i == index || !isEnabled) return false; setIndex(i); onSelect?.invoke(i); announceForAccessibility(labels[i]); return true }
+
     override fun onDraw(c: Canvas) {
         if (labels.size < 2) return
         val cx = width / 2f; val cy = height / 2f
@@ -665,7 +679,7 @@ class LensScroller(ctx: Context) : View(ctx) {
             val isCrop = crops.getOrElse(i) { false }
             val p = if (i == index) txtSel else if (isCrop) txtCrop else txt
             val old = p.alpha; p.alpha = (old * a).toInt()
-            c.drawText(labels[i], x, cy + p.textSize / 3, p)
+            c.save(); c.rotate(Theme.uiRot.toFloat(), x, cy); c.drawText(labels[i], x, cy + p.textSize / 3, p); c.restore()
             if (!isCrop) c.drawCircle(x, cy + dp(12f), dp(1.8f), p)
             p.alpha = old
         }
@@ -676,6 +690,7 @@ class LensScroller(ctx: Context) : View(ctx) {
 
 /** Round flip button (front / back camera) with a simple two-arrow glyph. */
 class FlipButton(ctx: Context) : View(ctx) {
+    init { contentDescription = "Front or back camera" }
     private val bgP = Paint(Paint.ANTI_ALIAS_FLAG).apply { color = 0xFF262626.toInt() }
     private val st = Paint(Paint.ANTI_ALIAS_FLAG).apply { style = Paint.Style.STROKE; strokeWidth = dp(2.2f); color = Color.WHITE; strokeCap = Paint.Cap.ROUND }
     private val fill = Paint(Paint.ANTI_ALIAS_FLAG).apply { color = Color.WHITE }
@@ -723,6 +738,7 @@ class ResetButton(ctx: Context) : View(ctx) {
 
 /** Round "colour looks" button: a dotted circle, a ring and a solid circle overlapping. */
 class LookButton(ctx: Context) : View(ctx) {
+    init { contentDescription = "Film looks and effects" }
     var active = false; set(v) { field = v; invalidate() }
     private val bg = Paint(Paint.ANTI_ALIAS_FLAG).apply { color = 0x99000000.toInt() }
     private val ring = Paint(Paint.ANTI_ALIAS_FLAG).apply { style = Paint.Style.STROKE; strokeWidth = ctx.dp(1.8f) }

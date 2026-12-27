@@ -251,6 +251,13 @@ cores can work.
 **Crop and film in Lightroom.** Both are written as XMP settings, so they can be changed or removed there. The film's name goes into the app's own field
 `photocam:Film`; writing plain text into `crs:Look` made Lightroom ignore all settings, because that field is a structure.
 
+**JPG from RAW** (`Develop`). Merged photos and RAW-only bursts have no JPG from the camera. `RawFile.read` reads the app's own DNGs back, plain or packed
+(`LJpeg.decode`). Every pixel then goes through: black level, lens shading, white balance; the two missing colours with the 5 × 5 filters of
+[Malvar, He and Cutler](https://www.microsoft.com/en-us/research/publication/high-quality-linear-interpolation-for-demosaicing-of-bayer-patterned-color-images/);
+noise reduction that compares neighbours with the noise this sensor should have (colour: 9 × 9 pixels plus smoothed 4 × 4 blocks where it is very noisy, brightness: 5 × 5);
+sharpening of what stands out from the noise; the camera's colour matrix and the contrast curve of `RawLook`. Values below black are kept until the end, because cutting them
+first would tint the shadows. The film look and crop are added by the same code that shares photos (`PhotoEdit.cook`).
+
 **Previews.** Phone galleries can't develop RAW and only show the JPEG inside. `RawLook` develops merges for that: white balance, colour matrix,
 contrast curve.
 

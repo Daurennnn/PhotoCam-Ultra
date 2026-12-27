@@ -7,8 +7,8 @@ SRC = "app/src/main/java/com/photocamultra"; OUT = "docs/REFERENCE.md"
 GROUPS = [("Camera screen", "MainActivity OverlayView GlPreview Views FocusMap FilterStrip Tutorial Lessons Help"),
           ("Camera", "CameraController Lenses Frames Analyzer Scopes Tracker Faces Sounds Battery"),
           ("Merging", "MergePlan Merge Stackers Align Par"), ("Colour", "Looks FilmFx Luts"),
-          ("Files", "DngWriter LJpeg Storage PhotoEdit TimelapseVideo Cleanup"),
-          ("Other screens", "SettingsActivity FolderIcon GalleryActivity SelfTestActivity Crash"), ("Settings", "Prefs Presets")]
+          ("Files", "DngWriter LJpeg Storage PhotoEdit Develop TimelapseVideo Cleanup"),
+          ("Other screens", "SettingsActivity FolderIcon GalleryActivity SelfTestActivity Crash ShortcutTile"), ("Settings", "Prefs Presets")]
 DECL = re.compile(r"^(\s*)((?:(?:private|internal|override|inline|enum|data|abstract|open|sealed|protected|lateinit|const|@\w+(?:\([^)]*\))?)\s+)*)(class|object|interface|fun)\s+(?:<[^>]*>\s*)?([\w.<>]+)(.*)")
 
 def head(s):

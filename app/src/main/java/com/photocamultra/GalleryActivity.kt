@@ -79,6 +79,7 @@ class GalleryActivity : Activity() {
         root.addView(grid, LinearLayout.LayoutParams(-1, 0, 1f))
         bar = LinearLayout(this).apply { orientation = LinearLayout.HORIZONTAL; setBackgroundColor(Theme.surface) }
         for ((t, f) in listOf<Pair<String, () -> Unit>>("Share" to { PhotoActions.share(this, chosen()) }, "Lightroom" to { PhotoActions.lightroom(this, chosen()) },
+            "Make JPG" to { PhotoActions.makeJpg(this, chosen()) { reload() } },
             "Delete" to { PhotoActions.confirmDelete(this, chosen()) { gone -> gone.forEach { picked.remove(it.name) }; reload() } }))
             bar.addView(text(t, 14f, if (t == "Delete") 0xFFFF6E6E.toInt() else Color.WHITE, f).apply { setPadding(0, dp(17f).toInt(), 0, dp(17f).toInt()) }, LinearLayout.LayoutParams(0, -2, 1f))
         root.addView(bar)
@@ -209,8 +210,9 @@ class ViewerActivity : Activity() {
             }
             true
         }
-        listOf(btn("Share") { shareDialog() }, btn("Lightroom") { items.getOrNull(idx)?.let { PhotoActions.lightroom(this, listOf(it)) } }, uncropBtn, btn("Delete") { confirmDelete() })
-            .forEach { bar.addView(it, LinearLayout.LayoutParams(0, -2, 1f)) }
+        listOf(btn("Share") { shareDialog() }, btn("Lightroom") { items.getOrNull(idx)?.let { PhotoActions.lightroom(this, listOf(it)) } }, uncropBtn,
+            btn("Make JPG") { items.getOrNull(idx)?.let { e -> PhotoActions.makeJpg(this, listOf(e)) { n -> val at = items.indexOfFirst { it.name == n.name }; if (at >= 0) { items[at] = n; if (at == idx) show(idx) } } } }.also { jpgBtn = it }, btn("Delete") { confirmDelete() })
+            .forEach { it.textSize = 13f; it.maxLines = 1; bar.addView(it, LinearLayout.LayoutParams(-2, -2, 1f)) }
         root.addView(image, FrameLayout.LayoutParams(-1, -1))
         root.addView(caption, FrameLayout.LayoutParams(-1, -2, Gravity.TOP))
         root.addView(bar, FrameLayout.LayoutParams(-1, -2, Gravity.BOTTOM))
@@ -232,6 +234,8 @@ class ViewerActivity : Activity() {
 
     /** Photo index, its edits, and whether it can be shown uncropped. Read in the background. */
     private var edit: Triple<Int, PhotoEdit, Boolean>? = null
+    /** Only for photos without a JPG. */
+    private var jpgBtn: View? = null
     private val worker = Executors.newSingleThreadExecutor()
     private var holdColour = false; private var holdCrop = false
     private val variants = HashMap<Pair<Boolean, Boolean>, Bitmap>()        // (colour, crop) of the photo on screen
@@ -272,8 +276,8 @@ class ViewerActivity : Activity() {
     private fun show(i: Int) {
         if (items.isEmpty()) { finish(); return }
         idx = i.coerceIn(0, items.size - 1)
-        val e = items[idx]
-        caption.text = "${idx + 1}/${items.size}  ${e.name}\n${e.info}" + (if (e.dng != null && e.jpg == null) "\nRAW · preview from the in-camera JPEG" else "")
+        val e = items[idx]; jpgBtn?.visibility = if (e.jpg == null && e.dng != null) View.VISIBLE else View.GONE
+        caption.text = "${idx + 1}/${items.size}  ${e.name}\n${e.info}" + (if (e.dng != null && e.jpg == null) "\nRAW only" else "")
         intent.putExtra("i", idx)          // stay on this photo when the screen turns
         image.setPhoto(null); prepareEdit(e)
         val u = e.display ?: return
@@ -366,6 +370,19 @@ object PhotoActions {
                 if (bad > 0) a.pill(if (out.isEmpty()) "Couldn't prepare: ${err?.message ?: "file missing"}" else "$bad couldn't be prepared: ${err?.message ?: ""}")
                 send(a, out, null, if (raw) "image/x-adobe-dng" else "image/jpeg") }
         }.start()
+    }
+
+    /** Develops JPGs from photos that only have a RAW file. [each] gets every finished entry. */
+    fun makeJpg(a: Activity, list: List<GalleryEntry>, each: (GalleryEntry) -> Unit) {
+        val todo = list.filter { it.jpg == null && it.dng != null }
+        if (todo.isEmpty()) { a.pill("These photos already have a JPG"); return }
+        var left = todo.size; var bad = 0; a.pill(if (left == 1) "Making the JPG…" else "Making $left JPGs. You can go on using the app", long = true)
+        for (e in todo) Develop.queue(a, e) { n, err ->
+            left--; if (err != null) bad++
+            if (a.isDestroyed) return@queue
+            n?.let(each)
+            if (left == 0) a.pill(if (bad == 0) (if (todo.size == 1) "JPG saved" else "${todo.size} JPGs saved") else "$bad couldn't be made: $err")
+        }
     }
 
     /** Sends photos to Lightroom. */

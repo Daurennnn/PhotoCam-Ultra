@@ -134,8 +134,16 @@ class PhotoEdit(private val ctx: Context, val e: GalleryEntry) {
     }
 
     /** Full-size JPEG with the colour and crop applied, made from the camera's own JPEG. */
-    private fun cookedJpeg(): ByteArray? {
-        val prefs = Prefs(ctx); val o = orig?.readBytes() ?: return null
+    private fun cookedJpeg(): ByteArray? = whole()?.let { cook(it) }
+    /** The whole frame as JPEG: the camera's own, or developed from the RAW when only a small preview exists (merged photos, RAW-only bursts). */
+    private fun whole(): ByteArray? {
+        val o = orig; val small = o == null || android.graphics.BitmapFactory.Options().apply { inJustDecodeBounds = true; BitmapFactory.decodeFile(o.path, this) }.let { it.outWidth.toLong() * it.outHeight < 6_000_000 }
+        if (small && e.jpg == null && e.dng != null) runCatching { return Develop.jpeg(ctx, Uri.parse(e.dng), Prefs(ctx).jpegQuality) }
+        return o?.readBytes()
+    }
+    /** Look, effects and crop of this photo put into the JPEG [o] of its whole frame. */
+    fun cook(o: ByteArray): ByteArray? {
+        val prefs = Prefs(ctx)
         if (e.lut.isNotEmpty() && cube() == null) return null                 // the LUT was deleted meanwhile
         val tag = jpegTag(o); val fx = FilmFx.parse(e.fx); val lut = cube()
         var j = if (lut == null && fx == null) o else JpegCrop.keepExif(ctx, o, FilmFx.jpeg(o, prefs.jpegQuality, lut, fx, tag, if (e.crop) { w, h -> cropInJpeg(w, h, tag, e.ratio, e.zoom, e.cx, e.cy) } else null))
@@ -155,7 +163,7 @@ class PhotoEdit(private val ctx: Context, val e: GalleryEntry) {
             out.add(when {
                 (edited || !anyEdit) && saved != null -> saved
                 edited -> save("${e.name}.jpg", cookedJpeg() ?: bytes(e.prev ?: throw IllegalStateException("No JPEG for this photo"))!!)
-                orig != null -> save("${e.name}$suffix.jpg", JpegMeta.tag(ctx, orig.readBytes(), Prefs(ctx).author, Prefs(ctx).copyright))
+                orig != null -> save("${e.name}$suffix.jpg", JpegMeta.tag(ctx, whole()!!, Prefs(ctx).author, Prefs(ctx).copyright))
                 else -> (embedded() ?: throw IllegalStateException("The original JPEG wasn't kept for this photo")).let { b ->
                     val o = java.io.ByteArrayOutputStream(); b.compress(Bitmap.CompressFormat.JPEG, 95, o); save("${e.name}$suffix.jpg", o.toByteArray()) }
             })

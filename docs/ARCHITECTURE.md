@@ -18,8 +18,8 @@ All code is in `app/src/main/java/com/photocamultra`.
 | Camera | CameraController, Lenses, Frames (RawPx, FramePool), Analyzer, Tracker, Faces (own face search), Scopes (histogram, waveform, parade, vectorscope), Sounds, Battery |
 | Merging | MergePlan (which exposures), Merge (MergeSession), Stackers (the methods), Align (lining up), Par (all cores) |
 | Colour | Looks (film recipes), FilmFx (grain, halation …), Luts (.cube files) |
-| Files | DngWriter, LJpeg (lossless packing), Storage, PhotoEdit (gallery edits, sharing), TimelapseVideo, Cleanup |
-| Other screens | SettingsActivity, FolderIcon, GalleryActivity (also the viewer and the capability report), SelfTestActivity, Crash |
+| Files | DngWriter, LJpeg (lossless packing), Storage, PhotoEdit (gallery edits, sharing), Develop (RawFile: reads DNGs; JPG from RAW), TimelapseVideo, Cleanup |
+| Other screens | SettingsActivity, FolderIcon, GalleryActivity (also the viewer and the capability report), SelfTestActivity, Crash, ShortcutTile (quick settings) |
 | Settings | Prefs, Presets |
 
 ## Threads

@@ -141,6 +141,8 @@ class OverlayView(ctx: Context) : View(ctx) {
 
     private val scopes = ScopePaint(ctx)
     /** The scope in the corner, a new one about 12 times a second. */
+    /** Mode, shutter, ISO … while the phone is held sideways; null = shown by the screen itself. */
+    var infoText: String? = null
     var scope: ScopePic? = null; set(v) { field = v; if (showHist) invalidate() }
 
     /** Crop rectangle in view coordinates (ratio frame, then zoom). The sensor's long side runs along the view height. */
@@ -200,6 +202,7 @@ class OverlayView(ctx: Context) : View(ctx) {
             c.translate((w - hw) / 2, (h - hh) / 2); top = dp(6f)
         }
         magLabel?.let { c.drawText(it, hw / 2, top + dp(54f), label) }
+        infoText?.let { t -> val full = label.textSize; label.textSize = dp(13f).coerceAtMost(dp(13f) * (hw - dp(24f)) / label.apply { textSize = dp(13f) }.measureText(t)); c.drawText(t, hw / 2, hh - dp(12f), label); label.textSize = full }
         if (!cropFrame && zoom > 1.01f && zoomLabel.isNotEmpty() && hudRot != 0) c.drawText(zoomLabel, hw / 2, top + dp(22f), label)
         if (showHist && magLabel == null) {
             // Narrow previews: the histogram goes below the status lines instead of under them.

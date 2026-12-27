@@ -74,6 +74,8 @@ class Lens(val openId: String, val physicalId: String?, val chars: CameraCharact
     /** Zoom range of a camera that stands for several lenses; below 1 = it reaches the wider one. */
     val zoomRatios: Range<Float>? = if (Build.VERSION.SDK_INT >= 30) runCatching { chars[CONTROL_ZOOM_RATIO_RANGE] }.getOrNull() else null
 
+    /** The same lens reached on its own, when only that way its stabilisation can be switched (main camera of Samsung's multi-cameras). */
+    var steady: Lens? = null
     val key: String get() = openId + "/" + (physicalId ?: "")
     val canFocus: Boolean get() = minFocus > 0f
     /**
@@ -149,11 +151,12 @@ object Lenses {
         val result = ArrayList<Lens>()
         for (l in out) {
             if (!l.usable) continue
-            val dup = result.any { it.facing == l.facing && kotlin.math.abs(it.eq - l.eq) < 1f &&
+            val dup = result.firstOrNull { it.facing == l.facing && kotlin.math.abs(it.eq - l.eq) < 1f &&
                     it.chars[SENSOR_INFO_PIXEL_ARRAY_SIZE] == l.chars[SENSOR_INFO_PIXEL_ARRAY_SIZE] }
-            if (!dup) result.add(l)
+            if (dup == null) result.add(l) else if (dup.oisModes.size < 2 && l.oisModes.size > 1 && l.physicalId != null && l.raw == dup.raw && l.manual == dup.manual) { l.eq = dup.eq; dup.steady = l }
         }
         nameLenses(result)
+        for (l in result) l.steady?.let { it.eq = l.eq; it.name = l.name }
         return result.sortedWith(compareBy({ if (it.facing == CameraMetadata.LENS_FACING_FRONT) 1 else 0 }, { it.eq }, { -it.megapixels }))
     }
 

@@ -218,7 +218,8 @@ class MainActivity : Activity(), CameraController.Listener {
         setupWheels(ln)
         updateLensStrip()
         overlay.nativeAspect = aspect
-        cam.open(ln, st, prefs.format)
+        // Stabilisation off: some lenses only allow it when they are opened on their own.
+        cam.open(if (prefs.ois) ln else ln.steady ?: ln, st, prefs.format)
         openedFormat = prefs.format
         prefs.lensKey = ln.key
     }
@@ -327,7 +328,7 @@ class MainActivity : Activity(), CameraController.Listener {
         ratioBtn = tv("4:3", 12.5f) { pickRatio() }
         ratioBtn.setOnLongClickListener { toggleCrop(); true }
         presetBtn = PresetIcon(this).apply { minimumHeight = dp(40f).toInt(); setOnClickListener { pickPreset() } }
-        val setBtn = tv("⚙", 18f) { startActivity(Intent(this, SettingsActivity::class.java)) }.apply { tag = "settings" }
+        val setBtn = tv("⚙", 18f) { startActivity(Intent(this, SettingsActivity::class.java)) }.apply { tag = "settings"; contentDescription = "Settings" }
         topBar = row(modeBtn, driveBtn, timerBtn, fmtBtn, ratioBtn, presetBtn, setBtn).apply {
             // One line each, shrinking to fit narrow phones.
             for (b in listOf(modeBtn, driveBtn, timerBtn, fmtBtn, ratioBtn)) {
@@ -457,6 +458,7 @@ class MainActivity : Activity(), CameraController.Listener {
         bottom.addView(View(this).apply { tag = "flex" }, LinearLayout.LayoutParams(-1, 0, 1f))
 
         thumb = ImageView(this).apply {
+            contentDescription = "Gallery"
             scaleType = ImageView.ScaleType.CENTER_CROP; setBackgroundColor(0xFF222222.toInt())
             setOnClickListener { startActivity(Intent(this@MainActivity, GalleryActivity::class.java)) }
             clipToOutline = true
@@ -735,7 +737,7 @@ class MainActivity : Activity(), CameraController.Listener {
         if (!ln.manual) sb.append("  auto only")
         if (prefs.drive == Drive.ND && prefs.ndTotalMs > 0) sb.append("  ×").append(String.format(Locale.US, "%,d", ndFrames(prefs.ndTotalMs, exp))).append(" = ").append(ndLabel(prefs.ndTotalMs))
         else if (exp > ln.expMax * 1.05) sb.append("  stacked ×${ceil(exp.toDouble() / ln.expMax).toInt()}")
-        info.text = sb.toString()
+        info.text = sb.toString(); if (Theme.uiRot % 180 != 0) infoTurned()
     }
 
     // ---------------- status: battery · free space · shots left · format ----------------
@@ -883,6 +885,8 @@ class MainActivity : Activity(), CameraController.Listener {
     private var takingDark = false
 
     override fun onSaved(entry: GalleryEntry) {
+        // RAW-only bursts: the JPG is made from the RAW, if wanted.
+        if (prefs.burstJpg && prefs.burstRawOnly && prefs.format == Format.RAW_JPG && !seqIsMerge && entry.jpg == null && entry.dng != null) Develop.queue(this, entry)
         if (tlWaiting && entry.name.contains("_TL")) tlShots.add(entry)
         if (cam.pendingSaves.get() < 2) { refreshThumb(entry); main.postDelayed({ updateStatus() }, 300) }
         // A merged file is written after the sequence ends: clear any "ND · n frames" / "Saving…" left in the middle.
@@ -2149,8 +2153,11 @@ class MainActivity : Activity(), CameraController.Listener {
         val views = listOf<View>(modeBtn, driveBtn, timerBtn, fmtBtn, ratioBtn, presetBtn, thumb, flipBtn, lookBtn, resetBtn, ecoBtn, dotBtn, assistBtn, center)
         views.forEach { v -> v.animate().rotation(target).setDuration(220).start() }
         topBar.findViewWithTag<View>("settings")?.animate()?.rotation(target)?.setDuration(220)?.start()
-        placeFocusMap(); scrubList?.invalidate(); filterStrip.turn()
+        placeFocusMap(); scrubList?.invalidate(); filterStrip.turn(); lensStrip.invalidate(); infoTurned()
     }
+
+    /** Held sideways, the info line is drawn along the long side with the other read-outs instead of under the lens numbers. */
+    private fun infoTurned() { val side = Theme.uiRot % 180 != 0; info.visibility = if (side) View.INVISIBLE else View.VISIBLE; overlay.infoText = if (side) info.text.toString() else null; overlay.invalidate() }
 
     /** Opens or closes the white balance panel. */
     private fun toggleWbPanel() {

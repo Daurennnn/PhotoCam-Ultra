@@ -37,7 +37,8 @@ class GalleryEntry(val time: Long, val jpg: String?, val dng: String?, val name:
                    /** Film effects (FilmFx as text), "" = none. */
                    val fx: String = "") {
     fun toJson() = JSONObject().put("t", time).put("j", jpg ?: "").put("d", dng ?: "").put("n", name).put("i", info).put("p", prev ?: "").apply {
-        if (orig != null) put("o", orig).put("c", crop).put("cr", ratio.toDouble()).put("cz", zoom.toDouble()).put("lk", look).put("lt", lut).put("ox", cx.toDouble()).put("oy", cy.toDouble()).put("fx", fx) }
+        if (orig != null) put("o", orig)
+        if (orig != null || crop || look.isNotEmpty() || lut.isNotEmpty() || fx.isNotEmpty()) put("c", crop).put("cr", ratio.toDouble()).put("cz", zoom.toDouble()).put("lk", look).put("lt", lut).put("ox", cx.toDouble()).put("oy", cy.toDouble()).put("fx", fx) }
     val uris: List<Uri> get() = listOfNotNull(jpg, dng).map { Uri.parse(it) }
     /** What to show in the app: the JPG, else the private preview, else the DNG. */
     val display: Uri? get() = (jpg ?: prev ?: dng)?.let { Uri.parse(it) }
@@ -67,6 +68,11 @@ object GalleryStore {
     }
 
     @Synchronized fun add(ctx: Context, e: GalleryEntry) { val l = list(ctx); l.add(0, e); write(ctx, l) }
+    /** The same photo, now with a JPG; null when it was deleted meanwhile. */
+    @Synchronized fun withJpeg(ctx: Context, e: GalleryEntry, jpg: String): GalleryEntry? {
+        val l = list(ctx); val i = l.indexOfFirst { it.time == e.time && it.name == e.name }; if (i < 0) return null
+        val o = l[i]; val n = GalleryEntry(o.time, jpg, o.dng, o.name, o.info, o.prev, o.orig, o.crop, o.ratio, o.zoom, o.look, o.lut, o.cx, o.cy, o.fx); l[i] = n; write(ctx, l); return n
+    }
     @Synchronized fun remove(ctx: Context, time: Long, name: String) {
         write(ctx, list(ctx).filterNot { it.time == time && it.name == name })
     }

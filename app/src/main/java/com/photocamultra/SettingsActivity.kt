@@ -615,7 +615,7 @@ class SettingsActivity : Activity() {
         section("Shooting")
         choice("Pinch zoom", listOf("This lens only", "Switch lenses", "Continuous"), "Continuous: through all lenses without stopping", { prefs.pinchMode }) { prefs.pinchMode = it }
         toggle("Zero shutter lag", "RAW frames are kept ready all the time, so you get the moment you pressed. Uses more battery", { prefs.instant }) { prefs.instant = it }
-        toggle("Optical image stabilization (OIS)", if (currentLens()?.let { it.oisModes.size > 1 } == false) "The lens in use doesn't let apps switch it: the phone decides" else "Turn off on a tripod", { prefs.ois }) { prefs.ois = it }
+        toggle("Optical image stabilization (OIS)", if (currentLens()?.let { it.oisModes.size > 1 || it.steady != null } == false) "The lens in use doesn't let apps switch it: the phone decides" else "Turn off on a tripod", { prefs.ois }) { prefs.ois = it }
         val timers = listOf(0, 2, 3, 5, 10)
         choice("Self-timer", timers.map { if (it == 0) "Off" else "$it s" }, cur = { timers.indexOf(prefs.timer).coerceAtLeast(0) }) { prefs.timer = timers[it] }
 
@@ -649,6 +649,7 @@ class SettingsActivity : Activity() {
                 { sp.indexOf(prefs.burstFps).coerceAtLeast(0) }) { prefs.burstFps = sp[it] }
         }
         toggle("RAW only in continuous shooting", "With RAW+JPG, bursts leave the JPG out. Faster on most phones", { prefs.burstRawOnly }) { prefs.burstRawOnly = it; list.post { rebuild() } }
+        if (prefs.burstRawOnly && prefs.format == Format.RAW_JPG) toggle("Make the JPGs afterwards", "Developed from the RAW files, a few seconds per photo, while the app is open. Or select photos in the gallery and tap Make JPG", { prefs.burstJpg }) { prefs.burstJpg = it }
 
         toggle("Return to Single", "After a slow mode has finished (ND, trails, night, timelapse, focus bracketing, trigger, multiple exposure). Fast ones stay on: HDR, low noise, high resolution, AEB", { prefs.backToSingle }) { prefs.backToSingle = it }
 
