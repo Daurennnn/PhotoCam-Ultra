@@ -86,7 +86,7 @@ class CrashActivity : Activity() {
         val text = runCatching { f.readText() }.getOrDefault("(no details)")
         val root = LinearLayout(this).apply { orientation = LinearLayout.VERTICAL; setBackgroundColor(0xFF0E0E0E.toInt()); setPadding(dp(16f).toInt(), dp(24f).toInt(), dp(16f).toInt(), dp(16f).toInt()) }
         root.addView(TextView(this).apply { setText("Something went wrong"); textSize = 22f; setTextColor(Color.WHITE) })
-        root.addView(TextView(this).apply { setText("Photos already saved are safe. Share or copy this report and send it to Claude, then go back to the camera."); textSize = 13f; setTextColor(0xFF9E9E9E.toInt()); setPadding(0, dp(6f).toInt(), 0, dp(12f).toInt()) })
+        root.addView(TextView(this).apply { setText("Photos already saved are safe. To get this fixed, copy or share the report and put it into an issue at github.com/Daurennnn/PhotoCam-Ultra. It holds no photos and no location."); textSize = 13f; setTextColor(0xFF9E9E9E.toInt()); setPadding(0, dp(6f).toInt(), 0, dp(12f).toInt()) })
         val bar = LinearLayout(this).apply { orientation = LinearLayout.HORIZONTAL }
         fun btn(t: String, f: () -> Unit) = TextView(this).apply {
             setText(t); textSize = 15f; setTextColor(0xFF111111.toInt()); gravity = Gravity.CENTER; typeface = Typeface.DEFAULT_BOLD
