@@ -248,7 +248,7 @@ object Stars {
     }
 
     /** The brightest points of light, spread over the whole picture. */
-    fun find(p: Pyr, max: Int = 260): List<Star> {
+    fun find(p: Pyr, max: Int = 260, least: Float = 60f): List<Star> {
         val w = p.qw; val h = p.qh; val q = p.q
         val cols = 16; val rowsN = 12; val cell = Array(cols * rowsN) { ArrayList<Star>() }
         Par.rows(h - 12, 16) { a, b ->
@@ -259,7 +259,7 @@ object Stars {
                 var ring = 0f; var top = 0f
                 for (k in RING) { val r = q[i + k[0] * w + k[1]]; ring += r; if (r > top) top = r }
                 ring /= RING.size
-                val peak = v - ring; if (peak < 60f || top - ring > peak * 0.35f || peak < ring * 0.12f) continue
+                val peak = v - ring; if (peak < least || top - ring > peak * 0.35f || peak < ring * 0.12f) continue
                 var s = 0f; var sx = 0f; var sy = 0f
                 for (dy in -2..2) for (dx in -2..2) { val e = max(0f, q[i + dy * w + dx] - ring); s += e; sx += e * dx; sy += e * dy }
                 if (s < peak * 1.6f) continue                    // a single hot pixel, not a star

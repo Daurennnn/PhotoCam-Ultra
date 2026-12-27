@@ -25,8 +25,11 @@ resample every Bayer colour on its own.
 | Detail | DetailStacker | every output pixel from nearby samples of its colour in all frames; 2× width and height |
 | Multiple exposure | SumStacker, ExtStacker | average, add, lighten, darken |
 
-**Light trails** depend mostly on the exposure: `trailFrame` in MainActivity uses about 1 s per frame at a low ISO. Short
+**Light trails** depend mostly on the exposure: `trailFrame` in MainActivity uses frames as long as the lens allows, up to 1 s, at a low ISO. Short
 frames at a high ISO leave gaps and burn the lights out (that was the fault up to 0.63).
+
+**Night with short frames:** `nightPlan` fills the total time with frames as long as the lens allows; `MergeSession.bundle` adds up about two seconds of them before stars are matched; `MergeOpts.gain`
+brings the result to the chosen exposure.
 
 **Dark frames** (night): averaged with the lens covered, kept in memory for the same lens, shutter and ISO, subtracted
 from every frame before anything else.

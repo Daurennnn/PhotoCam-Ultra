@@ -71,6 +71,8 @@ With the format **RAW+JPG** you get a JPG to share and a RAW to edit.
 | **ISO** | ISO | shutter speed | clean pictures at a low ISO |
 | **M** | both | nothing | night, studio, series |
 
+Shutter speeds marked **ˢ** are longer than the lens allows in one go. The app takes several frames and adds them up.
+
 **Metering** decides where brightness is measured. *Matrix*: the whole picture. *Center-weighted*: mostly the middle. *Spot*: one small circle that you place.
 
 **White balance.** AWB is right most of the time. A fixed kelvin value keeps a series the same: higher is warmer, lower is cooler.
@@ -144,7 +146,8 @@ Pressing the shutter during a series stops it. A merge that is stopped early use
 
 **City at night with cars.** Tripod, really dark, Light trails, 30 s. Press when cars are coming.
 
-**Milky Way.** Tripod, no moon, M mode, ISO 1600–3200, 8–15 s, MF at ∞, Night sky with 16 frames or more and *Star alignment* on. Take *Dark frames* with the lens covered.
+**Milky Way.** Tripod, no moon, MF at ∞, M mode with ISO about 1600 and 10–15 s, Night sky with a total time of 1–4 minutes and *Stars: follow*. Take *Dark frames* with the lens covered. The shutter speed
+sets how bright the photo becomes, the total time how clean. Phones allow only short single exposures (a Galaxy S25 Ultra 1/6 s on its main lens), so the app adds up as many as fit into the total time.
 
 **Children and animals.** S mode at 1/500 s, AF-C Face or AF-T, hold the shutter for a burst.
 
@@ -179,5 +182,6 @@ Pressing the shutter during a series stops it. A merge that is stopped early use
 | **HDR shows doubled edges** | something moved: Settings → Shooting modes → *Deghosting* → Strong |
 | **Light trails have gaps** | leave *Automatic sub-exposure* on |
 | **Close things don't get sharp** | long lenses can't focus as near as wide ones: use a wider lens and crop |
+| **Bursts are slow** | RAW alone is much faster than RAW+JPG: Settings → Shooting modes → *RAW only in continuous shooting* |
 | **It is slow** | switch off live filter previews, or use battery saving |
 | **An error appeared** | Settings → App, sound & battery → *Error log*, then [report it](https://github.com/Daurennnn/PhotoCam-Ultra/issues) |

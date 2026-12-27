@@ -6,6 +6,9 @@ What changed for people who use the app. Newest first. Before 0.69 the app was c
 
 - Removed: the infrared timelapse for old Sony NEX cameras.
 - The button for the AF points only appears where they can be shown: in AF-C Wide, not during focus zoom or with a point of your own.
+- Night mode: you choose the total time, the app fills it with frames as long as the lens allows and makes the photo as bright as the chosen shutter speed. Before, photos stayed dark on phones with a short longest exposure.
+- Texts corrected: real exposure limits of phones, light trails, image stabilisation, burst speed.
+- Tutorial: a real golden spiral.
 
 ## 0.71
 

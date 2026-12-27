@@ -231,7 +231,8 @@ class Prefs(ctx: Context) {
     var trailsSec: Int get() = gi("trailsSec", 30); set(v) = si("trailsSec", v)
     var multiFrames: Int get() = gi("multiN", 2); set(v) = si("multiN", v)
     var multiBlend: Int get() = gi("multiBlend", 0); set(v) = si("multiBlend", v)
-    var nightFrames: Int get() = gi("nightN", 16); set(v) = si("nightN", v)
+    /** Night: seconds of light collected in all; the app fills them with frames as long as the lens allows. */
+    var nightSec: Int get() = gi("nightSec", 15); set(v) = si("nightSec", v)
     var nightAlign: Boolean get() = gb("nightAlign", false); set(v) = sb("nightAlign", v)
     /** 0 = motion, 1 = lightning / flash, 2 = both */
     var trigType: Int get() = gi("trigType", 0); set(v) = si("trigType", v)
@@ -300,7 +301,7 @@ class Prefs(ctx: Context) {
         "zebra", "fc", "peak", "hist", "level", "guide",
         "aebN", "aebStep", "aebMerge", "fbN", "fbStep", "fbNear", "fbMerge", "intSec", "durMin", "sleepAfter", "tlSmooth",
         "drHiEv", "drLoEv", "drHigh", "drShadow", "drFrames", "mergeAlign", "mergeGhost", "ndStops", "ndTotalMs", "ndTotal",
-        "trailsSec", "multiN", "multiBlend", "nightN", "nightAlign", "trigType", "trigSens", "trigShots",
+        "trailsSec", "multiN", "multiBlend", "nightSec", "nightAlign", "trigType", "trigSens", "trigShots",
         "trailLight", "trailAuto", "nightStars", "detailN", "lowN", "detailSharp", "tlVideo", "tlFps")
 
     /** The shooting settings that differ from the defaults. */

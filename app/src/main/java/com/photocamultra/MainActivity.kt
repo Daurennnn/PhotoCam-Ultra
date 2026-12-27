@@ -42,6 +42,8 @@ import kotlin.math.roundToInt
  */
 class MainActivity : Activity(), CameraController.Listener {
     companion object {
+        /** Total times offered for night photos, in seconds. */
+        val NIGHT_SEC = listOf(2, 5, 10, 15, 30, 60, 120, 240)
         /** ND TOTAL wheel stops, in ms (0 = use ND stops instead). */
         val ND_TOTALS = listOf(0, 125, 250, 500, 1000, 2000, 4000, 8000, 15000, 30000, 60000, 120000, 180000, 300000, 600000, 900000, 1200000, 1800000)
         const val FRAME_NS = 41_700_000L
@@ -823,7 +825,7 @@ class MainActivity : Activity(), CameraController.Listener {
         lastAf = afState
         refreshInfo()
         if (prefs.drive == Drive.CLEAN && pickHi == null) refreshDrNote()
-        refreshTrailNote()
+        refreshTrailNote(); refreshNightNote()
         // Live focus distance (all modes), in the note lines under the status.
         lenses.getOrNull(lensIdx)?.takeIf { it.canFocus }?.let { ln ->
             val t = "focus " + ln.distLabel(if (cam.manualFocus) cam.focusD else focusD)
@@ -1294,16 +1296,15 @@ class MainActivity : Activity(), CameraController.Listener {
                 batteryNote { Battery.use(prefs.trailsSec + 3.0, true) }
             }
             Drive.NIGHT -> {
-                val n = listOf(4, 8, 16, 32, 64)
-                opt("", n, n.map { "$it frames" }, prefs.nightFrames) { prefs.nightFrames = it }
+                opt("For", NIGHT_SEC, secs(NIGHT_SEC), prefs.nightSec) { prefs.nightSec = it }
                 opt("", listOf(false, true), listOf("Tripod", "Handheld"), prefs.nightAlign) { prefs.nightAlign = it }
                 if (!prefs.nightAlign) opt("Stars", listOf(true, false), listOf("follow", "off"), prefs.nightStars) { prefs.nightStars = it }
-                val lnN = lenses.getOrNull(lensIdx); val (eN, iN, _) = cam.planned()
-                val ready = lnN != null && darkFrame != null && darkKey == darkKeyFor(lnN, eN.coerceAtMost(lnN.expMax), iN)
+                val lnN = lenses.getOrNull(lensIdx); val plan = lnN?.let { nightPlan(it) }
+                val ready = plan != null && darkFrame != null && darkKey == darkKeyFor(lnN, plan.exp, plan.iso)
                 modeRow.addView(chip("", "Dark frames") { if (ready) { darkFrame = null; darkKey = ""; buildModePanel(); toast("Dark frames removed") } else takeDark() }.apply { text = if (ready) "Dark frames ✓" else "Dark frames…" },
                     LinearLayout.LayoutParams(-2, -2).apply { rightMargin = dp(6f).toInt() })
-                if (!prefs.nightAlign && lnN != null) { val lim = Stars.sharpSeconds(lnN.eq); if (eN / 1e9 > lim * 1.2) setNote("star", String.format(Locale.US, "stars stay round up to %.0f s", lim), true) }
-                batteryNote { val (e, _, _) = cam.planned(); Battery.use(prefs.nightFrames * max(e / 1e9, 0.05) + 3, true) }
+                refreshNightNote()
+                batteryNote { Battery.use(prefs.nightSec + 3.0, true) }
             }
             Drive.LOWNOISE -> {
                 val n = listOf(4, 8, 16, 32)
@@ -1641,10 +1642,10 @@ class MainActivity : Activity(), CameraController.Listener {
     private lateinit var ghost: ImageView
 
     /** Creates a MergeSession with the settings, progress display and saving of the result. */
-    private fun newMerge(mode: MergeMode, total: Int, align: Boolean, blend: Blend, baselineEv: Double, label: String, dark: ShortArray? = null): MergeSession {
+    private fun newMerge(mode: MergeMode, total: Int, align: Boolean, blend: Blend, baselineEv: Double, label: String, dark: ShortArray? = null, group: Int = 1, gain: Double = 1.0): MergeSession {
         // Motion protection belongs to the sharp results; ND, trails and long exposures want the blur.
         val ghost = when (mode) { MergeMode.HDR -> prefs.mergeGhost; MergeMode.NIGHT -> if (align) 1 else 0; MergeMode.CLEAN -> prefs.mergeGhost.coerceAtLeast(1); else -> 0 }
-        val opts = MergeOpts(prefs.mergeBits, prefs.mergeFine, prefs.hdrBlend, prefs.hdrOpen, mode == MergeMode.NIGHT && prefs.nightStars && !align, dark, prefs.detailSharp)
+        val opts = MergeOpts(prefs.mergeBits, prefs.mergeFine, prefs.hdrBlend, prefs.hdrOpen, mode == MergeMode.NIGHT && prefs.nightStars && !align, dark, prefs.detailSharp, group, gain)
         val ms = MergeSession(mode, total, align, ghost, blend, baselineEv, opts)
         cam.attach(ms, meta(ms), label) { d, t ->
             // Late progress after the sequence ended (timed ND stops early, so d never reaches t): don't redraw it.
@@ -1770,15 +1771,17 @@ class MainActivity : Activity(), CameraController.Listener {
             }
             Drive.TRAILS -> {
                 val (e, i) = trailFrame(ln, exp, iso)
-                val n = ((prefs.trailsSec * 1e9) / max(e, 33_000_000L)).roundToInt().coerceIn(2, 3000)
+                val n = ((prefs.trailsSec * 1e9) / max(e, 33_000_000L)).roundToInt().coerceIn(2, 20_000)
                 val ms = newMerge(MergeMode.TRAILS, n, prefs.mergeAlign, Blend.LIGHTEN, 0.0, "TRAILS")
                 launch(List(n) { ShotSpec(e, i, null, "") }, ms)
             }
             Drive.NIGHT -> {
-                val n = prefs.nightFrames
-                val e = exp.coerceAtMost(ln.expMax)
-                val ms = newMerge(MergeMode.NIGHT, n, prefs.nightAlign, Blend.AVERAGE, 0.0, "NIGHT$n", darkFrame.takeIf { darkKey == darkKeyFor(ln, e, iso) })
-                launch(List(n) { ShotSpec(e, iso, null, "") }, ms)
+                val q = nightPlan(ln)
+                // Two stops stay in reserve, so lamps and bright stars can still be recovered in an editor; the rest is real brightness.
+                val open = min(q.lift, 2.0)
+                val ms = newMerge(MergeMode.NIGHT, q.frames, prefs.nightAlign, Blend.AVERAGE, open, "NIGHT${prefs.nightSec}s",
+                    darkFrame.takeIf { darkKey == darkKeyFor(ln, q.exp, q.iso) }, q.group, Math.pow(2.0, q.lift - open))
+                launch(List(q.frames) { ShotSpec(q.exp, q.iso, null, "") }, ms)
             }
             Drive.LOWNOISE -> {
                 val (e, i) = steady(ln, exp, iso, 1.0); val n = prefs.lowFrames
@@ -1839,6 +1842,28 @@ class MainActivity : Activity(), CameraController.Listener {
 
     // ---- dark frames for the night stack ----
 
+    /** Frames of a night photo: shutter and ISO of each, how many, how many are bundled for finding stars, and stops still missing to the chosen exposure. */
+    private class NightPlan(val exp: Long, val iso: Int, val frames: Int, val group: Int, val lift: Double)
+    /**
+     * Phones allow only short single exposures (a Galaxy S25 Ultra 1/6 s on its main lens). So the total time is filled with frames as
+     * long as the lens allows, but no longer than stars stay round, and the photo is brought to the brightness of the chosen shutter speed.
+     */
+    private fun nightPlan(ln: Lens): NightPlan {
+        val (want, iso, _) = cam.planned(); val follow = prefs.nightStars && !prefs.nightAlign
+        val round = Stars.sharpSeconds(ln.eq) * 1e9
+        val e = min(want, if (follow) min(ln.expMax.toDouble(), round).toLong() else ln.expMax).coerceAtLeast(ln.expMin)
+        // Bundles of up to two seconds, less with long lenses, where the sky moves faster through the picture.
+        val group = if (follow) (min(2e9, round / 6) / e).toInt().coerceIn(1, 60) else 1
+        val n = ceil(max(prefs.nightSec * 1e9, want.toDouble()) / max(e, 33_000_000L)).toInt().coerceIn(4, 1500)
+        return NightPlan(e, iso, (n + group - 1) / group * group, group, (Math.log(want.toDouble() / e) / Math.log(2.0)).coerceAtLeast(0.0))
+    }
+    /** What a night photo will consist of, under the status line. */
+    private fun refreshNightNote() {
+        if (prefs.drive != Drive.NIGHT) return
+        val ln = lenses.getOrNull(lensIdx) ?: return; val q = nightPlan(ln)
+        setNote("star", "${q.frames} × ${fmtShutter(q.exp)}" + if (q.lift > 0.1) " · bright as ${fmtShutter((q.exp * Math.pow(2.0, q.lift)).toLong())}" else "")
+    }
+
     private var darkFrame: ShortArray? = null
     private var darkKey = ""
     /** Dark frames only fit the same lens, shutter and ISO: this names the combination. */
@@ -1848,7 +1873,7 @@ class MainActivity : Activity(), CameraController.Listener {
     private fun takeDark() {
         val ln = lenses.getOrNull(lensIdx) ?: return
         if (seqRunning || !canMerge(ln)) return
-        val (exp, iso, _) = cam.planned(); val e = exp.coerceAtMost(ln.expMax)
+        val q = nightPlan(ln); val e = q.exp; val iso = q.iso
         if (prefs.mode != ExpMode.M) { toast("Set M mode first, so the night photo uses the same shutter and ISO"); return }
         themedDialog(this, "Take dark frames", "Cover the lens completely with your hand or put the phone face up on a table.\n\n8 frames of ${fmtShutter(e)} at ISO $iso. They are subtracted from your next night photos with the same settings, which removes glow and hot pixels.", ok = "Start") {
             takingDark = true
@@ -2472,7 +2497,7 @@ class MainActivity : Activity(), CameraController.Listener {
             Drive.ND -> toast(if (prefs.ndTotalMs > 0) "ND: total ${ndLabel(prefs.ndTotalMs)} – set it on the ND TOTAL wheel" else "ND ${prefs.ndStops} stops: ${1 shl prefs.ndStops} frames averaged · turn the ND TOTAL wheel to set a time")
             Drive.TRAILS -> toast("Light trails: lights draw lines for ${prefs.trailsSec} s. Use a tripod")
             Drive.MULTI -> toast("Multiple exposure: ${prefs.multiFrames} frames, ${Blend.values()[prefs.multiBlend].label}. Press the shutter for each frame.")
-            Drive.NIGHT -> toast(if (prefs.nightAlign) "Night: ${prefs.nightFrames} frames, handheld" else "Night: ${prefs.nightFrames} frames" + (if (prefs.nightStars) ", stars followed" else "") + ". Use a tripod and M mode")
+            Drive.NIGHT -> toast("Night: ${prefs.nightSec} s of light" + if (prefs.nightAlign) ", handheld" else (if (prefs.nightStars) ", stars followed" else "") + ". Use a tripod and M mode")
             Drive.TRIGGER -> toast("Trigger: press the shutter to start watching, again to stop")
             Drive.LOWNOISE -> toast("Low noise: ${prefs.lowFrames} frames averaged into one clean RAW, handheld")
             Drive.DETAIL -> toast("High resolution: ${prefs.detailFrames} frames, twice the width and height. Hold the phone in your hands")

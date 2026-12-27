@@ -289,7 +289,7 @@ early, but bright parts come from the dark frames anyway.
 
 "Brightest value wins" has a fault: a light crossing from one frame to the next leaves half its light in each, which shows as a gap. The
 cure is to compare *pairs* of neighbouring frames, minus what is always there. Where nothing moves, the average is used, because "brightest wins" would
-collect the noise. Even more important is the exposure: about 1 s per frame at a low ISO.
+collect the noise. Even more important is the exposure: frames as long as the lens allows, up to 1 s, at a low ISO.
 
 ### Night sky (`StarStacker`, `Stars`)
 
@@ -298,6 +298,10 @@ collect the noise. Even more important is the exposure: about 1 s per frame at a
 3. Stack twice: once turned with the stars, once unmoved.
 4. Every tile collects evidence for "sky" or "ground"; the border is the cheapest path from left to right (dynamic programming).
 5. In the sky the brightest value of every pixel is left out. That removes planes and satellites.
+
+**Short longest shutter.** Android tells apps the longest single exposure of each lens; on a Galaxy S25 Ultra it is 1/6 to 1/3 s. `nightPlan` therefore fills the chosen total time with such frames. One of
+them alone is too dark to find stars in, so `MergeSession.bundle` first adds up about two seconds of frames, in which the sky hardly moves. The average of all frames is then as clean as a long exposure but still as
+dark as a short one, so the result is made brighter by *wanted time / frame time*. Two stops of that go into the DNG tag BaselineExposure instead of the pixels, so lamps and bright stars can still be recovered.
 
 ### Focus stacking (`FocusStacker`)
 

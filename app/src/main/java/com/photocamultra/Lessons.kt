@@ -20,7 +20,7 @@ object Lessons {
 
     val topics = listOf(
         Topic("Exposure", "Shutter, ISO, brightness and the modes P, S, ISO, M", listOf(
-            Part("Shutter speed", "How long the sensor collects light. 1/1000 s is very short, 1 s is long.\n\n• Short (1/500 and faster): freezes movement. Sport, children, birds.\n• Long (1/15 and slower): moving things blur. Good for water and lights, but your hands blur the picture too.\n\nRule of thumb by hand: not longer than 1 / focal length. With the 111 mm lens, use 1/125 or faster.", GuidePic.SHUTTER,
+            Part("Shutter speed", "How long the sensor collects light. 1/1000 s is very short, 1 s is long.\n\n• Short (1/500 and faster): freezes movement. Sport, children, birds.\n• Long (1/15 and slower): moving things blur. Good for water and lights, but your hands blur the picture too.\n\nRule of thumb by hand: not longer than 1 / focal length. With the 111 mm lens, use 1/125 or faster.\n\nMany phones allow less than half a second for one exposure. Longer times are marked ˢ on the wheel: the app adds up several frames.", GuidePic.SHUTTER,
                 q = "You photograph a running dog and it comes out blurred. What do you change?",
                 a = "Use a shorter shutter speed, 1/500 s or faster. The dog then moves too little during the exposure to blur."),
             Part("ISO", "How strongly the signal is amplified. It makes the picture brighter without more light.\n\n• Low (50–200): clean picture. Use it whenever there is enough light.\n• High (800 and up): bright in the dark, but with noise, small coloured dots.\n\nA slightly noisy photo is better than a blurred one: noise can be removed later, blur can't.", GuidePic.ISO,
@@ -110,7 +110,7 @@ object Lessons {
             Part("Light trails", "Cars become lines of light.\n\n1. Tripod or a firm place, when it is really dark.\n2. Choose 20–60 s.\n3. Press when cars are coming.\n\nSettings: Soft keeps the colours of headlights, Bright shows more of the surroundings.", GuidePic.TRAILS,
                 q = "Your light trails are short pieces instead of long lines. What do you change?",
                 a = "Use a longer time, such as 60 s, and press when cars are coming, so they cross the whole picture."),
-            Part("Night sky", "1. Tripod, no moon, far from city lights.\n2. M mode, ISO 1600–3200, 8–15 s.\n3. MF with the wheel at infinity (∞).\n4. Night mode with 16 or more frames, stars: follow.\n\nThe app lines up the stars and averages the ground on its own. Dark frames with a covered lens remove glow and hot pixels.", GuidePic.STARS,
+            Part("Night sky", "1. Tripod, no moon, far from city lights.\n2. MF with the wheel at infinity (∞).\n3. M mode, ISO about 1600, shutter 10–15 s. That sets how bright the photo becomes.\n4. Night mode, total time 1–4 min, stars: follow. That sets how clean it becomes.\n\nOne frame lasts only as long as your lens allows, often less than half a second. The app takes as many as fit into the total time and adds them up. The line at the top shows how many.\n\nIt lines up the stars and averages the ground on its own. Dark frames with a covered lens remove glow and hot pixels.", GuidePic.STARS,
                 q = "Why does the app need many frames of the stars instead of one exposure of several minutes?",
                 a = "The Earth turns, so in one long exposure the stars become lines. The app lines up many short frames and the stars stay points."))),
         Topic("Action and time", "Bursts, timelapse, triggers", listOf(

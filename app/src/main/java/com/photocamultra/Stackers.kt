@@ -37,7 +37,11 @@ class MergeOpts(
     /** Night: picture of the sensor's own glow, taken with the lens covered; subtracted from every frame. */
     val dark: ShortArray? = null,
     /** High resolution: 0 no sharpening, 1 normal, 2 strong. */
-    val sharp: Int = 1)
+    val sharp: Int = 1,
+    /** Night: this many short frames in a row are added up before the stars are looked for; one alone is too dark to see them. */
+    val group: Int = 1,
+    /** Night: the finished picture is made this many times brighter, up to the exposure that was chosen. */
+    val gain: Double = 1.0)
 
 /** What every stacker needs to know about the frames. */
 class StackInfo(val mode: MergeMode, val w: Int, val h: Int, val black: DoubleArray, val white: Double, val first: DngWriter.Params,
@@ -128,7 +132,7 @@ abstract class Stacker(val i: StackInfo) {
             MergeMode.MULTI -> if (i.blend == Blend.LIGHTEN || i.blend == Blend.DARKEN) ExtStacker(i, i.blend == Blend.LIGHTEN) else SumStacker(i, i.blend == Blend.ADD)
         }
         /** Working memory in bytes per pixel, for the "does it fit" check before shooting. */
-        fun bytesPerPixel(m: MergeMode, stars: Boolean) = when (m) { MergeMode.FOCUS -> 19; MergeMode.DETAIL -> 12; MergeMode.TRAILS -> 17; MergeMode.NIGHT -> if (stars) 17 else 12; else -> 12 }
+        fun bytesPerPixel(m: MergeMode, stars: Boolean) = when (m) { MergeMode.FOCUS -> 19; MergeMode.DETAIL -> 12; MergeMode.TRAILS -> 17; MergeMode.NIGHT -> if (stars) 19 else 12; else -> 12 }
     }
 }
 
@@ -259,6 +263,8 @@ class HdrStacker(i: StackInfo) : Stacker(i) {
 class StarStacker(i: StackInfo) : Stacker(i) {
     private val ground = IntArray(i.w * i.h); private val sky = FloatArray(i.w * i.h); private val top = FloatArray(i.w * i.h); private val cnt = ShortArray(i.qw * i.qh)
     private lateinit var rp: Pyr; private lateinit var stars: List<Stars.Star>
+    /** How far a point must stand out to count as a star: four times the noise of a 2×2 block in a dark sky. */
+    private val least = max(if (i.o.group > 1) 40f else 60f, (4 * 2 * i.range * kotlin.math.sqrt(i.noise[1] + i.noise[0] * 0.01)).toFloat())
     private var last = Stars.Move(); private var before = Stars.Move(); private var n = 0
     /** Frames whose stars could be followed. */
     var followed = 0; private set
@@ -273,12 +279,12 @@ class StarStacker(i: StackInfo) : Stacker(i) {
         Par.rows(i.h) { a, b -> for (k in a * w until b * w) ground[k] += d[k].toInt() and 0xFFFF }
         this.n++
         val f: Pyr
-        if (n == 0) { rp = Pyr(i.w, i.h).fill(d, i.blackSum, 1f); f = rp; stars = Stars.find(rp); followed = 1 }
+        if (n == 0) { rp = Pyr(i.w, i.h).fill(d, i.blackSum, 1f); f = rp; stars = Stars.find(rp, least = least); followed = 1 }
         else {
             f = pyr(d, 1f)
             // The sky turns evenly: expect the same step as last time.
             val guess = Stars.Move(last.a, last.b, last.tx * 2 - before.tx, last.ty * 2 - before.ty)
-            val cur = Stars.find(f)
+            val cur = Stars.find(f, least = least)
             val m = Stars.match(stars, cur, guess) ?: Stars.match(stars, cur, last, 22f) ?: return
             before = last; last = m; followed++
             if (m.size > 1.5f) evidence(f, m)

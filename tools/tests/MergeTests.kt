@@ -50,6 +50,18 @@ fun night(){ println("NIGHT"); val n=16; val stars=List(500){Triple(R.nextDouble
  for(st in listOf(false,true)){ val ms=MergeSession(MergeMode.NIGHT,n,false,0,Blend.AVERAGE,0.0,MergeOpts(stars=st)); val r=run(ms,f.map{Triple(it.first.copyOf(),it.second,it.third)},"night$st")
   val peak=stars.filter{it.second<850&&it.first in 50.0..1900.0&&it.second>50&&it.third>.2}.map{(a,b,c)-> var m=0f; for(j in -1..1)for(i in -1..1) m=max(m,r.img[b.toInt()+j][a.toInt()+i]); m/(c+.012)}.average()
   println("  stars=$st star peak kept ${"%.2f".format(peak)}  ground err ${"%.5f".format(rms(r,100,1200,1900,1500,1.0){x,y->0.01+0.05*noise(x/12.0,y/12.0).pow(3)})}  plane left ${"%.4f".format(mean(r,1000,424,1010,426)-0.012)}") } }
+/** A lens that allows only 0.2 s: the photo should look like one of 4 s, with round stars. Compared with the same light in 5 frames of 4 s. */
+const val ISO=800
+fun shortNight(){ println("NIGHT, short frames"); val stars=List(400){Triple(R.nextDouble()*W,R.nextDouble()*900,0.05+0.4*R.nextDouble().pow(3))}
+ fun fr(t:Double,part:Double):ShortArray{ val a=t*0.00015; val img=Array(H){FloatArray(W)}; val cx=300.0; val cy=2600.0
+  for((sx,sy,b) in stars){ val u=sx-cx; val v=sy-cy; val x=cos(a)*u-sin(a)*v+cx; val y=sin(a)*u+cos(a)*v+cy; for(j in -4..4)for(i in -4..4){ val px=x.toInt()+i; val py=y.toInt()+j; if(px in 0 until W&&py in 0 until H) img[py][px]+=(b*exp(-((px-x).pow(2)+(py-y).pow(2))/(2*1.3*1.3))).toFloat() } }
+  return raw(ISO){x,y-> part*(if(y>1000) 0.02+0.05*noise(x/12.0,y/12.0).pow(3) else 0.012+img[y][x])} }
+ fun look(name:String,r:Res,k:Double){ val g=stars.filter{it.second in 50.0..850.0&&it.first in 60.0..1980.0&&it.third>.15}.map{(a,b,c)-> var m=0f; for(j in -1..1)for(i in -1..1) m=max(m,r.img[b.toInt()+j][a.toInt()+i]); m*k/(c+.012)}.average()
+  println("  $name: star peaks ${"%.2f".format(g)} (want ~0.9)  ground ${"%.4f".format(mean(r,100,1200,1900,1500)*k)} (want ${"%.4f".format(0.02+0.05*(0 until 3000).map{noise(R.nextDouble()*150,R.nextDouble()*25+100).pow(3)}.average())})  ground err ${"%.5f".format(rms(r,100,1200,1900,1500,k){x,y->0.02+0.05*noise(x/12.0,y/12.0).pow(3)})}  ISO ${r.p.iso} ${r.p.expS} s") }
+ val n=100; val ev=2.0; val gain=20/4.0
+ val sh=List(n){Triple(fr(it*0.2,0.05),pr(0.2,ISO),200000000L)}
+ for(g in listOf(1,5,10)) look("$n x 0.2 s, bundles of $g",run(MergeSession(MergeMode.NIGHT,n,false,0,Blend.AVERAGE,ev,MergeOpts(stars=true,group=g,gain=gain)),sh.map{Triple(it.first.copyOf(),it.second,it.third)},"short$g"),4.0)
+ look("5 x 4 s",run(MergeSession(MergeMode.NIGHT,5,false,0,Blend.AVERAGE,0.0,MergeOpts(stars=true)),List(5){Triple(fr(it*4.0,1.0),pr(4.0,ISO),4000000000L)},"long"),1.0) }
 fun focus(){ println("FOCUS"); fun bl(s:Double,x:Int,y:Int):Double{ if(s<0.3) return scene(x+.0,y+.0); var a=0.0; var n=0; for(j in -2..2)for(i in -2..2){a+=scene(x+i*s/1.5,y+j*s/1.5);n++}; return a/n }
  val n=5; val fr=List(n){k-> val z=1+k*0.003; Triple(raw(200){x,y-> val rx=(x-W/2)/z+W/2; val ry=(y-H/2)/z+H/2; val d=ry/H*4; val s=abs(d-k)*2.2; if(s<0.3) scene(rx,ry) else {var a=0.0; for(j in -1..1)for(i in -1..1)a+=scene(rx+i*s,ry+j*s); a/9}},pr(0.01,200),10000000L)}
  val r=run(MergeSession(MergeMode.FOCUS,n,true,0,Blend.AVERAGE,0.0),fr.map{Triple(it.first.copyOf(),it.second,it.third)},"focus"); fun e(y:Int)="%.4f".format(rms(r,300,y,1700,y+120,1.0){a,b->scene(a+.0,b+.0)})
@@ -63,4 +75,4 @@ fun detail(){ println("DETAIL"); fun sc(x:Double,y:Double):Double{ val t=if(x in
  fun con(c:Double):Double{ val x0=((700+600*c)*2).toInt(); var hi=0.0; var lo=0.0; val v=(x0-30 until x0+30).map{x->(1100..1900 step 40).map{r.img[it][x].toDouble()}.average()}; return (v.max()-v.min())/0.5 }
  println("  contrast at .30/.40/.50/.60 cycles per pixel: ${listOf(.11,.33,.55,.78).map{"%.2f".format(con(it))}}  size ${r.p.w}x${r.p.h}") 
  println("  texture err ${"%.4f".format(rms(r,400,2200,3600,2900,1.0){x,y->sc((x+.5)/2-.5,(y+.5)/2-.5)})}") }
-fun main(a:Array<String>){ if("t" in a[0])trails(); if("h" in a[0])hdr(); if("n" in a[0])night(); if("f" in a[0])focus(); if("d" in a[0])detail(); System.exit(0) }
+fun main(a:Array<String>){ if("t" in a[0])trails(); if("h" in a[0])hdr(); if("n" in a[0]){ night(); shortNight() }; if("f" in a[0])focus(); if("d" in a[0])detail(); System.exit(0) }

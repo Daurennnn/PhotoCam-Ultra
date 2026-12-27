@@ -615,7 +615,7 @@ class SettingsActivity : Activity() {
         section("Shooting")
         choice("Pinch zoom", listOf("This lens only", "Switch lenses", "Continuous"), "Continuous: through all lenses without stopping", { prefs.pinchMode }) { prefs.pinchMode = it }
         toggle("Zero shutter lag", "RAW frames are kept ready all the time, so you get the moment you pressed. Uses more battery", { prefs.instant }) { prefs.instant = it }
-        toggle("Optical image stabilization (OIS)", "Turn off on a tripod", { prefs.ois }) { prefs.ois = it }
+        toggle("Optical image stabilization (OIS)", if (currentLens()?.let { it.oisModes.size > 1 } == false) "The lens in use doesn't let apps switch it: the phone decides" else "Turn off on a tripod", { prefs.ois }) { prefs.ois = it }
         val timers = listOf(0, 2, 3, 5, 10)
         choice("Self-timer", timers.map { if (it == 0) "Off" else "$it s" }, cur = { timers.indexOf(prefs.timer).coerceAtLeast(0) }) { prefs.timer = timers[it] }
 
@@ -694,7 +694,7 @@ class SettingsActivity : Activity() {
         choice("Duration", ts.map { if (it < 60) "$it s" else "${it / 60} min" }, "How long the lights draw their lines", { ts.indexOf(prefs.trailsSec).coerceAtLeast(0) }) { prefs.trailsSec = ts[it] }
 
         choice("Trail brightness", listOf("Soft", "Normal", "Bright"), "Soft keeps the colour of strong headlights", { prefs.trailLight }) { prefs.trailLight = it }
-        toggle("Automatic sub-exposure", "About 1 s per frame at a low ISO: lines without gaps. Off: shutter and ISO from the wheels", { prefs.trailAuto }) { prefs.trailAuto = it }
+        toggle("Automatic sub-exposure", "Frames as long as the lens allows, up to 1 s, at a low ISO: lines without gaps. Off: shutter and ISO from the wheels", { prefs.trailAuto }) { prefs.trailAuto = it }
 
         section("Low noise")
         val lf = listOf(4, 8, 16, 32)
@@ -710,8 +710,8 @@ class SettingsActivity : Activity() {
         choice("Blend", Blend.values().map { it.label }, null, { prefs.multiBlend }) { prefs.multiBlend = it }
 
         section("Night sky stack")
-        val nf = listOf(4, 8, 16, 32, 64)
-        choice("Frames", nf.map { "$it frames" }, "Averaged at up to the lens's longest exposure", { nf.indexOf(prefs.nightFrames).coerceAtLeast(0) }) { prefs.nightFrames = nf[it] }
+        val nf = MainActivity.NIGHT_SEC; val most = currentLens()?.expMax
+        choice("Total time", nf.map { if (it < 60) "$it s" else "${it / 60} min" }, "Filled with short frames" + (most?.let { ". The lens in use allows ${fmtShutter(it)} at most for one" } ?: ""), { nf.indexOf(prefs.nightSec).coerceAtLeast(0) }) { prefs.nightSec = nf[it] }
         toggle("Align frames (handheld)", "Off on a tripod", { prefs.nightAlign }) { prefs.nightAlign = it }
         toggle("Star alignment", "On a tripod: stars stay points while the ground stays sharp. Planes and satellites are removed", { prefs.nightStars }) { prefs.nightStars = it }
 
