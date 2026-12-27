@@ -2,7 +2,8 @@
 
 **Add a setting** – field in `Prefs` with a default; `toggle` / `choice` / `number` in `SettingsActivity.content`; text for
 its question mark in `Help.settings` under the same title. Part of the shooting setup? Add the key to `Prefs.shooting`.
-Not part of presets? Add it to `Presets.EXCLUDE`.
+Not part of presets? Add it to `Presets.EXCLUDE`. Then run
+`python3 tools/make_settings.py`, which writes [the list of all settings](SETTINGS.md).
 
 **Add a film** – see FILM.md: a line in `tools/bake_films.py` and one in the `Look` enum. Then look at it on portraits, green, sky and a night picture.
 
@@ -14,7 +15,7 @@ in `setDrive`, text and icon in `Help`, a section in the settings and in `Settin
 
 **Add a step to the tutorial** – the list in `MainActivity.startTutorial`: title, text, the views to highlight.
 
-**Find a fault on a phone** – after a crash the app shows the report at the next start (Crash.kt). Settings → App, sound &
+**Find a fault on a phone** – after an error the app shows a report (Crash.kt) and keeps the last 50 in the error log. Settings → App, sound &
 battery → Tools has a self-test and a report of what the camera offers.
 
 ## Tutorial

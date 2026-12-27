@@ -4,11 +4,12 @@ Usage: make_reference.py [--check]   (--check: only say whether the file is up t
 import glob, os, re, sys
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__))); os.chdir(ROOT)
 SRC = "app/src/main/java/com/photocamultra"; OUT = "docs/REFERENCE.md"
-GROUPS = [("Camera screen", "MainActivity OverlayView GlPreview Views FocusMap FilterStrip Tutorial Lessons Help"),
-          ("Camera", "CameraController Lenses Frames Analyzer Scopes Tracker Faces Sounds Battery"),
-          ("Merging", "MergePlan Merge Stackers Align Par"), ("Colour", "Looks FilmFx Luts"),
-          ("Files", "DngWriter LJpeg Storage PhotoEdit Develop TimelapseVideo Cleanup"),
-          ("Other screens", "SettingsActivity FolderIcon GalleryActivity SelfTestActivity Crash ShortcutTile"), ("Settings", "Prefs Presets")]
+# The folders below SRC, in reading order.
+GROUPS = [("Camera screen (screen/)", "MainActivity OverlayView GlPreview Views FocusMap FilterStrip Tutorial Lessons Help ShortcutTile"),
+          ("Camera (camera/)", "CameraController Lenses Frames Analyzer Scopes Tracker Faces Sounds Battery"),
+          ("Merging (merging/)", "MergePlan Merge Stackers Align Par"), ("Colour (colour/)", "Looks FilmFx Luts"),
+          ("Files (files/)", "DngWriter LJpeg Storage PhotoEdit Develop TimelapseVideo Cleanup"),
+          ("Settings (settings/)", "Prefs Presets SettingsActivity FolderIcon"), ("Other screens (pages/)", "GalleryActivity SelfTestActivity Crash")]
 DECL = re.compile(r"^(\s*)((?:(?:private|internal|override|inline|enum|data|abstract|open|sealed|protected|lateinit|const|@\w+(?:\([^)]*\))?)\s+)*)(class|object|interface|fun)\s+(?:<[^>]*>\s*)?([\w.<>]+)(.*)")
 
 def head(s):
@@ -39,7 +40,7 @@ def file(path):
         if t and not t.startswith("@"): doc = []
     return out
 
-files = {os.path.basename(f)[:-3]: f for f in sorted(glob.glob(SRC + "/*.kt"))}
+files = {os.path.basename(f)[:-3]: f for f in sorted(glob.glob(SRC + "/**/*.kt", recursive=True))}
 used = {n for _, g in GROUPS for n in g.split()}
 groups = GROUPS + ([("More", " ".join(sorted(set(files) - used)))] if set(files) - used else [])
 o = ["# Code reference", "", "Every class and function, with the explanation from the code and a link to it. Made by `python3 tools/make_reference.py`: don't edit",

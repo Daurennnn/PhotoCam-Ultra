@@ -1,6 +1,7 @@
 # How the app is put together
 
-All code is in `app/src/main/java/com/photocamultra`.
+All code is in [`app/src/main/java/com/photocamultra`](../app/src/main/java/com/photocamultra), sorted into folders by topic. All files share one package, so nothing
+has to be imported between them.
 
     MainActivity ──ShotSpec, ShotMeta──▶ CameraController ──frames──▶ MergeSession ─▶ Stacker
       (what to shoot)                     (how to shoot)                     │
@@ -12,15 +13,15 @@ All code is in `app/src/main/java/com/photocamultra`.
 
 ## Files
 
-| Part | Files |
-|---|---|
-| Camera screen | MainActivity, OverlayView (drawn over the picture), GlPreview (the picture itself, on the GPU), Views (wheels, shutter, lens strip, menus, dialogs, Theme), FocusMap, FilterStrip, Tutorial, Lessons, Help |
-| Camera | CameraController, Lenses, Frames (RawPx, FramePool), Analyzer, Tracker, Faces (own face search), Scopes (histogram, waveform, parade, vectorscope), Sounds, Battery |
-| Merging | MergePlan (which exposures), Merge (MergeSession), Stackers (the methods), Align (lining up), Par (all cores) |
-| Colour | Looks (film recipes), FilmFx (grain, halation …), Luts (.cube files) |
-| Files | DngWriter, LJpeg (lossless packing), Storage, PhotoEdit (gallery edits, sharing), Develop (RawFile: reads DNGs; JPG from RAW), TimelapseVideo, Cleanup |
-| Other screens | SettingsActivity, FolderIcon, GalleryActivity (also the viewer and the capability report), SelfTestActivity, Crash, ShortcutTile (quick settings) |
-| Settings | Prefs, Presets |
+| Folder | What is in it | Files |
+|---|---|---|
+| `screen/` | the camera screen | MainActivity, OverlayView (drawn over the picture), GlPreview (the picture itself, on the GPU), Views (wheels, shutter, lens strip, menus, dialogs, Theme), FocusMap, FilterStrip, Tutorial, Lessons, Help, ShortcutTile (quick settings) |
+| `camera/` | talking to the camera, looking at its pictures | CameraController, Lenses, Frames (RawPx, FramePool), Analyzer, Tracker, Faces (own face search), Scopes (histogram, waveform, parade, vectorscope), Sounds, Battery |
+| `merging/` | many frames into one | MergePlan (which exposures), Merge (MergeSession, RawLook), Stackers (the methods), Align (lining up), Par (all cores) |
+| `colour/` | films and effects | Looks (film recipes), FilmFx (grain, halation …), Luts (.cube files) |
+| `files/` | reading and writing | DngWriter, LJpeg (lossless packing), Storage, PhotoEdit (gallery edits, sharing), Develop (RawFile: reads DNGs; JPG from RAW), TimelapseVideo, Cleanup |
+| `settings/` | what is remembered | Prefs, Presets, SettingsActivity, FolderIcon |
+| `pages/` | other screens | GalleryActivity (also the viewer and the capability report), SelfTestActivity, Crash (error reports) |
 
 ## Threads
 

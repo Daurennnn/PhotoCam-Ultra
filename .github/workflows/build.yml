@@ -35,11 +35,11 @@ jobs:
       - name: Build without Gradle, then check for calls older Android versions don't have
         run: VERSION_CODE=${{ github.run_number }} VERSION_NAME=dev-${{ github.run_number }} ./build.sh
 
-      - name: Merge tests on made-up scenes
-        run: tools/tests/run.sh hd
+      - name: Tests on made-up scenes (merging, light trails, night, focus, JPG from RAW)
+        run: tools/tests/run.sh
 
-      - name: The code reference is up to date
-        run: python3 tools/make_reference.py --check
+      - name: The code reference and the list of settings are up to date
+        run: python3 tools/make_reference.py --check && python3 tools/make_settings.py --check
 
       - name: APK for trying out (throwaway key, can't update an official install)
         uses: actions/upload-artifact@v4

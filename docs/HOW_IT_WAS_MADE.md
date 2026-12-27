@@ -221,6 +221,12 @@ app changes lenses itself:
 
 Only one lens opens at a time.
 
+**Changing lenses fast.** Closing one camera and opening the next is slow. Phones often combine their back lenses into one logical camera; its lenses are then
+chosen with `setPhysicalCameraId` for each stream. When the next lens is part of the camera that is already open, `CameraController.open` keeps it open and only makes a new
+session. `Lens.twin` finds such a way even for lenses that are also listed on their own.
+
+**Stabilisation.** The logical main camera of some phones doesn't let apps switch it. The lens behind it does, so with stabilisation off the app opens that one (`Lens.steady`).
+
 ---
 
 ## 9. Writing DNG files

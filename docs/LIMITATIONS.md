@@ -1,6 +1,6 @@
 # Limitations, and what to work on next
 
-An honest list of what the app can't do, does badly or was never tried. If you want to help, start here. **State: version 0.73.**
+An honest list of what the app can't do, does badly or was never tried. If you want to help, start here. **State: version 0.74.**
 
 Difficulty: 🟢 a good first task · 🟡 needs some time · 🔴 hard, or needs special phones · ⛔ can't be solved by an app
 
@@ -48,6 +48,7 @@ Difficulty: 🟢 a good first task · 🟡 needs some time · 🔴 hard, or need
 |---|---|---|
 | `MainActivity` has over 2,700 lines | drive modes, zoom and menus could become files of their own | 🟡 |
 | Merges are tested automatically, screens aren't | `tools/tests` | 🟡 |
+| Android 11 to 16 were not run on an emulator lately; an automatic check looks for unknown calls instead | `tools/check_compat.py` | 🟡 |
 | Merging uses the processor only | the graphics chip would be faster | 🔴 |
 
 ## Never tried on a real phone
@@ -55,4 +56,4 @@ Difficulty: 🟢 a good first task · 🟡 needs some time · 🔴 hard, or need
 Everything is checked on an emulated phone and used on one Galaxy S25 Ultra. Reports from others are worth a lot: **Pixel, Xiaomi, OnePlus, Sony, Motorola**, phones without RAW, phones with 256 MB app memory,
 Android 10 to 13. Run *Settings → App, sound & battery → Run self-test* and add the report to an [issue](https://github.com/Daurennnn/PhotoCam-Ultra/issues).
 
-Not yet judged in the field: night sky with the new total time, light trails with cars, face boxes on other phones, continuous zoom between lenses of other makers.
+Not yet judged in the field: how fast lenses change since 0.74, stabilisation off on the main lens, night sky with the new total time, light trails with cars, face boxes on other phones, continuous zoom between lenses of other makers.

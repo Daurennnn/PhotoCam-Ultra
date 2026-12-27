@@ -15,8 +15,8 @@ Thank you! You don't need to write code to help.
    Use your own app id, so your version installs beside the official one: `APP_ID=org.example.mycamera ./build.sh`.
 3. Find the place: [ARCHITECTURE](docs/ARCHITECTURE.md) says which file does what, [HOW_TO](docs/HOW_TO.md) has recipes for common changes (a setting, a film, a merge mode),
    [REFERENCE](docs/REFERENCE.md) lists every function, and [HOW_IT_WAS_MADE](docs/HOW_IT_WAS_MADE.md) explains the ideas.
-4. Test: `tools/tests/run.sh hd` for merging, `python3 tools/check_compat.py` after `./build.sh`, and please a real phone if you can.
-5. Run `python3 tools/make_reference.py`, then open a pull request. GitHub builds and checks it by itself.
+4. Test: `tools/tests/run.sh` for merging and developing (it fails when a result gets worse), `python3 tools/check_compat.py` after `./build.sh`, and please a real phone if you can.
+5. Run `python3 tools/make_reference.py` and `python3 tools/make_settings.py`, then open a pull request. GitHub builds and checks it by itself.
 
 Open points and ideas are in [LIMITATIONS](docs/LIMITATIONS.md).
 

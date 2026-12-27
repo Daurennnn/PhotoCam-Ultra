@@ -2,7 +2,7 @@
 
 ## Sessions
 Preview, analysis (small YUV), RAW and JPG run together. Phones that can't do all four step down in `createSession`: first
-without analysis, then without JPG.
+without analysis, then without JPG, and at last without RAW (then JPGs are saved).
 
 ## Exposure modes
 P uses the phone's metering. S and ISO compute the missing value from it (`planned`). On Android 16 phones that offer it,
@@ -32,6 +32,17 @@ If a phone does deliver more than 10 bits, nothing has to change: black and whit
 ## Known limits of the S25 Ultra
 - DngCreator fails, hence the own DngWriter.
 - The 111 mm lens takes manual focus only down to about 80 cm (`probeFocusRoutes`).
+
+## Changing lenses (CameraController.open)
+Opening a camera takes longest. Lenses with the same `openId` are parts of one multi-camera (24, 67 and 111 mm on the S25 Ultra): the camera stays open and only gets a new
+session. A lens that is listed on its own, but is also part of that camera, is reached there too (`Lens.twin`); if the phone refuses, it is opened on its own from then on.
+Until the first picture arrives, the last one glides to the new focal length (`GlPreview.zoomTo`). The times of the last changes are at the top of the capability report.
+
+## When the camera fails
+- another app takes it: a message, and `watch` opens it again when Android says it is free
+- the camera or Android's camera service reports an error: two more tries, then a message
+- the live picture stops for 6 s although nothing is being taken (`watchdog`): the camera is started again, three times at most
+All of this is noted in the error log.
 
 ## Continuous zoom (MainActivity: pinchTo, pinchGoOn)
 The next lens is opened the moment the pinch reaches its focal length. Until its first picture arrives, the last picture of the old
