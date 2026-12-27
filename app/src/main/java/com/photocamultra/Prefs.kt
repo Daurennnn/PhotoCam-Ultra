@@ -43,7 +43,7 @@ enum class Action(val label: String) {
     EV_UP("EV +1/3"), EV_DOWN("EV −1/3"), TOGGLE_ZEBRA("Zebra on/off"), TOGGLE_FALSE_COLOR("False color on/off"),
     TOGGLE_PEAKING("Peaking on/off"), TOGGLE_FOCUS("Focus mode AF-C / AF-S / MF"), CYCLE_METERING("Next metering mode"), RESET_ZOOM("Reset crop zoom"), CYCLE_GUIDE("Next guide"), CYCLE_MODE("Next mode"),
     CYCLE_DRIVE("Next drive mode"), CYCLE_RATIO("Next ratio"), TOGGLE_CROP("Crop on/off"), TOGGLE_TIMER("Self-timer on/off"),
-    OPEN_GALLERY("Open gallery"), TOGGLE_HISTOGRAM("Histogram on/off"), TOGGLE_LEVEL("Level on/off")
+    OPEN_GALLERY("Open gallery"), TOGGLE_HISTOGRAM("Scope on/off"), TOGGLE_LEVEL("Level on/off")
 }
 
 /** Defaults: only the volume keys fire the shutter; every other gesture is off until set in Settings → Hotkeys. */
@@ -176,7 +176,9 @@ class Prefs(ctx: Context) {
     var peakAlways: Boolean get() = gb("peakAlways", false); set(v) = sb("peakAlways", v)
     var peakSens: Int get() = gi("peakSens", 1); set(v) = si("peakSens", v)
     var peakColor: Int get() = gi("peakColor", 0); set(v) = si("peakColor", v)
+    /** Whether the scope chosen in [scope] is shown. */
     var histogram: Boolean get() = gb("hist", true); set(v) = sb("hist", v)
+    var scope: Scope get() = Scope.values().getOrElse(gi("scope", 0)) { Scope.HISTOGRAM }; set(v) = si("scope", v.ordinal)
     var level: Boolean get() = gb("level", true); set(v) = sb("level", v)
     var guide: Guide get() = ge("guide", Guide.THIRDS); set(v) = ss("guide", v.name)
     var guideOpacity: Int get() = gi("guideOp", 55); set(v) = si("guideOp", v)
@@ -298,7 +300,7 @@ class Prefs(ctx: Context) {
     /** Everything set from the camera screen. Lens, theme, sounds, storage, hotkeys and presets are not part of it. */
     private val shooting = listOf("mode", "drive", "timer", "format", "ratio", "cropOn", "zoom", "iso", "exp", "ev",
         "focusMode", "focusD", "afcArea", "trackSticky", "metering", "spotLinked", "awb", "wbManual", "wbK", "wbT", "look", "lookName", "activeLut", "fxOn", "fxGrain", "fxHalation", "fxGlow", "fxVignette", "fxLeak", "fxDust", "fxDate",
-        "zebra", "fc", "peak", "hist", "level", "guide",
+        "zebra", "fc", "peak", "hist", "scope", "level", "guide",
         "aebN", "aebStep", "aebMerge", "fbN", "fbStep", "fbNear", "fbMerge", "intSec", "durMin", "sleepAfter", "tlSmooth",
         "drHiEv", "drLoEv", "drHigh", "drShadow", "drFrames", "mergeAlign", "mergeGhost", "ndStops", "ndTotalMs", "ndTotal",
         "trailsSec", "multiN", "multiBlend", "nightSec", "nightAlign", "trigType", "trigSens", "trigShots",

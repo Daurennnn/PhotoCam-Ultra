@@ -1,4 +1,4 @@
-# Runs when a tag such as v0.71 is pushed: builds the APK, signs it with the official key and puts it on the Releases page.
+# Runs when a tag such as v0.72 is pushed: builds the APK, signs it with the official key and puts it on the Releases page.
 # Needs three repository secrets (Settings > Secrets and variables > Actions): KEYSTORE_BASE64 (the key file: base64 -w0 keystore.jks),
 # KEY_ALIAS and KEY_PASS, and the variable AUTO_RELEASE set to true. Without that variable it does nothing, so releases can also be made by hand.
 name: Release

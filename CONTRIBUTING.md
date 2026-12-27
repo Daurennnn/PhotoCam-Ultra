@@ -18,7 +18,7 @@ Thank you! You don't need to write code to help.
 4. Test: `tools/tests/run.sh hd` for merging, `python3 tools/check_compat.py` after `./build.sh`, and please a real phone if you can.
 5. Run `python3 tools/make_reference.py`, then open a pull request. GitHub builds and checks it by itself.
 
-Open points and ideas are in the [ROADMAP](docs/ROADMAP.md).
+Open points and ideas are in [LIMITATIONS](docs/LIMITATIONS.md).
 
 ## What the app wants to be
 

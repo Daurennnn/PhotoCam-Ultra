@@ -142,7 +142,10 @@ shown mirrored, so the place has to be mirrored back (`toSensor`).
 scales red and blue by how much a black body of the wanted temperature differs from daylight. The colour of a temperature comes from
 [Tanner Helland's formula](https://tannerhelland.com/2012/09/18/convert-temperature-rgb-algorithm-code.html).
 
-**Histogram, zebra, false colour.** The histogram is counted from the analysis picture. Zebra and false colour are done in the shader, per
+**Scopes** (`Scopes`). A small upright picture of 128×128 pixels is taken from the analysis stream about 12 times a second and turned as the phone is held. The *histogram* counts 64 steps per colour. *Waveform* and *RGB parade*
+count, for every column of the picture, how often each brightness occurs. The *vectorscope* counts the two colour differences of Rec. 709; the skin line lies at 123°, because skin of every tone has nearly the same hue.
+
+**Zebra and false colour.** Zebra and false colour are done in the shader, per
 pixel of the live picture. False colours follow brightness in percent: green 42–52 (middle grey), pink 58–68 (light skin), red from 99.
 
 **RAW clipping check** (`rawStats`). The histogram describes a JPEG. After a single photo the app reads every fourth Bayer block of the real

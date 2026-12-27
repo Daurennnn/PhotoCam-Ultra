@@ -1,6 +1,7 @@
 * text=auto eol=lf
 *.film binary
 *.jar binary
+*.apk binary
 *.png binary
 *.jpg binary
 *.bat eol=crlf

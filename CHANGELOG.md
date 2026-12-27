@@ -4,6 +4,8 @@ What changed for people who use the app. Newest first. Before 0.69 the app was c
 
 ## 0.72
 
+- Hist button: histogram with red, green and blue, waveform, RGB parade or vectorscope, each explained in the tutorial.
+- Tutorial: drawings for center cross, square and level.
 - Removed: the infrared timelapse for old Sony NEX cameras.
 - The button for the AF points only appears where they can be shown: in AF-C Wide, not during focus zoom or with a point of your own.
 - Night mode: you choose the total time, the app fills it with frames as long as the lens allows and makes the photo as bright as the chosen shutter speed. Before, photos stayed dark on phones with a short longest exposure.

@@ -25,7 +25,7 @@ Checks on other Android versions by hand were last done for 0.60; since 0.70 the
 ## Publishing
 
 - By hand: build with the official key and upload the APK on GitHub under Releases.
-- Automatically: store the key as repository secrets (explained at the top of `.github/workflows/release.yml`), then `git tag v0.71 && git push origin v0.71`.
+- Automatically: store the key as repository secrets (explained at the top of `.github/workflows/release.yml`), then `git tag v0.72 && git push origin v0.72`.
 
 The key itself never goes into the repository. If it is lost, updates can't be installed over existing apps any more.
 

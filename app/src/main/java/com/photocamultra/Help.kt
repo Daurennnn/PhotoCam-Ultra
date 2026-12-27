@@ -35,7 +35,6 @@ object Help {
     const val ZEBRA = "Zebra: stripes on areas that are almost pure white"
     const val FC = "False colour: blue dark · green mid-grey · red clipping"
     const val PEAK = "Peaking: coloured edges show what is in focus"
-    const val HIST = "Histogram: dark tones on the left, bright on the right"
 
     /** Settings, by "section|title" or title. */
     private val settings = mapOf(
@@ -65,6 +64,7 @@ object Help {
         "AF points" to "In AF-C with Wide area, a small group of green squares marks the subject in focus, like the AF points of a camera. Android doesn't tell apps which points the phone used, so the app measures sharpness in the live picture and shows the main group, preferring the middle. Without detail, like on a plain wall, nothing is shown. To see every sharp edge, use Peaking.",
         "AF tracking (AF-T)" to "AF-T follows the subject you tapped. Normal lets go when it isn't sure any more. Persistent keeps looking for the subject when it turns, blurs or is hidden for a moment, but may hold on to the wrong thing.",
         "Focus magnifier" to "How much closer the focus zoom looks. It enlarges the middle of the picture, or the place you focused on, so you can judge the focus.\n\n5× shows one fifth of the width of the picture. A small window at the top left shows which part you are looking at. The photo itself is not cropped.",
+        "Exposure scope" to "Four ways to see brightness and colour while you shoot. The Hist button on the camera screen changes them too.\n\n• Histogram: how much of the picture is dark or bright, for red, green, blue and brightness\n• Waveform: where in the picture it is dark or bright, from left to right\n• RGB parade: the same for red, green and blue side by side. Shows colour casts\n• Vectorscope: which colours there are and how strong. Shows whether skin looks natural\n\nThey describe the live picture before a film look, not the RAW data.",
         "Zebra threshold" to "Zebra stripes appear on areas brighter than this. 95% warns just before bright areas lose detail. Around 70% is useful for bright skin.",
         "Focus peaking level" to "Peaking colours the edges that are in focus. High marks more edges, also slightly soft ones. Low marks only the sharpest.",
         "RAW clipping check" to "The histogram on screen describes a JPG. This reads the real RAW data after the shot and says how much is burnt out in each colour, and how much brighter you could have gone.",

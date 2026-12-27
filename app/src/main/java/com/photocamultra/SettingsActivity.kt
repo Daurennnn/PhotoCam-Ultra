@@ -630,7 +630,7 @@ class SettingsActivity : Activity() {
         number("Zebra threshold", "%", null, { prefs.zebraPct }, { prefs.zebraPct = it }, 70, 100)
         choice("Focus peaking level", listOf("Low", "Medium", "High"), cur = { prefs.peakSens }) { prefs.peakSens = it }
         choice("Focus peaking colour", PEAK_COLORS.map { it.second }, cur = { prefs.peakColor }) { prefs.peakColor = it }
-        toggle("Histogram", null, { prefs.histogram }) { prefs.histogram = it }
+        choice("Exposure scope", listOf("Off") + Scope.values().map { it.label }, "In the corner of the picture. Also under the Hist button", { if (prefs.histogram) prefs.scope.ordinal + 1 else 0 }) { if (it == 0) prefs.histogram = false else { prefs.histogram = true; prefs.scope = Scope.values()[it - 1] } }
         toggle("RAW clipping check", "After each shot: clipped % per colour and highlight headroom, from the real RAW data", { prefs.rawReadout }) { prefs.rawReadout = it }
         toggle("AF points", "Wide area: a group of green squares on the subject in focus", { prefs.afDots }) { prefs.afDots = it }
         toggle("Electronic level", null, { prefs.level }) { prefs.level = it }

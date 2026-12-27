@@ -55,16 +55,25 @@ object Lessons {
             Part("White balance", "Light has a colour: candles are orange, shade is blue. White balance corrects it so white looks white.\n\n• AWB: automatic, good most of the time.\n• Fixed value in kelvin (K): for a series that should look the same, or to keep a warm mood.\n\nHigher K makes the photo warmer, lower K cooler. In RAW files you can change it later without loss.", GuidePic.WB,
                 q = "Your photo by candlelight looks very orange. Do you choose a higher or a lower kelvin value to make it more neutral?",
                 a = "A lower one, for example 2500 K. Lower K makes the photo cooler, higher K warmer."))),
-        Topic("Exposure tools", "Zebra, false colour, histogram: see problems before you shoot", listOf(
+        Topic("Exposure tools", "Zebra, false colour, histogram, waveform, vectorscope: see problems before you shoot", listOf(
             Part("Zebra", "Moving stripes on everything that is almost pure white. There the photo is about to lose detail.\n\nHow to use it:\n1. Turn on Zebra.\n2. Look for stripes on clouds, faces, white clothes.\n3. Turn EV down until they are gone from the important parts.\n\nLamps and the sun may keep their stripes; they are white anyway.", GuidePic.ZEBRA,
                 q = "Stripes cover the sun and also the bride's dress. What do you do?",
                 a = "Turn EV down until the stripes leave the dress, because its detail matters. The sun may keep them."),
             Part("False colour (FC)", "Paints the picture by brightness instead of colour.\n\n• Violet, blue: very dark, no detail left\n• Green: middle grey, a normal brightness for grass or a grey wall\n• Pink: right for light skin\n• Yellow, orange: bright\n• Red: burnt out\n\nHow to use it: point at a face and change EV until the skin turns pink. Dark skin sits between green and pink.", GuidePic.FC,
                 q = "With FC on, a light-skinned face is yellow. Is the exposure right?",
                 a = "No, it is too bright. Turn EV down until the skin turns pink."),
-            Part("Histogram", "A small hill diagram: dark tones on the left, bright ones on the right. The height says how much of the picture has that brightness.\n\n• Pressed against the left edge: shadows are black.\n• Pressed against the right edge: highlights are burnt out.\n• There is no perfect shape. A night photo belongs on the left, snow on the right.\n\nFor RAW: as far right as possible without touching the edge gives the cleanest file.", GuidePic.HISTOGRAM,
+            Part("Histogram", "A small hill diagram: dark tones on the left, bright ones on the right. The height says how much of the picture has that brightness.\n\n• Pressed against the left edge: shadows are black.\n• Pressed against the right edge: highlights are burnt out.\n• There is no perfect shape. A night photo belongs on the left, snow on the right.\n\nThe colours show red, green and blue, the white line is brightness. If only one colour touches the right edge, only that one is burnt out; in a sunset it is often red.\n\nFor RAW: as far right as possible without touching the edge gives the cleanest file.", GuidePic.HISTOGRAM,
                 q = "The hill is pressed against the right edge. What has happened, and what do you change?",
                 a = "The highlights are burnt out. Turn EV down until the hill no longer touches the right edge."),
+            Part("Waveform", "Like a histogram that also tells where. Left to right is left to right in the picture; height is brightness: black at the bottom, white at the top.\n\n• Dots along the top line, red: burnt out. Look at the same place in the picture.\n• Dots along the bottom: black without detail.\n• A light face lies at about 60–70 % of the height.\n\nTo choose it, tap Hist.", GuidePic.WAVE,
+                q = "In the waveform only the right third touches the top. What is burnt out?",
+                a = "Something in the right third of the picture, for example a window or the sky. The rest is fine."),
+            Part("RGB parade", "Three waveforms side by side: red, green, blue. It shows colour casts that the eye gets used to.\n\n• Something grey or white: all three have the same height.\n• Red higher than blue: the picture is warm.\n• Blue higher than red: it is cool.\n\nPoint at a white sheet and turn the white balance until the three are level.", GuidePic.PARADE,
+                q = "You photograph a white wall and blue stands higher than red. What do you do?",
+                a = "The picture is too cool. Choose a higher kelvin value until the three are level."),
+            Part("Vectorscope", "Shows only colour, no brightness. The direction from the middle is the hue, the distance is how strong it is. Grey things sit in the middle.\n\n• The small boxes mark strong red, yellow, green, cyan, blue and magenta.\n• The line shows where skin lies. This is true for every skin tone.\n• A cloud that sits beside the middle means a colour cast.", GuidePic.VECTOR,
+                q = "In a portrait the skin lies clearly on the green side of the line. What is wrong?",
+                a = "The picture has a green cast, often from lamps or leaves. Move the tint of the white balance away from green."),
             Part("RAW clipping check", "The histogram describes the JPEG. After each shot the app also reads the real RAW data and tells how much is burnt out per colour, and how much brighter you could have gone. Turn it on under Camera & controls.",
                 q = "The histogram touches the right edge, but the RAW check reports nothing burnt out. Which one do you believe if you shoot RAW?",
                 a = "The RAW check. The histogram describes the finished JPEG, and a RAW often still holds detail that the JPEG has lost."))),
@@ -78,10 +87,10 @@ object Lessons {
             Part("Diagonals and triangles", "Lines from corner to corner bring movement. Lay streets, fences, arms or shadows along them. The triangles help with several subjects: one in each field.", GuidePic.DIAGONAL,
                 q = "A photo of a street taken straight on looks static. How can you bring in movement?",
                 a = "Change your position so that the street runs along a diagonal, from one corner towards the other."),
-            Part("Center cross and square", "For symmetry: doors, reflections, food from above. Make both halves exactly equal; almost equal looks like a mistake.",
+            Part("Center cross and square", "For symmetry: doors, reflections, food from above. Make both halves exactly equal; almost equal looks like a mistake.", GuidePic.CENTER,
                 q = "When may the subject go exactly in the middle?",
                 a = "When the scene is symmetrical, such as a door or a reflection. Then both halves must match exactly."),
-            Part("Electronic level", "The line turns green when the phone is straight. Use it for sea, buildings and tables.",
+            Part("Electronic level", "The line turns green when the phone is straight. Use it for sea, buildings and tables.", GuidePic.LEVEL,
                 q = "You photograph the sea and the level line is not green. What will be wrong with the photo?",
                 a = "The horizon will be tilted. Turn the phone until the line is green."))),
         Topic("Several frames, one photo", "HDR, low noise, high resolution, bracketing", listOf(
@@ -207,6 +216,34 @@ class GuidePic(ctx: Context, private val kind: Int) : View(ctx) {
             HISTOGRAM -> for (i in 0..2) { val x = 14f + i * 100f; c.drawRect(x, 20f, x + 92f, 96f, fill(0xFF1B1B1B.toInt())); path.reset(); path.moveTo(x, 96f)
                 for (k in 0..46) { val a = k / 46f; val m = listOf(.02f, .48f, .98f)[i]; val s = listOf(.16f, .20f, .16f)[i]; path.lineTo(x + a * 92f, 96f - 66f * exp(-(a - m) * (a - m) / (2 * s * s))) }; path.lineTo(x + 92f, 96f); path.close(); c.drawPath(path, fill(if (i == 1) A else 0xFFBDBDBD.toInt())); c.frame(x, 20f, x + 92f, 96f)
                 c.say(listOf("too dark", "balanced", "burnt out")[i], x + 46f, 114f) }
+            WAVE, PARADE -> { c.scene(14f, 22f, 134f, 100f, 1.02f); c.arrow(142f, 61f, 160f); c.drawRect(170f, 22f, 306f, 100f, fill(0xFF1B1B1B.toInt()))
+                // The waveform of just that scene: bright sky, sun at the right, grey hills, green meadow.
+                val q = java.util.Random(5); val cols = if (kind == WAVE) listOf(0xFFE4FFEE.toInt()) else listOf(0xFFFF6464.toInt(), 0xFF64F078.toInt(), 0xFF6E9BFF.toInt())
+                val n = cols.size; val wd = 136f / n - (if (n > 1) 3f else 0f)
+                for ((k, col) in cols.withIndex()) { val x0 = 170f + k * 136f / n + (if (n > 1) 1.5f else 0f)
+                    val lv = if (n == 1) floatArrayOf(.72f, .48f, .49f) else listOf(floatArrayOf(.57f, .43f, .36f), floatArrayOf(.74f, .50f, .55f), floatArrayOf(.92f, .56f, .29f))[k]
+                    repeat(if (n == 1) 1500 else 650) { val a = q.nextFloat(); val layer = q.nextInt(3); val sun = layer == 0 && a in .66f.. .78f; val y = (if (sun) (if (n == 3 && k == 2) .74f else .985f) else lv[layer]) + q.nextGaussian().toFloat() * .018f
+                        val gone = layer == 1 && (a < .06f || a > .97f); if (!gone) { val px = x0 + a * wd; val py = 100f - y.coerceIn(0f, 1f) * 78f; c.drawRect(px, py, px + 1.3f, py + 1.3f, fill(if (y > .97f && k != 2) 0xFFFF4040.toInt() else (col and 0xFFFFFF) or 0xA0000000.toInt())) } } }
+                for (f in 1..3) c.drawLine(170f, 22f + f * 19.5f, 306f, 22f + f * 19.5f, line(0x30FFFFFF, .7f))
+                c.say("picture", 74f, 118f); c.say(if (n == 1) "waveform: the sun is burnt out" else "red · green · blue", 238f, 118f) }
+            VECTOR -> { val cx = 92f; val cy = 62f; val r = 54f; c.drawCircle(cx, cy, r, fill(0xFF1B1B1B.toInt())); c.drawCircle(cx, cy, r, line(0x60FFFFFF, 1f)); c.drawLine(cx - r, cy, cx + r, cy, line(0x30FFFFFF, .8f)); c.drawLine(cx, cy - r, cx, cy + r, p)
+                for ((nm, col) in listOf("R" to 0xFFE53935, "Y" to 0xFFFFEB3B, "G" to 0xFF43A047, "C" to 0xFF26C6DA, "B" to 0xFF1E5BFF, "M" to 0xFFD93BD9)) { val v = col.toInt(); val rr = Color.red(v) / 255f; val g = Color.green(v) / 255f; val b = Color.blue(v) / 255f
+                    val u = (-.1146f * rr - .3854f * g + .5f * b); val w = (.5f * rr - .4542f * g - .0458f * b); val l = Math.hypot(u.toDouble(), w.toDouble()).toFloat(); val x = cx + u / l * r * .82f; val y = cy - w / l * r * .82f
+                    c.drawRect(x - 4f, y - 4f, x + 4f, y + 4f, line(v, 1.4f)); c.say(nm, x + (if (x > cx) -9f else 9f), y + 3.5f) }
+                c.drawLine(cx, cy, cx - .545f * r, cy - .839f * r, line(0xFFFFFFFF.toInt(), 1.4f)); val q = java.util.Random(3)
+                repeat(260) { val d = 6f + 16f * q.nextFloat(); val s = q.nextGaussian().toFloat() * 1.9f; c.drawCircle(cx - .545f * d + .839f * s, cy - .839f * d - .545f * s, .9f, fill(0xB0E0A37E.toInt())) }
+                c.say("skin line", cx - 22f, 132f); c.drawCircle(232f, 44f, 20f, fill(0xFFC9A48C.toInt())); c.drawRect(202f, 72f, 262f, 104f, fill(0xFF7D8790.toInt())); c.say("skin on the line: natural", 232f, 122f) }
+            CENTER -> { // a door in a wall, mirrored left and right
+                c.drawRect(24f, 8f, 150f, 114f, fill(0xFF8A7A66.toInt())); c.drawRect(24f, 98f, 150f, 114f, fill(0xFF55504A.toInt())); for (x in listOf(38f, 116f)) { c.drawRect(x, 34f, x + 20f, 62f, fill(0xFF9CC3DD.toInt())); c.drawLine(x + 10f, 34f, x + 10f, 62f, line(0xFFE8E8E8.toInt(), 1.4f)); c.drawRect(x, 34f, x + 20f, 62f, p) }
+                c.drawRect(72f, 40f, 102f, 98f, fill(0xFF6E2F2A.toInt())); c.drawArc(72f, 25f, 102f, 55f, 180f, 180f, true, fill(0xFF6E2F2A.toInt())); c.drawCircle(97f, 70f, 1.6f, fill(0xFFFFE082.toInt()))
+                c.drawLine(87f, 8f, 87f, 114f, line(A, 1.4f)); c.drawLine(24f, 61f, 150f, 61f, p); c.say("Center cross", 87f, 130f)
+                // a plate from above in the square
+                c.drawRect(170f, 8f, 296f, 114f, fill(0xFF6B4A35.toInt())); c.drawCircle(233f, 61f, 36f, fill(0xFFF2F2F2.toInt())); c.drawCircle(233f, 61f, 27f, line(0xFFCFCFCF.toInt(), 1.2f)); for (k in 0..5) { val a = k * PI / 3; c.drawCircle(233f + 14f * cos(a).toFloat(), 61f + 14f * sin(a).toFloat(), 6f, fill(if (k % 2 == 0) 0xFFD84B3A.toInt() else 0xFF69A84F.toInt())) }; c.drawCircle(233f, 61f, 6f, fill(0xFFF2C14E.toInt()))
+                c.drawRect(188f, 16f, 278f, 106f, line(A, 1.6f)); c.say("Center square", 233f, 130f) }
+            LEVEL -> for (i in 0..1) { val l = 24f + i * 146f; c.save(); c.clipRect(l, 8f, l + 126f, 108f); if (i == 0) c.rotate(7f, l + 63f, 58f)
+                c.drawRect(l - 20f, -20f, l + 146f, 62f, fill(0xFFF0B27A.toInt())); c.drawCircle(l + 84f, 46f, 11f, fill(0xFFFFF1B8.toInt())); c.drawRect(l - 20f, 62f, l + 146f, 130f, fill(0xFF35617F.toInt())); c.drawRect(l + 28f, 50f, l + 44f, 62f, fill(0xFF2B2B2B.toInt())); c.drawLine(l + 36f, 34f, l + 36f, 50f, line(0xFF2B2B2B.toInt(), 1.6f)); c.restore()
+                val col = if (i == 0) 0xFFFFFFFF.toInt() else 0xFF69F0AE.toInt(); c.save(); if (i == 0) c.rotate(7f, l + 63f, 80f); c.drawLine(l + 20f, 80f, l + 52f, 80f, line(col, 2.4f)); c.drawLine(l + 74f, 80f, l + 106f, 80f, p); c.restore()
+                c.frame(l, 8f, l + 126f, 108f); c.say(if (i == 0) "tilted: the sea runs out" else "straight: the line is green", l + 63f, 126f) }
             THIRDS -> { c.scene(70f, 8f, 250f, 126f, 1f, false); c.drawCircle(130f, 80f, 6f, fill(0xFFC62828.toInt())); c.drawRect(126f, 86f, 134f, 104f, fill(0xFFC62828.toInt())); for (i in 1..2) { c.drawLine(70f + i * 60f, 8f, 70f + i * 60f, 126f, line(0xCCFFFFFF.toInt(), 1f)); c.drawLine(70f, 8f + i * 39.3f, 250f, 8f + i * 39.3f, p) }; c.drawCircle(130f, 86.6f, 12f, line(A, 1.8f)) }
             SPIRAL -> { // A golden rectangle: cut off a square, the rest is a golden rectangle again. A quarter circle in every square makes the spiral.
                 var x = 65f; var y = 5f; var w = 190f; var h = 190f / 1.618f; c.frame(x, y, x + w, y + h); path.reset()
@@ -237,5 +274,6 @@ class GuidePic(ctx: Context, private val kind: Int) : View(ctx) {
         c.restore()
     }
     companion object { const val SHUTTER = 1; const val ISO = 2; const val MODES = 3; const val EV = 4; const val AREAS = 5; const val PEAKING = 6; const val METER = 7; const val WB = 8; const val ZEBRA = 9; const val FC = 10; const val HISTOGRAM = 11
-        const val THIRDS = 12; const val SPIRAL = 13; const val DIAGONAL = 14; const val HDR = 15; const val AVERAGE = 16; const val HIRES = 17; const val STACK = 18; const val ND = 19; const val TRAILS = 20; const val STARS = 21; const val TIMELAPSE = 22; const val LENSES = 23; const val RAW = 24 }
+        const val THIRDS = 12; const val SPIRAL = 13; const val DIAGONAL = 14; const val HDR = 15; const val AVERAGE = 16; const val HIRES = 17; const val STACK = 18; const val ND = 19; const val TRAILS = 20; const val STARS = 21; const val TIMELAPSE = 22; const val LENSES = 23; const val RAW = 24
+        const val WAVE = 25; const val PARADE = 26; const val VECTOR = 27; const val CENTER = 28; const val LEVEL = 29 }
 }

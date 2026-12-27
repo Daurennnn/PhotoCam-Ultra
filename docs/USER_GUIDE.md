@@ -21,7 +21,7 @@ The app has a tour (at the first start) and a tutorial with drawings and questio
 You need Android 10 or later. RAW, manual settings and merging also need a phone that offers them to apps; Settings → App, sound & battery → *Camera capability report* tells
 you per lens.
 
-1. Download the APK from the [Releases page](https://github.com/Daurennnn/PhotoCam-Ultra/releases).
+1. Open the [`apk` folder](../apk), tap the newest version and choose *Download raw file*.
 2. Open it. Android asks once whether your browser or file app may install apps.
 3. Allow the camera. Location is only asked for if you switch on geotagging.
 
@@ -44,7 +44,7 @@ The app has no internet permission. It can't send anything anywhere.
 | 9 | **Filters** | live strip | slide up to try them one by one |
 | 10 | **Small arrow**: hides the button rows | fold | |
 | 11 | **Focus, metering, guide, white balance** | list | |
-| 12 | **Zebra, false colour, peaking, histogram** | on / off | |
+| 12 | **Zebra, false colour, peaking** on / off, **Hist**: histogram, waveform, RGB parade, vectorscope | switch / list | |
 | 13 | **Wheel**: brightness, ISO, shutter or focus | double-tap: back to 0 | turn |
 | 14 | **Last photo** | gallery | |
 | 15 | **Shutter** | photo | burst |
@@ -95,7 +95,10 @@ Hold **focus zoom** to check the focus. The small map shows which part you see. 
 | **Zebra** | stripes where the picture is almost pure white |
 | **False colour (FC)** | brightness as colours: blue dark, green middle grey, pink right for light skin, red burnt out |
 | **Peaking** | coloured edges on what is in focus |
-| **Histogram** | dark tones left, bright right; a hill pressed against the right edge means burnt out |
+| **Histogram** | dark tones left, bright right, for red, green, blue and brightness; pressed against the right edge means burnt out |
+| **Waveform** | where in the picture it is dark or bright: left to right as in the picture, bright at the top |
+| **RGB parade** | the same for red, green and blue; a grey wall gives three equal heights |
+| **Vectorscope** | colours by direction and strength; skin lies along the line |
 | **Guide** | thirds, golden ratio, spiral, diagonals and more |
 | **Level** | a line that turns green when the phone is straight |
 

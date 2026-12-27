@@ -106,7 +106,6 @@ class OverlayView(ctx: Context) : View(ctx) {
     var magLabel: String? = null; set(v) { val was = field == null; field = v; if (was != (v == null)) onFocusShown?.invoke() }
     /** Dazz-style frame (true) or the preview itself is zoomed (false). */
     var cropFrame = true
-    private var hist: IntArray? = null
     private var rawHist: IntArray? = null
     private var rawText: String? = null
     private var rawUntil = 0L
@@ -140,8 +139,9 @@ class OverlayView(ctx: Context) : View(ctx) {
         setShadowLayer(dp(3f), 0f, 0f, Color.BLACK) }
     private val crop = RectF()
 
-    /** New histogram data, 256 counts. */
-    fun setHistogram(h: IntArray) { hist = h; if (showHist) invalidate() }
+    private val scopes = ScopePaint(ctx)
+    /** The scope in the corner, a new one about 12 times a second. */
+    var scope: ScopePic? = null; set(v) { field = v; if (showHist) invalidate() }
 
     /** Crop rectangle in view coordinates (ratio frame, then zoom). The sensor's long side runs along the view height. */
     fun cropRect(out: RectF) {
@@ -311,12 +311,13 @@ class OverlayView(ctx: Context) : View(ctx) {
         if (!ok) c.drawText(String.format(Locale.US, "%.1f°", dev), cx, cy - dp(10f), tp)
     }
 
-    /** Histogram in the corner of the frame. */
+    /** Scope in the corner of the frame; for a few seconds after a photo the histogram of its RAW data. */
     private fun drawHist(c: Canvas, r: RectF, topInset: Float, width: Float) {
         val rawNow = System.currentTimeMillis() < rawUntil && rawHist != null
-        val hs = (if (rawNow) rawHist else hist) ?: return
-        val hw = dp(110f); val hh = dp(48f)
-        val x0 = max(dp(8f), r.left + dp(8f)); val y1 = max(topInset + dp(8f), r.top + dp(8f)) + hh + (if (intervalText != null) dp(24f) else 0f)
+        val x0 = max(dp(8f), r.left + dp(8f)); val y0 = max(topInset + dp(8f), r.top + dp(8f)) + (if (intervalText != null) dp(24f) else 0f)
+        if (!rawNow) { scope?.let { scopes.draw(c, it, x0, y0) }; return }
+        val hs = rawHist ?: return
+        val hw = dp(110f); val hh = dp(48f); val y1 = y0 + hh
         c.drawRect(x0, y1 - hh, x0 + hw, y1, hb)
         var mx = 1
         for (v in hs) mx = max(mx, v)
@@ -325,7 +326,7 @@ class OverlayView(ctx: Context) : View(ctx) {
         path.lineTo(x0 + hw, y1); path.close()
         c.drawPath(path, hp)
         if (hs.last() > 0) c.drawRect(x0 + hw - dp(3f), y1 - hh, x0 + hw, y1, clip)
-        if (rawNow) {
+        run {
             c.drawText("RAW · stops below clipping", x0 + hw / 2, y1 + dp(12f), tp)
             rawText?.let { rawP.textSize = dp(10f); c.drawText(fit(it, rawP, width * 0.62f), x0, y1 + dp(26f), rawP) }
         }

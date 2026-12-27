@@ -140,7 +140,7 @@ class MainActivity : Activity(), CameraController.Listener {
         prefs = Prefs(this)
         cam = CameraController(this, prefs, this)
         buildUi()
-        cam.analyzer.sink = { _, hist, ev -> main.post { overlay.setHistogram(hist); if (pickHi == null && !seqRunning && now() - pickEnd > 900) lastHist = hist; meterEv = ev; if (cam.mode == ExpMode.M) refreshInfo()
+        cam.analyzer.sink = { _, hist, ev -> main.post { if (pickHi == null && !seqRunning && now() - pickEnd > 900) lastHist = hist; meterEv = ev; if (cam.mode == ExpMode.M) refreshInfo()
             if (prefs.drive == Drive.CLEAN && prefs.drHiEv == MergePlan.AUTO) refreshDrNote() } }
         texture.onTextureReady = { st -> previewSt = st; if (openedFormat != null) { cam.close(); openedFormat = null }; maybeOpen() }
 
@@ -428,7 +428,7 @@ class MainActivity : Activity(), CameraController.Listener {
         zebBtn = tv("Zebra") { prefs.zebra = !prefs.zebra; applyAids(); if (prefs.zebra) toast(Help.ZEBRA) }
         fcBtn = tv("FC") { prefs.falseColor = !prefs.falseColor; applyAids(); if (prefs.falseColor) toast(Help.FC) }
         pkBtn = tv("Peak") { prefs.peaking = !prefs.peaking; applyAids(); if (prefs.peaking) toast(Help.PEAK) }
-        histBtn = tv("Hist") { prefs.histogram = !prefs.histogram; applyAids(); if (prefs.histogram) toast(Help.HIST) }
+        histBtn = tv("Hist") { pickScope() }
         gridBtn = tv("Guide") { pickGuide() }
         wbBtn = tv("AWB") { toggleWbPanel() }
         gridBtn.text = "Guide"
@@ -610,7 +610,9 @@ class MainActivity : Activity(), CameraController.Listener {
         texture.zebraLevel = (prefs.zebraPct / 100f).coerceIn(0.6f, 0.995f)
         texture.peakThreshold = when (prefs.peakSens) { 0 -> 0.30f; 1 -> 0.20f; else -> 0.12f }
         texture.peakColor = PEAK_COLORS.getOrElse(prefs.peakColor) { PEAK_COLORS[0] }.first
-        overlay.showHist = prefs.histogram; overlay.showLevel = prefs.level
+        overlay.showHist = prefs.histogram; histBtn.text = prefs.scope.short
+        cam.analyzer.scope = prefs.scope; if (!prefs.histogram) { cam.analyzer.scopeSink = null; overlay.scope = null } else if (cam.analyzer.scopeSink == null) cam.analyzer.scopeSink = { p -> main.post { if (cam.analyzer.scopeSink != null) overlay.scope = p } }
+        overlay.showLevel = prefs.level
         overlay.guide = prefs.guide; overlay.guideAlpha = (prefs.guideOpacity * 255 / 100)
         mark(zebBtn, prefs.zebra); mark(fcBtn, prefs.falseColor); mark(pkBtn, prefs.peaking); mark(histBtn, prefs.histogram)
         if (cam.manualFocus) overlay.focusPoint = null         // nothing to focus on: no box in MF
@@ -2130,6 +2132,9 @@ class MainActivity : Activity(), CameraController.Listener {
     private fun cycleRatio() { prefs.ratio = Ratio.values()[(prefs.ratio.ordinal + 1) % Ratio.values().size]; updateTopBar(); overlay.invalidate() }
     private fun toggleCrop() { prefs.cropOn = !prefs.cropOn; updateTopBar(); toast(if (prefs.cropOn) "Crop ON: files are cropped (DNG keeps all pixels, crop is a flag)" else "Crop OFF: frame lines only, full image saved") }
     private fun cycleGuide() { prefs.guide = Guide.values()[(prefs.guide.ordinal + 1) % Guide.values().size]; applyAids(); updateTopBar(); toast(prefs.guide.label) }
+    /** Menu of the Hist button: histogram, waveform, RGB parade, vectorscope or nothing. */
+    private fun pickScope() = themedMenu(histBtn, listOf(Mi("Off", !prefs.histogram) { prefs.histogram = false; applyAids(); toast("Scope off") }) +
+        Scope.values().map { s -> Mi(s.label, prefs.histogram && s == prefs.scope) { prefs.scope = s; prefs.histogram = true; applyAids(); toast(s.hint) } })
     private fun pickGuide() = themedMenu(gridBtn, Guide.values().map { g -> Mi(g.label, g == prefs.guide) { prefs.guide = g; applyAids(); updateTopBar(); toast(if (g == Guide.NONE) "Guide off" else "${g.label}: lines to help you compose. They aren't in the photo") } })
 
     /**

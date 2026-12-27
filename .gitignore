@@ -9,6 +9,7 @@ build/
 .gradle/
 local.properties
 *.apk
+!apk/*.apk
 __pycache__/
 .idea/
 *.iml

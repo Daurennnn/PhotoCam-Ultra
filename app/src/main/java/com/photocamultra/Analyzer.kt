@@ -148,6 +148,11 @@ class Analyzer {
         dotSink?.invoke(out.toFloatArray())
     }
 
+    /** The scope to work out, and who gets it; null = off. */
+    @Volatile var scope = Scope.HISTOGRAM
+    @Volatile var scopeSink: ((ScopePic) -> Unit)? = null
+    private var lastScope = 0L
+
     @Volatile var paused = false
     /** Battery saving: fewer passes (tracking and the motion trigger keep full speed). */
     @Volatile var minGapMs = 60L
@@ -200,6 +205,9 @@ class Analyzer {
         val now = System.currentTimeMillis()
         // Filter squares: about 25 times a second, on their own clock.
         if (thumbSink != null && now - lastThumb > 38) { lastThumb = now; runCatching { thumb(img, ((rotation % 360) + 360) % 360) } }
+        // Scopes: about 12 times a second. The picture is turned as the phone is held, so left in the waveform is left in the picture.
+        if (scopeSink != null && now - lastScope >= maxOf(80L, minGapMs)) { lastScope = now
+            runCatching { scopeSink?.invoke(Scopes.of(scope, sample(img, ((faces.turn % 360) + 360) % 360, 128, 128, img.width.toFloat(), img.height.toFloat()), 128, 128)) } }
         // AF points: with every camera frame (about 30 a second), or they would trail behind the lens.
         if (dotSink != null && now - lastDots >= 28) { lastDots = now; runCatching { val q = img.planes[0]; val n = q.buffer.remaining(); if (yBuf.size < n) yBuf = ByteArray(n); q.buffer.duplicate().get(yBuf, 0, n); dots(img.width, img.height, q.rowStride, q.pixelStride) } }
         if (now - lastRun < (if (tracking || trackStart != null || motionSink != null) 60L else if (faces.sink != null) 45L else minGapMs)) return

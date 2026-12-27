@@ -15,24 +15,24 @@ A camera app for Android that takes, merges and develops **RAW** photos. Under 1
 - **Full control**: P, S, ISO and M modes, manual focus with depth of field, white balance in kelvin, three ways of metering
 - **Merges RAW frames into one RAW**: HDR, low noise, twice the resolution, long exposure by day, light trails, stars that stay points, focus stacking
 - **Focus** on faces, on a tracked subject or on a point, with AF points, peaking and a magnifier
-- **Sees problems before the photo**: zebra, false colour, histogram, clipping check on the real RAW data
+- **Sees problems before the photo**: zebra, false colour, RGB histogram, waveform, RGB parade, vectorscope, clipping check on the real RAW data
 - **Film looks** live on the picture, with grain and halation, and your own LUTs (`.cube`, `.3dl`, HaldCLUT)
 - **Goes on in Lightroom**: crop and film are stored in the DNG as settings you can change
-- **Explains itself**: a tour, 40 short lessons with drawings and questions, and a plain explanation beside every harder setting
+- **Explains itself**: a tour, 43 short lessons with drawings and questions, and a plain explanation beside every harder setting
 
 It was made on a Galaxy S25 Ultra. Other phones with Android 10 or later should work, but what a phone lets apps do differs a lot, and few have been tried.
 [Your report helps](CONTRIBUTING.md).
 
 ## Install
 
-Download the APK from [Releases](https://github.com/Daurennnn/PhotoCam-Ultra/releases), or build it yourself. Then read [how to use the app](docs/USER_GUIDE.md).
+Download the newest APK from the [`apk`](apk) folder, or build it yourself. Then read [how to use the app](docs/USER_GUIDE.md).
 
 ## Build
 
 Any of these:
 
     ./gradlew :app:assembleRelease                      # needs a JDK 17 and the Android SDK
-    VERSION_CODE=71 VERSION_NAME=0.71 ./build.sh         # without Gradle; also needs kotlinc 2.1.21
+    VERSION_CODE=72 VERSION_NAME=0.72 ./build.sh         # without Gradle; also needs kotlinc 2.1.21
 
 or open the folder in Android Studio. `build.sh` finds the tools through `ANDROID_HOME` and `KOTLIN_HOME`.
 
@@ -48,7 +48,7 @@ or open the folder in Android Studio. `build.sh` finds the tools through `ANDROI
 | finding a function | [Code reference](docs/REFERENCE.md) |
 | changing something | [Contributing](CONTRIBUTING.md), [architecture](docs/ARCHITECTURE.md), [recipes](docs/HOW_TO.md) |
 | details | [capture](docs/CAPTURE.md), [merging](docs/MERGING.md), [film](docs/FILM.md) |
-| what's next, what's new | [Roadmap](docs/ROADMAP.md), [changelog](CHANGELOG.md), [releasing](docs/RELEASING.md) |
+| what's next, what's new | [Limitations and what to work on](docs/LIMITATIONS.md), [changelog](CHANGELOG.md), [releasing](docs/RELEASING.md) |
 | your data | [Privacy](PRIVACY.md), [security](SECURITY.md) |
 
 ## Licence

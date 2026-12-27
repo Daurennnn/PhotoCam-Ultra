@@ -15,7 +15,7 @@ All code is in `app/src/main/java/com/photocamultra`.
 | Part | Files |
 |---|---|
 | Camera screen | MainActivity, OverlayView (drawn over the picture), GlPreview (the picture itself, on the GPU), Views (wheels, shutter, lens strip, menus, dialogs, Theme), FocusMap, FilterStrip, Tutorial, Lessons, Help |
-| Camera | CameraController, Lenses, Frames (RawPx, FramePool), Analyzer, Tracker, Faces (own face search), Sounds, Battery |
+| Camera | CameraController, Lenses, Frames (RawPx, FramePool), Analyzer, Tracker, Faces (own face search), Scopes (histogram, waveform, parade, vectorscope), Sounds, Battery |
 | Merging | MergePlan (which exposures), Merge (MergeSession), Stackers (the methods), Align (lining up), Par (all cores) |
 | Colour | Looks (film recipes), FilmFx (grain, halation …), Luts (.cube files) |
 | Files | DngWriter, LJpeg (lossless packing), Storage, PhotoEdit (gallery edits, sharing), TimelapseVideo, Cleanup |
