@@ -49,6 +49,10 @@ The next lens is opened the moment the pinch reaches its focal length. Until its
 lens is enlarged or reduced with the fingers (`shownEq`, GlPreview.zoomTo). One lens opens at a time; onCameraReady checks whether it
 is still the right one. (0.65 used the phone's all-lens camera with CONTROL_ZOOM_RATIO; the S25 Ultra only cropped there.)
 
+Zooming out past the edge of the old lens would leave an empty border. `EdgeBlur` makes a copy of the picture 72 points wide and blurs it; the shader in `GlPreview` continues the
+picture mirrored beyond its edge and lets it melt into that copy within a few percent. When the wider lens delivers its first picture, the border fades into it in 0.2 s. Skipped while saving
+battery (the app's own mode or the phone's).
+
 ## Autofocus on a point (CameraController.spotAf)
 Samsung ignores AF regions in continuous mode after a moment and focuses on the middle. So AF-C Spot, AF-T and faces use single AF runs
 (CONTROL_AF_MODE_AUTO + trigger), started again when the point moves or when Analyzer.SpotWatch sees that the picture there changed.

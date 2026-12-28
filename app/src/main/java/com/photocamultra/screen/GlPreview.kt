@@ -7,6 +7,7 @@ import android.opengl.GLES20
 import android.opengl.GLSurfaceView
 import android.os.Handler
 import android.os.Looper
+import android.os.SystemClock
 import android.util.Log
 import java.nio.ByteBuffer
 import java.nio.ByteOrder
@@ -48,6 +49,16 @@ class GlPreview(ctx: Context) : GLSurfaceView(ctx), GLSurfaceView.Renderer, Surf
     @Volatile var midX = 0f
     @Volatile var midY = 0f
 
+    /**
+     * Zoomed out past the edge of the picture while a wider lens starts: the missing border is filled with a blurred, mirrored continuation of the
+     * picture. Off (plain dark border) while saving battery.
+     */
+    @Volatile var softEdge = true
+    private var viewW = 1; private var viewH = 1
+    private val blur = EdgeBlur()
+    // The border of the last lens melts into the new picture: where it was (offset, scale), and since when (ms, 0 = not melting).
+    private var oldX = 0f; private var oldY = 0f; private var oldScale = 1f; private var meltFrom = 0L; private var hadBorder = false
+
     // The next lens needs a moment to start. Its zoom is only used from its first picture on, so the view doesn't jump.
     @Volatile private var waiting = false
     @Volatile private var nextZoom = 1f
@@ -81,12 +92,12 @@ class GlPreview(ctx: Context) : GLSurfaceView(ctx), GLSurfaceView.Renderer, Surf
     }
 
     private val VS = """
-        attribute vec2 aPos; attribute vec2 aTex; uniform mat4 uTex; uniform float uMag; uniform vec2 uMagC; varying vec2 vTex; varying vec2 vPos; varying vec2 vAll;
+        attribute vec2 aPos; attribute vec2 aTex; uniform mat4 uTex; uniform float uMag; uniform vec2 uMagC; uniform vec3 uOld; varying vec2 vTex; varying vec2 vPos; varying vec2 vAll; varying vec2 vOld;
         void main() {
             vPos = vec2(aTex.x, 1.0 - aTex.y);
             gl_Position = vec4(aPos, 0.0, 1.0);
             vec2 t = uMagC + aTex * uMag;
-            vAll = t; vTex = (uTex * vec4(t, 0.0, 1.0)).xy;
+            vAll = t; vOld = uOld.xy + aTex * uOld.z; vTex = (uTex * vec4(t, 0.0, 1.0)).xy;
         }
     """.trimIndent()
 
@@ -97,7 +108,8 @@ class GlPreview(ctx: Context) : GLSurfaceView(ctx), GLSurfaceView.Renderer, Surf
         #else
         precision mediump float;
         #endif
-        uniform samplerExternalOES sTex; varying vec2 vTex; varying vec2 vPos; varying vec2 vAll;
+        uniform samplerExternalOES sTex; varying vec2 vTex; varying vec2 vPos; varying vec2 vAll; varying vec2 vOld;
+        uniform mat4 uTex; uniform sampler2D uEdge; uniform float uSoft, uMelt;
         uniform float uZebra, uFc, uPeak, uZebraLvl, uPeakThr, uPhase, uStripe;
         uniform vec2 uTexel; uniform vec3 uPeakCol;
         uniform float uFx, uGrain, uGrainPx, uHal, uGlow, uVig, uLeak, uSeed; uniform vec4 uFrame; uniform vec2 uView;
@@ -114,16 +126,24 @@ class GlPreview(ctx: Context) : GLSurfaceView(ctx), GLSurfaceView.Renderer, Surf
         }
         const vec3 W = vec3(0.2126, 0.7152, 0.0722);
         float L(vec2 o) { return dot(texture2D(sTex, vTex + o * uTexel).rgb, W); }
+        // Distance to the edge of the picture: negative inside, positive outside.
+        float edge(vec2 t) { vec2 d = max(-t, t - 1.0); return max(d.x, d.y) > 0.0 ? length(max(d, 0.0)) : max(d.x, d.y); }
+        // Beyond the edge the picture goes on mirrored, so there is no visible seam, but stretched more and more: things in the middle never appear twice.
+        vec2 mirror(vec2 t) { vec2 d = 0.22 * (1.0 - exp(-max(max(-t, t - 1.0), 0.0) / 0.22)); return mix(clamp(t, 0.0, 1.0) + d, clamp(t, 0.0, 1.0) - d, step(0.5, t)); }
+        // The blurred border; it gets a little darker outwards, so the real picture stands out. The noise prevents stripes.
+        vec3 border(vec2 t, float d) { return texture2D(uEdge, mirror(t)).rgb * (1.0 - 0.3 * smoothstep(0.0, 0.5, d)) + (hash(gl_FragCoord.xy) - 0.5) / 255.0; }
         void main() {
-            // Zoomed out past the edge while a wider lens starts: nothing there yet.
-            if (vAll.x < -0.001 || vAll.y < -0.001 || vAll.x > 1.001 || vAll.y > 1.001) { gl_FragColor = vec4(0.03, 0.03, 0.03, 1.0); return; }
-            vec3 c = texture2D(sTex, vTex).rgb;
+            float out1 = edge(vAll);
+            if (out1 > 0.001 && uSoft < 0.5) { gl_FragColor = vec4(0.03, 0.03, 0.03, 1.0); return; }
+            vec3 c = texture2D(sTex, out1 > 0.0 ? (uTex * vec4(mirror(vAll), 0.0, 1.0)).xy : vTex).rgb;
+            if (uSoft > 0.5) c = mix(c, border(vAll, max(out1, 0.0)), smoothstep(-0.035, 0.03, out1));
+            if (uMelt > 0.0) { float d = edge(vOld); c = mix(c, border(vOld, max(d, 0.0)), uMelt * smoothstep(-0.035, 0.03, d)); }
             float y = dot(c, W);
             if (uLutOn > 0.5) c = lut3(c);
             if (uFx > 0.5) {
                 vec2 q = (vPos - uFrame.xy) / uFrame.zw; vec2 px = uFrame.zw * uView; vec2 d = (q - 0.5) * px / (0.5 * length(px));
                 c *= 1.0 - uVig * smoothstep(0.0, 1.0, (dot(d, d) - 0.12) / 0.95);
-                if (uHal + uGlow > 0.0) {
+                if (uHal + uGlow > 0.0 && out1 <= 0.0) {
                     // A ring of samples stands in for the wide blur of the photo.
                     float h = 0.0; float w = 0.0;
                     for (int i = 0; i < 10; i++) { float a = float(i) * 2.4 + uSeed; float r = 0.0035 + 0.0016 * float(i); vec2 o = vec2(cos(a), sin(a)) * r;
@@ -149,7 +169,7 @@ class GlPreview(ctx: Context) : GLSurfaceView(ctx), GLSurfaceView.Renderer, Surf
                 else if (p >= 99.0) g = vec3(0.9, 0.22, 0.21);
                 c = g;
             } else {
-                if (uPeak > 0.5) {
+                if (uPeak > 0.5 && out1 <= 0.0) {
                     float gx = -L(vec2(-1.0, -1.0)) - 2.0 * L(vec2(-1.0, 0.0)) - L(vec2(-1.0, 1.0))
                                + L(vec2(1.0, -1.0)) + 2.0 * L(vec2(1.0, 0.0)) + L(vec2(1.0, 1.0));
                     float gy = -L(vec2(-1.0, -1.0)) - 2.0 * L(vec2(0.0, -1.0)) - L(vec2(1.0, -1.0))
@@ -157,7 +177,7 @@ class GlPreview(ctx: Context) : GLSurfaceView(ctx), GLSurfaceView.Renderer, Surf
                     float m = sqrt(gx * gx + gy * gy);
                     if (m > uPeakThr) c = mix(c, uPeakCol, clamp((m - uPeakThr) / uPeakThr + 0.6, 0.0, 1.0));
                 }
-                if (uZebra > 0.5 && y >= uZebraLvl) {
+                if (uZebra > 0.5 && out1 <= 0.0 && y >= uZebraLvl) {
                     float s = mod(gl_FragCoord.x + gl_FragCoord.y + uPhase, uStripe * 2.0);
                     if (s < uStripe) c = vec3(0.0);
                 }
@@ -187,6 +207,7 @@ class GlPreview(ctx: Context) : GLSurfaceView(ctx), GLSurfaceView.Renderer, Surf
         GLES20.glAttachShader(prog, shader(GLES20.GL_VERTEX_SHADER, VS))
         GLES20.glAttachShader(prog, shader(GLES20.GL_FRAGMENT_SHADER, FS))
         GLES20.glLinkProgram(prog)
+        blur.lost(); meltFrom = 0L; hadBorder = false
         st?.release()
         val s = SurfaceTexture(tex)
         s.setOnFrameAvailableListener(this)
@@ -194,27 +215,33 @@ class GlPreview(ctx: Context) : GLSurfaceView(ctx), GLSurfaceView.Renderer, Surf
         main.post { onTextureReady?.invoke(s) }
     }
 
-    override fun onSurfaceChanged(gl: GL10?, w: Int, h: Int) = GLES20.glViewport(0, 0, w, h)
+    override fun onSurfaceChanged(gl: GL10?, w: Int, h: Int) { viewW = w; viewH = h; GLES20.glViewport(0, 0, w, h) }
 
     override fun onDrawFrame(gl: GL10?) {
         val s = st ?: return
         try { s.updateTexImage() } catch (e: Exception) { return }
-        stamp = s.timestamp; if (waiting && stamp != oldStamp) { waiting = false; baseZoom = nextZoom }
+        stamp = s.timestamp; if (waiting && stamp != oldStamp) { waiting = false; baseZoom = nextZoom; if (hadBorder) meltFrom = SystemClock.uptimeMillis() }
         if (sleeping) { GLES20.glClearColor(0f, 0f, 0f, 1f); GLES20.glClear(GLES20.GL_COLOR_BUFFER_BIT); return }
         s.getTransformMatrix(mtx)
         flip = if (mtx[0] * mtx[5] - mtx[1] * mtx[4] >= 0) 1 else -1
+        // View point p keeps showing the same frame point while zoomed: t = off + a * scale.
+        val z = baseZoom.coerceAtLeast(0.3f); val scale = 1f / (z * mag.coerceAtLeast(1f))
+        val px = magX; val py = 1f - magY
+        val cx = 0.5f + midX + (px - 0.5f) / z - px * scale; val cy = 0.5f - midY + (py - 0.5f) / z - py * scale
+        val border = softEdge && (cx < -0.002f || cy < -0.002f || cx + scale > 1.002f || cy + scale > 1.002f)
+        var melt = if (meltFrom > 0L && softEdge) 1f - (SystemClock.uptimeMillis() - meltFrom) / 220f else 0f
+        if (border || melt <= 0f) { melt = 0f; meltFrom = 0L }
+        if (border) { blur.make(tex, mtx, viewW, viewH, quad); oldX = cx; oldY = cy; oldScale = scale }
+        hadBorder = border
         GLES20.glClearColor(0f, 0f, 0f, 1f); GLES20.glClear(GLES20.GL_COLOR_BUFFER_BIT)
         GLES20.glUseProgram(prog)
         GLES20.glActiveTexture(GLES20.GL_TEXTURE0)
         GLES20.glBindTexture(GLES11Ext.GL_TEXTURE_EXTERNAL_OES, tex)
         fun u(n: String) = places.getOrPut(n) { GLES20.glGetUniformLocation(prog, n) }
         GLES20.glUniformMatrix4fv(u("uTex"), 1, false, mtx, 0)
-        // View point p keeps showing the same frame point while zoomed: t = off + a * scale.
-        val z = baseZoom.coerceAtLeast(0.3f); val scale = 1f / (z * mag.coerceAtLeast(1f))
-        val px = magX; val py = 1f - magY
-        val fx = 0.5f + midX + (px - 0.5f) / z; val fy = 0.5f - midY + (py - 0.5f) / z
         GLES20.glUniform1f(u("uMag"), scale)
-        GLES20.glUniform2f(u("uMagC"), fx - px * scale, fy - py * scale)
+        GLES20.glUniform2f(u("uMagC"), cx, cy)
+        GLES20.glUniform1f(u("uSoft"), if (border) 1f else 0f); GLES20.glUniform1f(u("uMelt"), melt * melt * (3 - 2 * melt)); GLES20.glUniform3f(u("uOld"), oldX, oldY, oldScale)
         GLES20.glUniform1f(u("uZebra"), if (zebra) 1f else 0f)
         GLES20.glUniform1f(u("uFc"), if (falseColor) 1f else 0f)
         GLES20.glUniform1f(u("uPeak"), if (peaking) 1f else 0f)
@@ -256,6 +283,7 @@ class GlPreview(ctx: Context) : GLSurfaceView(ctx), GLSurfaceView.Renderer, Surf
             GLES20.glActiveTexture(GLES20.GL_TEXTURE0) }
         GLES20.glActiveTexture(GLES20.GL_TEXTURE1); GLES20.glBindTexture(GLES20.GL_TEXTURE_2D, lutTex)
         GLES20.glUniform1i(u("uLut"), 1); GLES20.glUniform1f(u("uLutN"), lutN.toFloat().coerceAtLeast(2f))
+        GLES20.glActiveTexture(GLES20.GL_TEXTURE2); GLES20.glBindTexture(GLES20.GL_TEXTURE_2D, if (border || melt > 0f) blur.tex else lutTex); GLES20.glUniform1i(u("uEdge"), 2)
         GLES20.glActiveTexture(GLES20.GL_TEXTURE0)
         GLES20.glUniform1i(u("sTex"), 0)
         val f = this.fx; GLES20.glUniform1f(u("uFx"), if (f == null) 0f else 1f)

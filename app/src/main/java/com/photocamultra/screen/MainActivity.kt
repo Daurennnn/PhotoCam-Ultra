@@ -774,7 +774,7 @@ class MainActivity : Activity(), CameraController.Listener {
         updateStatus()
         if (cam.focusMode == 3 && overlay.focusTracking) overlay.focusPoint?.let { main.postDelayed({ startTracking(it.x, it.y) }, 300) }
         turnFaces(); nameAf()                    // the new lens may have fixed focus: no AF points then
-        texture.newCamera()                  // the zoom of the new lens counts from its first picture on
+        texture.softEdge = !prefs.eco && getSystemService(android.os.PowerManager::class.java)?.isPowerSaveMode != true; texture.newCamera()                  // the zoom of the new lens counts from its first picture on
         shownEq = lens.eq
         pendingZoom?.let { z -> pendingZoom = null; overlay.zoom = z; prefs.zoom = z; applyCropStyle(); updateZoomLabel(); overlay.invalidate(); refreshInfo(); updateDof() }
         if (prefs.pinchMode == 2 && pinchMm > 0f) pinchGoOn() else if (!pinching) { pinchMm = 0f; syncStrip() }

@@ -11,7 +11,7 @@ Zoom, focus, timer, zebra, peaking, guides, volume keys and gestures.
 
 | Setting | Choices | What it does | More |
 |---|---|---|---|
-| **Pinch zoom** | This lens only · Switch lenses · Continuous | Continuous: through all lenses without stopping | This lens only: two fingers crop the picture of the lens in use. Switch lenses: the phone changes to the next real lens as soon as it fits. The picture waits for a moment while the lens starts. Continuous: the zoom follows your fingers through all lenses without stopping. The next lens opens the moment its focal length is reached; until it is ready, the last picture keeps growing or shrinking with your fingers. Crops fill the screen, so the bright-line frame isn't used. |
+| **Pinch zoom** | This lens only · Switch lenses · Continuous | Continuous: through all lenses without stopping | This lens only: two fingers crop the picture of the lens in use. Switch lenses: the phone changes to the next real lens as soon as it fits. The picture waits for a moment while the lens starts. Continuous: the zoom follows your fingers through all lenses without stopping. The next lens opens the moment its focal length is reached; until it is ready, the last picture keeps growing or shrinking with your fingers. When you zoom out, a blurred continuation of the picture fills the border (not while saving battery). Crops fill the screen, so the bright-line frame isn't used. |
 | **Zero shutter lag** | on / off | RAW frames are kept ready all the time, so you get the moment you pressed. Uses more battery | A photo normally starts after you press, a little late for fast moments. With this on, the phone keeps the last RAW frames in memory and saves the one from the press. It works with the exposure of the live picture. With RAW+JPG the JPG is taken right after the RAW. The sensor works harder, so the battery drains faster. |
 | **Optical image stabilization (OIS)** | on / off | Turn off on a tripod | The lens moves a little to cancel the shake of your hands. On a tripod it can cause slight blur, so turn it off there. Some phones don't let apps switch it on every lens. Then the phone decides by itself. |
 | **Self-timer** | list |  |  |
@@ -237,7 +237,7 @@ Colour, app style, sound, vibration, battery saving, self-test, reset.
 
 | Setting | Choices | What it does | More |
 |---|---|---|---|
-| **Battery saving mode** | on / off | Screen at 60 Hz, a smaller and slower preview, less analysis, no live filter previews. Brightness and your photos stay the same. A small battery button at the top right of the camera turns it off | What it changes: • the screen refreshes 60 times a second instead of 120 • the live picture is a bit smaller and slower • histogram and level update less often • filter squares show names only • GPS is checked less often • the camera pauses when nobody touches the phone Photos keep their full quality. |
+| **Battery saving mode** | on / off | Screen at 60 Hz, a smaller and slower preview, less analysis, no live filter previews. Brightness and your photos stay the same. A small battery button at the top right of the camera turns it off | What it changes: • the screen refreshes 60 times a second instead of 120 • the live picture is a bit smaller and slower • histogram and level update less often • filter squares show names only • the border stays dark while a wider lens opens • GPS is checked less often • the camera pauses when nobody touches the phone Photos keep their full quality. |
 | **Pause the camera when idle** | list |  |  |
 
 ### Tools

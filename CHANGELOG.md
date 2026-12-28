@@ -2,6 +2,10 @@
 
 What changed for people who use the app. Newest first. Before 0.69 the app was called RAW Lab, in 0.69 and 0.70 PhotoCam Pro.
 
+## 0.76
+
+- Zooming out past a lens: until the wider lens opens, a soft blurred continuation of the picture fills the border instead of black, and it melts into the new picture. Off in battery saving mode and in the phone's own power saving
+
 ## 0.75
 
 - The crash report says where to send it: an issue in this repository

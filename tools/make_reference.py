@@ -5,7 +5,7 @@ import glob, os, re, sys
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__))); os.chdir(ROOT)
 SRC = "app/src/main/java/com/photocamultra"; OUT = "docs/REFERENCE.md"
 # The folders below SRC, in reading order.
-GROUPS = [("Camera screen (screen/)", "MainActivity OverlayView GlPreview Views FocusMap FilterStrip Tutorial Lessons Help ShortcutTile"),
+GROUPS = [("Camera screen (screen/)", "MainActivity OverlayView GlPreview EdgeBlur Views FocusMap FilterStrip Tutorial Lessons Help ShortcutTile"),
           ("Camera (camera/)", "CameraController Lenses Frames Analyzer Scopes Tracker Faces Sounds Battery"),
           ("Merging (merging/)", "MergePlan Merge Stackers Align Par"), ("Colour (colour/)", "Looks FilmFx Luts"),
           ("Files (files/)", "DngWriter LJpeg Storage PhotoEdit Develop TimelapseVideo Cleanup"),

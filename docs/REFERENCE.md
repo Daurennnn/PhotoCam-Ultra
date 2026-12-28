@@ -3,7 +3,7 @@
 Every class and function, with the explanation from the code and a link to it. Made by `python3 tools/make_reference.py`: don't edit
 this file, improve the comment in the code instead. For the ideas behind it, read [HOW_IT_WAS_MADE.md](HOW_IT_WAS_MADE.md).
 
-- **Camera screen (screen/)**: [MainActivity](#mainactivitykt) · [OverlayView](#overlayviewkt) · [GlPreview](#glpreviewkt) · [Views](#viewskt) · [FocusMap](#focusmapkt) · [FilterStrip](#filterstripkt) · [Tutorial](#tutorialkt) · [Lessons](#lessonskt) · [Help](#helpkt) · [ShortcutTile](#shortcuttilekt)
+- **Camera screen (screen/)**: [MainActivity](#mainactivitykt) · [OverlayView](#overlayviewkt) · [GlPreview](#glpreviewkt) · [EdgeBlur](#edgeblurkt) · [Views](#viewskt) · [FocusMap](#focusmapkt) · [FilterStrip](#filterstripkt) · [Tutorial](#tutorialkt) · [Lessons](#lessonskt) · [Help](#helpkt) · [ShortcutTile](#shortcuttilekt)
 - **Camera (camera/)**: [CameraController](#cameracontrollerkt) · [Lenses](#lenseskt) · [Frames](#frameskt) · [Analyzer](#analyzerkt) · [Scopes](#scopeskt) · [Tracker](#trackerkt) · [Faces](#faceskt) · [Sounds](#soundskt) · [Battery](#batterykt)
 - **Merging (merging/)**: [MergePlan](#mergeplankt) · [Merge](#mergekt) · [Stackers](#stackerskt) · [Align](#alignkt) · [Par](#parkt)
 - **Colour (colour/)**: [Looks](#lookskt) · [FilmFx](#filmfxkt) · [Luts](#lutskt)
@@ -220,10 +220,19 @@ this file, improve the comment in the code instead. For the ideas behind it, rea
 
 ## GlPreview.kt
 
-- [`class GlPreview(ctx: Context) : GLSurfaceView(ctx), GLSurfaceView.Renderer, SurfaceTexture.OnFrameAvailableListener`](../app/src/main/java/com/photocamultra/screen/GlPreview.kt#L21): Camera preview drawn with OpenGL so zebra, false color and peaking are computed per pixel on the live preview itself: full resolution, no lag, no drift.
-  - [`zoomTo(z: Float)`](../app/src/main/java/com/photocamultra/screen/GlPreview.kt#L55): The next lens needs a moment to start. Its zoom is only used from its first picture on, so the view doesn't jump.
-  - [`newCamera()`](../app/src/main/java/com/photocamultra/screen/GlPreview.kt#L57): Another lens is starting: its zoom waits for its first picture, so the view doesn't jump.
-  - [`shader(type: Int, src: String): Int`](../app/src/main/java/com/photocamultra/screen/GlPreview.kt#L170): Compiles a shader and logs its error, if any.
+- [`class GlPreview(ctx: Context) : GLSurfaceView(ctx), GLSurfaceView.Renderer, SurfaceTexture.OnFrameAvailableListener`](../app/src/main/java/com/photocamultra/screen/GlPreview.kt#L22): Camera preview drawn with OpenGL so zebra, false color and peaking are computed per pixel on the live preview itself: full resolution, no lag, no drift.
+  - [`zoomTo(z: Float)`](../app/src/main/java/com/photocamultra/screen/GlPreview.kt#L66): The next lens needs a moment to start. Its zoom is only used from its first picture on, so the view doesn't jump.
+  - [`newCamera()`](../app/src/main/java/com/photocamultra/screen/GlPreview.kt#L68): Another lens is starting: its zoom waits for its first picture, so the view doesn't jump.
+  - [`shader(type: Int, src: String): Int`](../app/src/main/java/com/photocamultra/screen/GlPreview.kt#L190): Compiles a shader and logs its error, if any.
+
+## EdgeBlur.kt
+
+- [`class EdgeBlur`](../app/src/main/java/com/photocamultra/screen/EdgeBlur.kt#L12): A strongly blurred, very small copy of the live picture. [GlPreview] fills the border with it while a wider lens is still starting. Only made while there is a border, and only [SIDE] points wide, so it costs next to nothing. Used on the drawing thread only.
+  - [`lost()`](../app/src/main/java/com/photocamultra/screen/EdgeBlur.kt#L18): The graphics memory was cleared by Android: everything has to be made again.
+  - [`make(camera: Int, m: FloatArray, viewW: Int, viewH: Int, quad: FloatBuffer)`](../app/src/main/java/com/photocamultra/screen/EdgeBlur.kt#L21): Copies the camera picture [camera] small and blurs it. [m] turns it upright, [viewW] × [viewH] is the screen area drawn to afterwards.
+  - [`room(nw: Int, nh: Int)`](../app/src/main/java/com/photocamultra/screen/EdgeBlur.kt#L37): Two pictures of this size, to blur from one into the other.
+  - [`draw(p: Int, quad: FloatBuffer)`](../app/src/main/java/com/photocamultra/screen/EdgeBlur.kt#L49): Fills the target with one shader.
+  - [`program(fs: String): Int`](../app/src/main/java/com/photocamultra/screen/EdgeBlur.kt#L57): Compiles one shader pair and logs its error, if any.
 
 ## Views.kt
 

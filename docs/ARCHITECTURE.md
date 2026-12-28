@@ -15,7 +15,7 @@ has to be imported between them.
 
 | Folder | What is in it | Files |
 |---|---|---|
-| `screen/` | the camera screen | MainActivity, OverlayView (drawn over the picture), GlPreview (the picture itself, on the GPU), Views (wheels, shutter, lens strip, menus, dialogs, Theme), FocusMap, FilterStrip, Tutorial, Lessons, Help, ShortcutTile (quick settings) |
+| `screen/` | the camera screen | MainActivity, OverlayView (drawn over the picture), GlPreview (the picture itself, on the GPU), EdgeBlur (the soft border while a wider lens opens), Views (wheels, shutter, lens strip, menus, dialogs, Theme), FocusMap, FilterStrip, Tutorial, Lessons, Help, ShortcutTile (quick settings) |
 | `camera/` | talking to the camera, looking at its pictures | CameraController, Lenses, Frames (RawPx, FramePool), Analyzer, Tracker, Faces (own face search), Scopes (histogram, waveform, parade, vectorscope), Sounds, Battery |
 | `merging/` | many frames into one | MergePlan (which exposures), Merge (MergeSession, RawLook), Stackers (the methods), Align (lining up), Par (all cores) |
 | `colour/` | films and effects | Looks (film recipes), FilmFx (grain, halation …), Luts (.cube files) |
