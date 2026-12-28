@@ -166,7 +166,7 @@ sets how bright the photo becomes, the total time how clean. Phones allow only s
 - **RAW files are DNG.** Lightroom, Snapseed, darktable, RawTherapee and others open them. *Pack RAW files* makes them about a third smaller without losing anything.
 - **Cropping** cuts JPGs. DNGs keep every pixel and carry the crop as a setting.
 - **Make JPG** in the gallery develops a full-size JPG from photos that only have a RAW file: merged photos and fast bursts. For bursts it can happen by itself: Settings → Shooting modes → *Make the JPGs afterwards*.
-- **In the gallery:** pinch to zoom, hold the photo to see the original, hold a thumbnail to select several. Share with or without crop and film, or send to Lightroom.
+- **In the gallery:** pinch to zoom, hold the photo to see the original, hold a thumbnail to select it, and drag on without lifting to select all photos in between. Share with or without crop and film, or send to Lightroom.
 - **Many phone galleries show only a preview** of a RAW file. *Full-size preview in RAW files* makes it sharp.
 
 ## Presets, keys and battery

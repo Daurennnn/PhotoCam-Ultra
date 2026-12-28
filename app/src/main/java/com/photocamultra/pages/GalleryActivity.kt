@@ -35,7 +35,7 @@ enum class GalleryFilter(val label: String, private val test: (GalleryEntry) -> 
     companion object { fun of(i: Int) = values().getOrElse(i) { ALL } }
 }
 
-/** Grid of the photos taken with the app: filter by kind, hold to select several. */
+/** Grid of the photos taken with the app: filter by kind, hold to select one, keep holding and drag to select many. */
 class GalleryActivity : Activity() {
     private lateinit var grid: GridView
     private lateinit var title: TextView
@@ -75,7 +75,8 @@ class GalleryActivity : Activity() {
             numColumns = (resources.configuration.screenWidthDp / 125).coerceIn(3, 8)
             setOnItemClickListener { _, _, pos, _ -> if (picked.isNotEmpty()) toggle(pos)
                 else startActivity(Intent(this@GalleryActivity, ViewerActivity::class.java).putExtra("i", pos).putExtra("f", filter.ordinal)) }
-            setOnItemLongClickListener { v, _, pos, _ -> v.buzz(android.view.HapticFeedbackConstants.LONG_PRESS); toggle(pos); true }
+            setOnItemLongClickListener { v, _, pos, _ -> v.buzz(android.view.HapticFeedbackConstants.LONG_PRESS); toggle(pos); startSweep(pos); true }
+            setOnTouchListener { _, e -> sweepTouch(e) }
         }
         root.addView(grid, LinearLayout.LayoutParams(-1, 0, 1f))
         bar = LinearLayout(this).apply { orientation = LinearLayout.HORIZONTAL; setBackgroundColor(Theme.surface) }
@@ -103,6 +104,36 @@ class GalleryActivity : Activity() {
     private fun chosen() = items.filter { it.name in picked }
     /** Selects or deselects a photo. */
     private fun toggle(pos: Int) { val n = items.getOrNull(pos)?.name ?: return; if (!picked.remove(n)) picked.add(n); selectionChanged() }
+
+    // ---------------- hold and drag over the photos to select them ----------------
+
+    private var sweepFrom = -1; private var sweepTo = -1; private var sweepOn = true; private var sweepY = 0f; private var sweepX = 0f
+    /** What was selected before the finger started. */
+    private var before: Set<String> = emptySet()
+    /** The photo that was held is the start; whatever happened to it happens to all others the finger passes. */
+    private fun startSweep(pos: Int) { val n = items.getOrNull(pos)?.name ?: return; sweepFrom = pos; sweepTo = pos; sweepOn = n in picked; before = picked.toSet().let { if (sweepOn) it - n else it + n }; val now = android.os.SystemClock.uptimeMillis()
+        grid.post { val c = MotionEvent.obtain(now, now, MotionEvent.ACTION_CANCEL, 0f, 0f, 0); grid.onTouchEvent(c); c.recycle() } }          // the grid itself must not scroll now
+    /** Follows the finger; near the upper or lower edge the grid moves along. */
+    private fun sweepTouch(e: MotionEvent): Boolean {
+        if (sweepFrom < 0) return false
+        when (e.actionMasked) {
+            MotionEvent.ACTION_MOVE -> { sweepX = e.x; sweepY = e.y; sweepAt(); main.removeCallbacks(sweepScroll); if (edgeSpeed() != 0) main.post(sweepScroll) }
+            MotionEvent.ACTION_UP, MotionEvent.ACTION_CANCEL -> { sweepFrom = -1; main.removeCallbacks(sweepScroll) }
+        }
+        return true
+    }
+    /** Pixels per step the grid moves while the finger is near an edge, faster the nearer it is. */
+    private fun edgeSpeed(): Int { val z = dp(64f); return if (sweepY < z) -((z - sweepY) / z * dp(16f)).toInt().coerceIn(1, dp(16f).toInt()) else if (sweepY > grid.height - z) ((sweepY - grid.height + z) / z * dp(16f)).toInt().coerceIn(1, dp(16f).toInt()) else 0 }
+    private val sweepScroll = object : Runnable { override fun run() { val v = edgeSpeed(); if (sweepFrom < 0 || v == 0) return; grid.scrollListBy(v); sweepAt(); main.postDelayed(this, 16) } }
+    /** Selects everything between the first photo and the one under the finger. Going back takes photos away again. */
+    private fun sweepAt() {
+        var p = grid.pointToPosition(sweepX.toInt().coerceIn(1, grid.width - 2), sweepY.toInt().coerceIn(1, grid.height - 2))
+        if (p < 0) { val l = grid.getChildAt(grid.childCount - 1) ?: return; if (sweepY > l.top && grid.lastVisiblePosition == items.size - 1) p = items.size - 1 else return }
+        if (p == sweepTo) return; sweepTo = p; grid.buzz(android.view.HapticFeedbackConstants.CLOCK_TICK)
+        picked.clear(); picked.addAll(before); for (i in minOf(sweepFrom, p)..maxOf(sweepFrom, p)) items.getOrNull(i)?.name?.let { if (sweepOn) picked.add(it) else picked.remove(it) }
+        selectionChanged()
+    }
+
     /** Nothing selected any more. */
     private fun endSelect() { picked.clear(); selectionChanged() }
 
@@ -222,9 +253,9 @@ class ViewerActivity : Activity() {
         root.addView(bar, FrameLayout.LayoutParams(-1, -2, Gravity.BOTTOM))
         setContentView(root)
         image.onSwipe = { dx, dy ->
-            if (abs(dx) > dp(60f) && abs(dx) > abs(dy)) show(idx + if (dx < 0) 1 else -1)
-            else if (dy > dp(120f)) finish()
+            if (dy > dp(120f) && dy > abs(dx)) finish()
         }
+        image.onTurn = { d -> show(idx + d) }
         // Hold the photo: without its colour adjustment, until released.
         image.onHold = { on ->
             val ed = edit?.takeIf { it.first == idx }?.second
@@ -271,7 +302,7 @@ class ViewerActivity : Activity() {
         val ed = edit ?: return
         if (request) { val at = idx; worker.execute { variant(at, ed.second, key.first, key.second) } }
     }
-    override fun onDestroy() { super.onDestroy(); worker.shutdown() }
+    override fun onDestroy() { super.onDestroy(); worker.shutdown(); pics.shutdown() }
 
     // ---------------- sharing ----------------
 
@@ -285,18 +316,26 @@ class ViewerActivity : Activity() {
         val e = items[idx]; jpgBtn?.visibility = if (e.jpg == null && e.dng != null) View.VISIBLE else View.GONE
         caption.text = "${idx + 1}/${items.size}  ${e.name}\n${e.info}" + (if (e.dng != null && e.jpg == null) "\nRAW only" else "")
         intent.putExtra("i", idx)          // stay on this photo when the screen turns
-        image.setPhoto(null); prepareEdit(e)
-        val u = e.display ?: return
-        val want = idx
-        Thread {
-            val bmp = Thumbs.decode(this, u, 2400)
+        // At once what is there already, then the sharp one, then the two neighbours for the next swipe.
+        image.setPhoto(near[e.name] ?: e.display?.let { thumbCache.get(it.toString()) }); prepareEdit(e)
+        image.hasPrev = idx > 0; image.hasNext = idx < items.size - 1; image.prev = side(idx - 1); image.next = side(idx + 1)
+        val want = idx; val list = items.toList()
+        if (!pics.isShutdown) pics.execute {
+            if (idx != want || isDestroyed) return@execute
+            val u = e.display; val bmp = if (u == null) null else Thumbs.decode(this, u, 2400)
             main.post {
-                if (idx != want) return@post
-                image.setPhoto(bmp); compare(request = false)
-                if (bmp == null) caption.append("\n\nNo preview for this shot (taken before 0.4). The DNG is fine – open it in Lightroom.")
+                if (idx != want || isDestroyed || items.getOrNull(idx) !== e) return@post
+                if (bmp != null) image.sharpen(bmp) else { image.setPhoto(null); if (u != null) caption.append("\n\nNo preview for this shot (taken before 0.4). The DNG is fine – open it in Lightroom.") }
+                compare(request = false)
             }
-        }.start()
+            for (k in listOf(want + 1, want - 1)) { val q = list.getOrNull(k) ?: continue; val v = q.display ?: continue; if (idx != want) return@execute; if (near[q.name] != null) continue
+                val x = Thumbs.decode(this, v, 1400) ?: continue; near.put(q.name, x); main.post { if (idx == want && !isDestroyed) { image.prev = side(idx - 1); image.next = side(idx + 1) } } }
+        }
     }
+    /** Photos near the one on screen, a bit smaller. */
+    private val near = LruCache<String, Bitmap>(4); private val pics = Executors.newSingleThreadExecutor()
+    /** Photo number [i] as far as it is loaded. */
+    private fun side(i: Int): Bitmap? = items.getOrNull(i)?.let { near[it.name] ?: it.display?.let { u -> thumbCache.get(u.toString()) } }
 
     /** Asks first, then deletes files and list entries. */
     private fun confirmDelete() {

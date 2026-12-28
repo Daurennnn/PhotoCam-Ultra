@@ -981,13 +981,35 @@ class DottedText(ctx: Context) : android.widget.TextView(ctx) {
     }
 }
 
-/** Photo with pinch zoom, double-tap zoom and panning. A flick at normal size and a long press are reported to the owner. */
+/**
+ * Photo with pinch zoom, double-tap zoom and panning. At normal size it follows the finger sideways, with the photos before and after it beside it,
+ * and glides to the next one or back. A flick down and a long press are reported to the owner.
+ */
 class ZoomView(ctx: Context) : View(ctx) {
     var onSwipe: ((dx: Float, dy: Float) -> Unit)? = null
     var onHold: ((Boolean) -> Unit)? = null
     private var bmp: Bitmap? = null
     /** Shown instead of the photo while something is held; same place and zoom when it has the same shape. */
     var compare: Bitmap? = null; set(v) { field = v; invalidate() }
+    /** The photos to the left and right, as far as they are loaded, and whether there are any. */
+    var prev: Bitmap? = null; set(v) { field = v; if (slide != 0f) invalidate() }
+    var next: Bitmap? = null; set(v) { field = v; if (slide != 0f) invalidate() }
+    var hasPrev = false; var hasNext = false
+    /** The neighbour has arrived in the middle: -1 = the one before, 1 = the one after. */
+    var onTurn: ((Int) -> Unit)? = null
+    private var slide = 0f; private var way = 0; private var speed = 0f; private var glide: android.animation.ValueAnimator? = null
+    private val gap get() = dp(18f)
+    /** Glides to the neighbour or back to the middle, whichever the finger meant. */
+    private fun settle() {
+        val far = width + gap; val to = if ((slide < -width * .28f || speed < -dp(500f)) && slide < 0 && speed < dp(300f) && hasNext) -far else if ((slide > width * .28f || speed > dp(500f)) && slide > 0 && speed > -dp(300f) && hasPrev) far else 0f
+        if (slide == to) return
+        glide = android.animation.ValueAnimator.ofFloat(slide, to).apply {
+            duration = (260 * abs(to - slide) / far + 90).toLong().coerceAtMost(300); interpolator = android.view.animation.DecelerateInterpolator(1.6f)
+            addUpdateListener { slide = it.animatedValue as Float; invalidate() }
+            addListener(object : android.animation.AnimatorListenerAdapter() { override fun onAnimationEnd(a: android.animation.Animator) { glide = null; slide = 0f; if (to != 0f) onTurn?.invoke(if (to < 0) 1 else -1); invalidate() } })
+            start()
+        }
+    }
     private var scale = 1f; private var tx = 0f; private var ty = 0f
     private val m = Matrix(); private val p = Paint(Paint.FILTER_BITMAP_FLAG or Paint.ANTI_ALIAS_FLAG)
     private var holding = false
@@ -995,6 +1017,9 @@ class ZoomView(ctx: Context) : View(ctx) {
 
     /** Shows a photo, fitted to the screen. */
     fun setPhoto(b: Bitmap?) { bmp = b; compare = null; scale = 1f; tx = 0f; ty = 0f; invalidate() }
+
+    /** A sharper copy of the same photo: zoom and place stay. */
+    fun sharpen(b: Bitmap) { val o = bmp; if (o == null || abs(o.width.toFloat() / o.height - b.width.toFloat() / b.height) > 0.02f) setPhoto(b) else { bmp = b; invalidate() } }
 
     /** Places the picture so that all of it is visible. */
     private fun fit(b: Bitmap) = min(width / b.width.toFloat(), height / b.height.toFloat())
@@ -1018,10 +1043,15 @@ class ZoomView(ctx: Context) : View(ctx) {
         override fun onDoubleTap(e: MotionEvent): Boolean { if (scale > 1.05f) zoomTo(1f, e.x, e.y) else zoomTo(3f, e.x, e.y); return true }
         override fun onScroll(a: MotionEvent?, e: MotionEvent, dx: Float, dy: Float): Boolean {
             if (scale > 1f && !sd.isInProgress) { tx -= dx; ty -= dy; clamp(); invalidate() }
+            else if (!multi && !holding && scale <= 1.02f && a != null) {
+                if (way == 0) way = if (abs(e.x - a.x) > abs(e.y - a.y)) 1 else 2
+                // At the first and last photo it gives way only a little.
+                if (way == 1) { val stiff = if (slide - dx > 0 && !hasPrev || slide - dx < 0 && !hasNext) .25f else 1f; slide = (slide - dx * stiff).coerceIn(-width - gap, width + gap); invalidate() }
+            }
             return true
         }
         override fun onFling(a: MotionEvent?, e: MotionEvent, vx: Float, vy: Float): Boolean {
-            if (scale <= 1.02f && a != null && !multi) onSwipe?.invoke(e.x - a.x, e.y - a.y)
+            if (way == 1) speed = vx else if (scale <= 1.02f && a != null && !multi) onSwipe?.invoke(e.x - a.x, e.y - a.y)
             return true
         }
         override fun onLongPress(e: MotionEvent) { if (!multi) { holding = true; onHold?.invoke(true) } }
@@ -1029,14 +1059,22 @@ class ZoomView(ctx: Context) : View(ctx) {
     private var multi = false
     @android.annotation.SuppressLint("ClickableViewAccessibility")
     override fun onTouchEvent(e: MotionEvent): Boolean {
-        if (e.actionMasked == MotionEvent.ACTION_DOWN) multi = false
+        if (e.actionMasked == MotionEvent.ACTION_DOWN) { multi = false; way = 0; speed = 0f; glide?.end() }
         if (e.pointerCount > 1) multi = true
         sd.onTouchEvent(e); gd.onTouchEvent(e)
+        if (way == 1 && (e.actionMasked == MotionEvent.ACTION_UP || e.actionMasked == MotionEvent.ACTION_CANCEL || e.pointerCount > 1)) { way = 2; settle() }
         if (holding && (e.actionMasked == MotionEvent.ACTION_UP || e.actionMasked == MotionEvent.ACTION_CANCEL)) { holding = false; onHold?.invoke(false) }
         return true
     }
     override fun onSizeChanged(w: Int, h: Int, ow: Int, oh: Int) { clamp() }
+    /** The view goes away: a running glide must not turn the page any more. */
+    override fun onDetachedFromWindow() { super.onDetachedFromWindow(); onTurn = null; glide?.cancel() }
     override fun onDraw(c: Canvas) {
+        if (slide != 0f) {
+            val side = if (slide < 0) next else prev
+            if (side != null) { val f = fit(side); m.setScale(f, f); m.postTranslate((width - side.width * f) / 2 + slide + (if (slide < 0) width + gap else -width - gap), (height - side.height * f) / 2); c.drawBitmap(side, m, p) }
+            c.translate(slide, 0f)
+        }
         val main = bmp ?: return; val b = compare ?: main
         val same = abs(b.width.toFloat() / b.height - main.width.toFloat() / main.height) < 0.02f
         val f = fit(b) * (if (same) scale else 1f)
