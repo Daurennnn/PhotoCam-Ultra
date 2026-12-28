@@ -220,6 +220,8 @@ class Prefs(ctx: Context) {
     /** Live picture in every square of the filter strip. */
     var filterPreviews: Boolean get() = gb("filterPrev", true); set(v) = sb("filterPrev", v)
     var eco: Boolean get() = gb("eco", false); set(v) = sb("eco", v)
+    /** Offer battery saving at the start when the phone itself is saving power. */
+    var ecoAsk: Boolean get() = gb("ecoAsk", true); set(v) = sb("ecoAsk", v)
     /** Battery saving: seconds without a touch before the camera pauses; 0 = never. */
     var ecoPauseSec: Int get() = gi("ecoPause", 60); set(v) = si("ecoPause", v)
 

@@ -1,6 +1,6 @@
 # Limitations, and what to work on next
 
-An honest list of what the app can't do, does badly or was never tried. If you want to help, start here. **State: version 0.76.**
+An honest list of what the app can't do, does badly or was never tried. If you want to help, start here. **State: version 0.77.**
 
 Difficulty: 🟢 a good first task · 🟡 needs some time · 🔴 hard, or needs special phones · ⛔ can't be solved by an app
 

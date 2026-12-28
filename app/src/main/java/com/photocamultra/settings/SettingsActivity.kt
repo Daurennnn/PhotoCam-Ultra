@@ -613,6 +613,7 @@ class SettingsActivity : Activity() {
             "Battery" -> {
         section("Battery saving")
         toggle("Battery saving mode", "Screen at 60 Hz, a smaller and slower preview, less analysis, no live filter previews. Brightness and your photos stay the same. A small battery button at the top right of the camera turns it off", { prefs.eco }) { prefs.eco = it }
+        toggle("Ask when the phone saves power", "When the app starts while the phone's own power saving is on, it offers battery saving mode", { prefs.ecoAsk }) { prefs.ecoAsk = it }
         val ps = listOf(0, 30, 60, 120, 300)
         choice("Pause the camera when idle", ps.map { if (it == 0) "Never" else if (it < 60) "After $it s" else "After ${it / 60} min" },
             "In battery saving mode, when nobody touches the phone. Never while shooting", { ps.indexOf(prefs.ecoPauseSec).coerceAtLeast(0) }) { prefs.ecoPauseSec = ps[it] }

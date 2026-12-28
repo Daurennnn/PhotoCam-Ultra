@@ -131,6 +131,7 @@ class MainActivity : Activity(), CameraController.Listener {
     // ---------------- lifecycle ----------------
 
     override fun onCreate(b: Bundle?) {
+        ecoAsked = b != null                     // turning the screen or changing the style is no new start
         super.onCreate(b)
         Theme.load(this); themeAtCreate = Theme.accent; cornerAtCreate = Theme.corner
         Crash.install(this)
@@ -774,7 +775,7 @@ class MainActivity : Activity(), CameraController.Listener {
         updateStatus()
         if (cam.focusMode == 3 && overlay.focusTracking) overlay.focusPoint?.let { main.postDelayed({ startTracking(it.x, it.y) }, 300) }
         turnFaces(); nameAf()                    // the new lens may have fixed focus: no AF points then
-        texture.softEdge = !prefs.eco && getSystemService(android.os.PowerManager::class.java)?.isPowerSaveMode != true; texture.newCamera()                  // the zoom of the new lens counts from its first picture on
+        texture.softEdge = !prefs.eco; texture.newCamera()                  // the zoom of the new lens counts from its first picture on
         shownEq = lens.eq
         pendingZoom?.let { z -> pendingZoom = null; overlay.zoom = z; prefs.zoom = z; applyCropStyle(); updateZoomLabel(); overlay.invalidate(); refreshInfo(); updateDof() }
         if (prefs.pinchMode == 2 && pinchMm > 0f) pinchGoOn() else if (!pinching) { pinchMm = 0f; syncStrip() }
@@ -784,7 +785,15 @@ class MainActivity : Activity(), CameraController.Listener {
         syncSpotLink()
         if (prefs.wbManual) cam.calibrateWb()
         refreshInfo()
-        if (!prefs.tutorialSeen) main.postDelayed({ startTutorial() }, 500)
+        if (!prefs.tutorialSeen) main.postDelayed({ startTutorial() }, 500) else if (!ecoAsked) { ecoAsked = true; main.postDelayed({ offerEco() }, 600) }
+    }
+    /** Asked once per start of the app. */
+    private var ecoAsked = false
+    /** The phone is saving power: offers the app's own battery saving. */
+    private fun offerEco() {
+        if (!resumed || isFinishing || prefs.eco || !prefs.ecoAsk || seqRunning || intervalRunning || getSystemService(android.os.PowerManager::class.java)?.isPowerSaveMode != true) return
+        val never = TextView(this).apply { textSize = 14f; setTextColor(0xFFDDDDDD.toInt()); setPadding(0, dp(8f).toInt(), 0, dp(8f).toInt()); fun show() { text = if (prefs.ecoAsk) "☐  Don't ask again" else "☑  Don't ask again" }; show(); setOnClickListener { prefs.ecoAsk = !prefs.ecoAsk; show() } }
+        themedDialog(this, "Your phone is saving power", "Turn on battery saving in the app too? The preview gets a little smaller and slower, and the camera pauses when you don't touch the phone. Your photos stay the same.\n\nThe small battery at the top right turns it off again.", never, ok = "Turn on") { prefs.eco = true; applyEco() }
     }
 
     // ---------------- tutorial ----------------

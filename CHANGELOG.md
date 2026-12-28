@@ -2,6 +2,14 @@
 
 What changed for people who use the app. Newest first. Before 0.69 the app was called RAW Lab, in 0.69 and 0.70 PhotoCam Pro.
 
+## 0.77
+
+- The blurred border while zooming out is now shown in the phone's power saving too; only the app's own battery saving mode turns it off
+- When the app starts while the phone is saving power, it offers its battery saving mode. "Don't ask again" and Settings → Battery switch the question off
+- Gallery: photos follow the finger when you swipe and glide to the next one
+- Gallery: hold a photo and drag over others to select them all; at the edge the list scrolls along. Dragging back takes them away again
+- Fixed: the focal length at the top was printed over the line with battery and free space
+
 ## 0.76
 
 - Zooming out past a lens: until the wider lens opens, a soft blurred continuation of the picture fills the border instead of black, and it melts into the new picture. Off in battery saving mode and in the phone's own power saving

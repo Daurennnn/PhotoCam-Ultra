@@ -101,6 +101,8 @@ class OverlayView(ctx: Context) : View(ctx) {
     var focusTime = 0L
     var rollDeg = 0f
     var nativeAspect = 4f / 3f
+    /** Height of the zoom label: under the status and its notes, never on top of them. */
+    private fun zoomY(): Float = statusText?.let { dp(43f) + dp(14.5f) * (it.count { q -> q == '\n' } + (noteText?.let { n -> 1 + n.count { q -> q == '\n' } } ?: 0)) } ?: dp(22f)
     /** Height of the top bar drawn over the preview; keeps the histogram and status text below it. */
     var topInset = 0f
     var magLabel: String? = null; set(v) { val was = field == null; field = v; if (was != (v == null)) onFocusShown?.invoke() }
@@ -186,7 +188,7 @@ class OverlayView(ctx: Context) : View(ctx) {
             if (cropFrame && zoom > 1.01f && zoomLabel.isNotEmpty()) c.drawText(zoomLabel, crop.centerX(), crop.top - dp(10f), label)
         }
 
-        if (!cropFrame && zoom > 1.01f && zoomLabel.isNotEmpty() && hudRot == 0) c.drawText(zoomLabel, w / 2, topInset + dp(22f), label)
+        if (!cropFrame && zoom > 1.01f && zoomLabel.isNotEmpty() && hudRot == 0) c.drawText(zoomLabel, w / 2, topInset + zoomY(), label)
         gp.alpha = guideAlpha
         if (!near) { c.save(); c.clipRect(crop)
         drawGuide(c, crop)
@@ -203,7 +205,7 @@ class OverlayView(ctx: Context) : View(ctx) {
         }
         magLabel?.let { c.drawText(it, hw / 2, top + dp(54f), label) }
         infoText?.let { t -> val full = label.textSize; label.textSize = dp(13f).coerceAtMost(dp(13f) * (hw - dp(24f)) / label.apply { textSize = dp(13f) }.measureText(t)); c.drawText(t, hw / 2, hh - dp(12f), label); label.textSize = full }
-        if (!cropFrame && zoom > 1.01f && zoomLabel.isNotEmpty() && hudRot != 0) c.drawText(zoomLabel, hw / 2, top + dp(22f), label)
+        if (!cropFrame && zoom > 1.01f && zoomLabel.isNotEmpty() && hudRot != 0) c.drawText(zoomLabel, hw / 2, top + zoomY(), label)
         if (showHist && magLabel == null) {
             // Narrow previews: the histogram goes below the status lines instead of under them.
             val box = if (hudRot == 0) crop else RectF(0f, 0f, hw, hh)

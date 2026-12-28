@@ -238,6 +238,7 @@ Colour, app style, sound, vibration, battery saving, self-test, reset.
 | Setting | Choices | What it does | More |
 |---|---|---|---|
 | **Battery saving mode** | on / off | Screen at 60 Hz, a smaller and slower preview, less analysis, no live filter previews. Brightness and your photos stay the same. A small battery button at the top right of the camera turns it off | What it changes: • the screen refreshes 60 times a second instead of 120 • the live picture is a bit smaller and slower • histogram and level update less often • filter squares show names only • the border stays dark while a wider lens opens • GPS is checked less often • the camera pauses when nobody touches the phone Photos keep their full quality. |
+| **Ask when the phone saves power** | on / off | When the app starts while the phone's own power saving is on, it offers battery saving mode |  |
 | **Pause the camera when idle** | list |  |  |
 
 ### Tools
