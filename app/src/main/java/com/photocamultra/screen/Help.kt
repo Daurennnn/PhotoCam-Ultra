@@ -92,7 +92,7 @@ object Help {
 fun helpDialog(ctx: Context, title: String, text: String) {
     val scroll = android.widget.ScrollView(ctx).apply {
         isVerticalScrollBarEnabled = false
-        addView(android.widget.TextView(ctx).apply { this.text = text; textSize = 14.5f; setTextColor(0xFFC8C8C8.toInt()); setLineSpacing(0f, 1.12f) })
+        addView(android.widget.TextView(ctx).apply { this.text = text; textSize = Tok.BODY; setTextColor(Tok.MUTED); setLineSpacing(0f, 1.12f) })
     }
     themedDialog(ctx, title, content = scroll, ok = "Okay", cancel = false) {}
 }

@@ -33,7 +33,7 @@ Download the newest APK from the [`apk`](apk) folder, or build it yourself. Then
 Any of these:
 
     ./gradlew :app:assembleRelease                      # needs a JDK 17 and the Android SDK
-    VERSION_CODE=77 VERSION_NAME=0.77 ./build.sh         # without Gradle; also needs kotlinc 2.1.21
+    VERSION_CODE=78 VERSION_NAME=0.78 ./build.sh         # without Gradle; also needs kotlinc 2.1.21
 
 or open the folder in Android Studio. `build.sh` finds the tools through `ANDROID_HOME` and `KOTLIN_HOME`.
 
@@ -47,6 +47,7 @@ or open the folder in Android Studio. `build.sh` finds the tools through `ANDROI
 | use the app | [User guide](docs/USER_GUIDE.md), [every setting](docs/SETTINGS.md) |
 | get an older version | [`apk` folder](apk), [what changed](CHANGELOG.md) |
 | understand it, or build it again | [How it was made](docs/HOW_IT_WAS_MADE.md): every part explained, with links to tools and papers |
+| build a screen | [Design system](docs/DESIGN.md) |
 | find a file or function | [Architecture](docs/ARCHITECTURE.md), [code reference](docs/REFERENCE.md) |
 | change something | [Contributing](CONTRIBUTING.md), [recipes](docs/HOW_TO.md), [releasing](docs/RELEASING.md) |
 | know what is missing, or find something to do | [Limitations](docs/LIMITATIONS.md) |

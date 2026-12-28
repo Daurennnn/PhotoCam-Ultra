@@ -160,6 +160,10 @@ class MainActivity : Activity(), CameraController.Listener {
             requestPermissions(arrayOf(Manifest.permission.CAMERA), 1)
 
         Cleanup.schedule(this)
+        findLenses()
+    }
+    /** Asks the phone for its cameras, in the background. */
+    private fun findLenses() {
         Thread {
             val ls = Lenses.enumerate(cam.manager, getSharedPreferences("lenses", MODE_PRIVATE))
             main.post {
@@ -167,7 +171,7 @@ class MainActivity : Activity(), CameraController.Listener {
                 lensIdx = max(0, lenses.indexOfFirst { it.key == prefs.lensKey }.takeIf { it >= 0 }
                     ?: lenses.indexOfFirst { it.facing == CameraMetadata.LENS_FACING_BACK && it.eq in 20f..30f }.takeIf { it >= 0 }
                     ?: lenses.indexOfFirst { it.facing == CameraMetadata.LENS_FACING_BACK && it.listed })
-                maybeOpen()
+                if (lenses.isEmpty()) problem.error("No camera found", "The phone doesn't hand over any camera. Another app may be blocking it, or camera access is switched off for the whole phone.", "Try again") { problem.loading("Looking for cameras"); findLenses() } else { problem.hide(); maybeOpen() }
             }
             // Colour tables of all films, ready before the filter strip is opened.
             Look.values().forEach { if (!it.isNone) it.table }
@@ -205,15 +209,22 @@ class MainActivity : Activity(), CameraController.Listener {
 
     override fun onRequestPermissionsResult(code: Int, p: Array<out String>, r: IntArray) {
         if (r.firstOrNull() == PackageManager.PERMISSION_GRANTED) maybeOpen()
-        else center.text = "Camera permission is needed."
+        else askCamera()
     }
+    /** Over the preview when there can't be any: no permission or no camera. */
+    private lateinit var problem: ScreenState
+    /** Says that the camera may not be used and leads to where that can be changed. */
+    private fun askCamera() = problem.error("The camera is off for this app", "Without this permission there is no picture. Photos stay on your phone.", "Allow camera") {
+        // After a second "no" Android doesn't ask any more; then only the phone's settings help.
+        if (shouldShowRequestPermissionRationale(Manifest.permission.CAMERA)) requestPermissions(arrayOf(Manifest.permission.CAMERA), 1)
+        else runCatching { startActivity(Intent(android.provider.Settings.ACTION_APPLICATION_DETAILS_SETTINGS, android.net.Uri.fromParts("package", packageName, null))) } }
 
     /** Opens the chosen lens once permission, preview surface and activity are all ready; does nothing otherwise. */
     private fun maybeOpen() {
         val st = previewSt
         if (!resumed || idlePaused || lenses.isEmpty() || st == null || openedFormat != null) return
         if (checkSelfPermission(Manifest.permission.CAMERA) != PackageManager.PERMISSION_GRANTED) return
-        val ln = lenses[lensIdx]
+        problem.hide(); val ln = lenses[lensIdx]
         val aspect = ln.active.width().toFloat() / ln.active.height()
         fitPreview(aspect)
         setupWheels(ln)
@@ -291,7 +302,7 @@ class MainActivity : Activity(), CameraController.Listener {
         this.text = text; textSize = size; setTextColor(Color.WHITE); gravity = Gravity.CENTER
         typeface = Typeface.create("sans-serif-medium", Typeface.NORMAL)
         val p = dp(8f).toInt(); setPadding(p, p, p, p)
-        if (onClick != null) { setOnClickListener { onClick() }; isClickable = true }
+        if (onClick != null) { setOnClickListener { onClick() }; isClickable = true; isFocusable = true; foreground = Skin(context, Variant.ICON) }
         squishy()
     }
 
@@ -328,14 +339,14 @@ class MainActivity : Activity(), CameraController.Listener {
         fmtBtn = tv("RAW+JPG", 12.5f) { pickFormat() }
         ratioBtn = tv("4:3", 12.5f) { pickRatio() }
         ratioBtn.setOnLongClickListener { toggleCrop(); true }
-        presetBtn = PresetIcon(this).apply { minimumHeight = dp(40f).toInt(); setOnClickListener { pickPreset() } }
-        val setBtn = tv("⚙", 18f) { startActivity(Intent(this, SettingsActivity::class.java)) }.apply { tag = "settings"; contentDescription = "Settings" }
+        presetBtn = PresetIcon(this).apply { minimumHeight = dp(Tok.TOUCH).toInt(); setOnClickListener { pickPreset() } }
+        val setBtn = tv("⚙", 18f) { startActivity(Intent(this, SettingsActivity::class.java)) }.apply { tag = "settings"; contentDescription = "Settings"; minHeight = dp(Tok.TOUCH).toInt() }
         topBar = row(modeBtn, driveBtn, timerBtn, fmtBtn, ratioBtn, presetBtn, setBtn).apply {
             // One line each, shrinking to fit narrow phones.
             for (b in listOf(modeBtn, driveBtn, timerBtn, fmtBtn, ratioBtn)) {
                 val s = (b.textSize / resources.displayMetrics.scaledDensity).roundToInt()
                 b.maxLines = 1; b.setPadding(dp(5f).toInt(), 0, dp(5f).toInt(), 0)
-                b.layoutParams = LinearLayout.LayoutParams(0, dp(42f).toInt(), 1f)
+                b.layoutParams = LinearLayout.LayoutParams(0, dp(Tok.TOUCH).toInt(), 1f)
                 b.setAutoSizeTextTypeUniformWithConfiguration(7, s, 1, android.util.TypedValue.COMPLEX_UNIT_SP)
             }
             // A thin line between all buttons.
@@ -350,13 +361,13 @@ class MainActivity : Activity(), CameraController.Listener {
         texture = GlPreview(this)
         overlay = OverlayView(this)
         info = TextView(this).apply {
-            setTextColor(Color.WHITE); textSize = 12.5f; setShadowLayer(4f, 0f, 0f, Color.BLACK)
+            setTextColor(Color.WHITE); textSize = Tok.LABEL; setShadowLayer(4f, 0f, 0f, Color.BLACK)
             typeface = Typeface.create("sans-serif-medium", Typeface.NORMAL); fontFeatureSettings = "tnum"
             gravity = Gravity.CENTER; setPadding(0, 0, 0, dp(6f).toInt())
             maxLines = 1; ellipsize = android.text.TextUtils.TruncateAt.END
             setAutoSizeTextTypeUniformWithConfiguration(9, 13, 1, android.util.TypedValue.COMPLEX_UNIT_SP)
         }
-        center = TextView(this).apply { setTextColor(Color.WHITE); textSize = 16f; setShadowLayer(8f, 0f, 0f, Color.BLACK); gravity = Gravity.CENTER }
+        center = TextView(this).apply { setTextColor(Color.WHITE); textSize = Tok.SUBTITLE; setShadowLayer(8f, 0f, 0f, Color.BLACK); gravity = Gravity.CENTER }
         previewFrame.addView(texture, FrameLayout.LayoutParams(-1, -1))
         ghost = ImageView(this).apply { scaleType = ImageView.ScaleType.CENTER_CROP; alpha = 0.4f; visibility = View.GONE }
         previewFrame.addView(ghost, FrameLayout.LayoutParams(-1, -1))
@@ -364,6 +375,7 @@ class MainActivity : Activity(), CameraController.Listener {
         flashView = View(this).apply { setBackgroundColor(Color.BLACK); alpha = 0f; isClickable = false }
         previewFrame.addView(flashView, FrameLayout.LayoutParams(-1, -1))
         previewFrame.addView(center, FrameLayout.LayoutParams(-1, -1))
+        problem = ScreenState(this); previewFrame.addView(problem, FrameLayout.LayoutParams(-1, -1))
         previewFrame.addView(info, FrameLayout.LayoutParams(-1, -2, Gravity.BOTTOM))
         modeRow = LinearLayout(this).apply { orientation = LinearLayout.HORIZONTAL; gravity = Gravity.CENTER_VERTICAL
             setPadding(dp(8f).toInt(), dp(2f).toInt(), dp(8f).toInt(), dp(6f).toInt()) }
@@ -376,15 +388,15 @@ class MainActivity : Activity(), CameraController.Listener {
         var fs = listOf<FilterChoice>()
         holdScrub(lookBtn, { closeFilters(); fs = filterChoices(); fs.map { it.name } }, { fs.indexOfFirst { it.inUse() }.coerceAtLeast(0) }, up = true, live = { useFilter(fs[it]) }) { toast(fs[it].about) }
         // Bottom-right corner of the preview, level with the lens strip (whose numbers fade before reaching it).
-        previewFrame.addView(lookBtn, FrameLayout.LayoutParams(dp(46f).toInt(), dp(46f).toInt(), Gravity.BOTTOM or Gravity.END).apply {
+        previewFrame.addView(lookBtn, FrameLayout.LayoutParams(dp(Tok.TOUCH).toInt(), dp(Tok.TOUCH).toInt(), Gravity.BOTTOM or Gravity.END).apply {
             bottomMargin = dp(33f).toInt(); rightMargin = dp(8f).toInt() })
         lensStrip.rightReserve = dp(62f)
         // Bottom-left: back to the default setup; hold to undo that.
         resetBtn = ResetButton(this).apply {
             contentDescription = "Reset camera settings"
             setOnClickListener { resetSetup() }; setOnLongClickListener { undoReset(); true } }
-        previewFrame.addView(resetBtn, FrameLayout.LayoutParams(dp(38f).toInt(), dp(38f).toInt(), Gravity.BOTTOM or Gravity.START).apply {
-            bottomMargin = dp(37f).toInt(); leftMargin = dp(10f).toInt() })
+        previewFrame.addView(resetBtn, FrameLayout.LayoutParams(dp(Tok.TOUCH).toInt(), dp(Tok.TOUCH).toInt(), Gravity.BOTTOM or Gravity.START).apply {
+            bottomMargin = dp(32f).toInt(); leftMargin = dp(5f).toInt() })
         lensStrip.leftReserve = dp(54f)
         filterStrip = FilterStrip(this).apply { visibility = View.GONE }
         previewFrame.addView(filterStrip, FrameLayout.LayoutParams(-1, dp(72f).toInt(), Gravity.BOTTOM).apply { bottomMargin = dp(30f + 52f + 6f).toInt() })
@@ -392,13 +404,13 @@ class MainActivity : Activity(), CameraController.Listener {
         previewFrame.addView(focusMap, FrameLayout.LayoutParams(dp(78f).toInt(), dp(104f).toInt()))
         // Top right, only while battery saving is on: tap to turn it off.
         ecoBtn = EcoButton(this).apply { visibility = View.GONE; setOnClickListener { prefs.eco = false; applyEco(); toast("Battery saving is off") } }
-        previewFrame.addView(ecoBtn, FrameLayout.LayoutParams(dp(30f).toInt(), dp(30f).toInt(), Gravity.TOP or Gravity.END).apply { rightMargin = dp(8f).toInt() })
+        previewFrame.addView(ecoBtn, FrameLayout.LayoutParams(dp(Tok.TOUCH).toInt(), dp(Tok.TOUCH).toInt(), Gravity.TOP or Gravity.END))
         overlay.onFocusShown = { if (::afBtn.isInitialized && ::dotBtn.isInitialized) nameAf() }
         // Same place, in AF-C Wide: AF points on / off. Never both: battery saving switches the points off.
         dotBtn = DotButton(this).apply { visibility = View.GONE; setOnClickListener { prefs.afDots = !prefs.afDots; nameAf(); toast(if (prefs.afDots) "AF points on" else "AF points off") } }
-        previewFrame.addView(dotBtn, FrameLayout.LayoutParams(dp(30f).toInt(), dp(30f).toInt(), Gravity.TOP or Gravity.END).apply { rightMargin = dp(8f).toInt() })
+        previewFrame.addView(dotBtn, FrameLayout.LayoutParams(dp(Tok.TOUCH).toInt(), dp(Tok.TOUCH).toInt(), Gravity.TOP or Gravity.END))
         topBox.addOnLayoutChangeListener { v, _, _, _, _, _, _, _, _ -> overlay.topInset = v.height.toFloat(); overlay.invalidate()
-            val lp = ecoBtn.layoutParams as FrameLayout.LayoutParams; val t = v.height + dp(3f).toInt()
+            val lp = ecoBtn.layoutParams as FrameLayout.LayoutParams; val t = v.height - dp(6f).toInt()
             if (lp.topMargin != t) { lp.topMargin = t; ecoBtn.post { ecoBtn.layoutParams = lp; dotBtn.layoutParams = (dotBtn.layoutParams as FrameLayout.LayoutParams).apply { topMargin = t } } } }
         wbPanel = LinearLayout(this).apply {
             orientation = LinearLayout.VERTICAL; visibility = View.GONE
@@ -413,7 +425,7 @@ class MainActivity : Activity(), CameraController.Listener {
                 LinearLayout.LayoutParams(0, -2, 1f)) }
             presets.addView(r, LinearLayout.LayoutParams(padSize, -2))
         }
-        wbLabel = TextView(this).apply { setTextColor(Color.WHITE); textSize = 13f; gravity = Gravity.CENTER; setPadding(0, dp(4f).toInt(), 0, dp(6f).toInt()) }
+        wbLabel = TextView(this).apply { setTextColor(Color.WHITE); textSize = Tok.LABEL; gravity = Gravity.CENTER; setPadding(0, dp(4f).toInt(), 0, dp(6f).toInt()) }
         wbPad = WbPadView(this).apply { onChange = { k, t -> prefs.wbKelvin = k; prefs.wbTint = t; setWbManual() } }
         wbPanel.addView(presets)
         wbPanel.addView(wbLabel)
@@ -434,12 +446,14 @@ class MainActivity : Activity(), CameraController.Listener {
         gridBtn = tv("Guide") { pickGuide() }
         wbBtn = tv("AWB") { toggleWbPanel() }
         gridBtn.text = "Guide"
+        // As high as a finger needs, a little less on short phones, or no room would be left for the wheels.
+        val aidH = dp(if (resources.configuration.screenHeightDp >= 780) Tok.TOUCH else 42f).toInt()
         listOf(afBtn, mtrBtn, zebBtn, fcBtn, pkBtn, histBtn, gridBtn, wbBtn).forEach {
-            it.textSize = 13f; it.maxLines = 1; it.setPadding(dp(2f).toInt(), dp(8f).toInt(), dp(2f).toInt(), dp(8f).toInt()) }
+            it.textSize = Tok.LABEL; it.maxLines = 1; it.setPadding(dp(2f).toInt(), 0, dp(2f).toInt(), 0); it.minHeight = aidH }
         bottom.addView(row(afBtn, mtrBtn, gridBtn, wbBtn))
         bottom.addView(row(zebBtn, fcBtn, pkBtn, histBtn))
         // Small gaps, so tinted buttons next to each other stay separate.
-        for (b in listOf(afBtn, mtrBtn, gridBtn, wbBtn, zebBtn, fcBtn, pkBtn, histBtn)) (b.layoutParams as LinearLayout.LayoutParams).setMargins(dp(3f).toInt(), dp(2f).toInt(), dp(3f).toInt(), dp(2f).toInt())
+        for (b in listOf(afBtn, mtrBtn, gridBtn, wbBtn, zebBtn, fcBtn, pkBtn, histBtn)) (b.layoutParams as LinearLayout.LayoutParams).setMargins(dp(3f).toInt(), 0, dp(3f).toInt(), 0)
 
         wheelBox = LinearLayout(this).apply { orientation = LinearLayout.VERTICAL }
         isoWheel = WheelView(this).apply { title = "ISO" }
@@ -556,8 +570,9 @@ class MainActivity : Activity(), CameraController.Listener {
     private fun mark(v: TextView, on: Boolean, enabled: Boolean = true) {
         v.setTextColor(if (!enabled) 0x55FFFFFF else if (on) Theme.accent else 0xFFFFFFFF.toInt())
         // "On" buttons also get a soft tinted backing, so state reads at a glance.
-        v.background = if (on && enabled) android.graphics.drawable.GradientDrawable().apply {
-            setColor(Theme.a(0x24)); cornerRadius = Theme.r(dp(12f)); setStroke(dp(1.3f).roundToInt().coerceAtLeast(1), Theme.a(0xD0)) } else null
+        v.isSelected = on && enabled; val gap = ((v.minHeight - dp(34f)) / 2).toInt().coerceAtLeast(0)
+        v.background = if (on && enabled) android.graphics.drawable.InsetDrawable(android.graphics.drawable.GradientDrawable().apply {
+            setColor(Theme.a(0x24)); cornerRadius = Theme.r(dp(12f)); setStroke(dp(1.3f).roundToInt().coerceAtLeast(1), Theme.a(0xD0)) }, 0, gap, 0, gap) else null
     }
 
     /** Copies the stored settings into the controller, wheels and buttons. Called at the start and after anything replaced the settings. */
@@ -792,7 +807,7 @@ class MainActivity : Activity(), CameraController.Listener {
     /** The phone is saving power: offers the app's own battery saving. */
     private fun offerEco() {
         if (!resumed || isFinishing || prefs.eco || !prefs.ecoAsk || seqRunning || intervalRunning || getSystemService(android.os.PowerManager::class.java)?.isPowerSaveMode != true) return
-        val never = TextView(this).apply { textSize = 14f; setTextColor(0xFFDDDDDD.toInt()); setPadding(0, dp(8f).toInt(), 0, dp(8f).toInt()); fun show() { text = if (prefs.ecoAsk) "☐  Don't ask again" else "☑  Don't ask again" }; show(); setOnClickListener { prefs.ecoAsk = !prefs.ecoAsk; show() } }
+        val never = TextView(this).apply { textSize = Tok.BODY; setTextColor(0xFFDDDDDD.toInt()); setPadding(0, dp(8f).toInt(), 0, dp(8f).toInt()); fun show() { text = if (prefs.ecoAsk) "☐  Don't ask again" else "☑  Don't ask again" }; show(); setOnClickListener { prefs.ecoAsk = !prefs.ecoAsk; show() } }
         themedDialog(this, "Your phone is saving power", "Turn on battery saving in the app too? The preview gets a little smaller and slower, and the camera pauses when you don't touch the phone. Your photos stay the same.\n\nThe small battery at the top right turns it off again.", never, ok = "Turn on") { prefs.eco = true; applyEco() }
     }
 
@@ -824,8 +839,8 @@ class MainActivity : Activity(), CameraController.Listener {
     }
 
     override fun onCameraError(msg: String) {
-        center.textSize = 16f; center.text = msg
-        main.postDelayed({ center.textSize = 16f }, 4000)
+        center.textSize = Tok.SUBTITLE; center.text = msg
+        main.postDelayed({ center.textSize = Tok.SUBTITLE }, 4000)
     }
 
     private val clearAfTime = Runnable { overlay.afTime = null; overlay.invalidate() }
@@ -849,7 +864,7 @@ class MainActivity : Activity(), CameraController.Listener {
 
     override fun onExposureStarted(expNs: Long) {
         seqDone++
-        fbPlan?.let { plan -> if (seqDone in 1..plan.size) { center.textSize = 16f
+        fbPlan?.let { plan -> if (seqDone in 1..plan.size) { center.textSize = Tok.SUBTITLE
             center.text = "$seqDone / ${plan.size}  ·  focus ${fmtDist(plan[seqDone - 1])}" } }
         if (bursting) { val t = now(); if (burstStart == 0L) burstStart = t; burstLast = t
             if (t - burstClick > 95) { burstClick = t; Sounds.shutter(prefs.soundStyle, expNs) }          // clicks can't follow 30 photos a second
@@ -881,14 +896,14 @@ class MainActivity : Activity(), CameraController.Listener {
 
     override fun onSequenceDone() {
         seqRunning = false
-        if (fbPlan != null) { fbPlan = null; center.text = ""; center.textSize = 16f }
+        if (fbPlan != null) { fbPlan = null; center.text = ""; center.textSize = Tok.SUBTITLE }
         val wasNd = ndFinishing; ndFinishing = false
         if (multiSession != null) updateGhost()
         if (prefs.drive == Drive.MULTI) buildModePanel()
         exposureTicker?.let { main.removeCallbacks(it) }
         overlay.exposureEnd = 0L; overlay.invalidate()
-        if (!intervalRunning && !trigArmed) { shutter.busy = false; shutter.progress = -1f; center.text = ""; center.textSize = 16f }
-        if (wasNd) { center.textSize = 16f; center.text = "Saving…"; exposureTicker?.let { main.removeCallbacks(it) } }    // cleared when the merged file is saved
+        if (!intervalRunning && !trigArmed) { shutter.busy = false; shutter.progress = -1f; center.text = ""; center.textSize = Tok.SUBTITLE }
+        if (wasNd) { center.textSize = Tok.SUBTITLE; center.text = "Saving…"; exposureTicker?.let { main.removeCallbacks(it) } }    // cleared when the merged file is saved
         if (!takingDark) backToSingle(); takingDark = false
     }
     private var takingDark = false
@@ -899,7 +914,7 @@ class MainActivity : Activity(), CameraController.Listener {
         if (tlWaiting && entry.name.contains("_TL")) tlShots.add(entry)
         if (cam.pendingSaves.get() < 2) { refreshThumb(entry); main.postDelayed({ updateStatus() }, 300) }
         // A merged file is written after the sequence ends: clear any "ND · n frames" / "Saving…" left in the middle.
-        if (!seqRunning && !intervalRunning && !trigArmed && countdown == null && !center.text.startsWith("Armed")) { center.text = ""; center.textSize = 16f }
+        if (!seqRunning && !intervalRunning && !trigArmed && countdown == null && !center.text.startsWith("Armed")) { center.text = ""; center.textSize = Tok.SUBTITLE }
     }
     override fun onMessage(msg: String) = toast(msg)
     override fun onRawStats(text: String, hist: IntArray) { if (prefs.rawReadout) overlay.showRaw(text, hist) }
@@ -925,7 +940,7 @@ class MainActivity : Activity(), CameraController.Listener {
             var left = t
             shutter.busy = true
             val r = object : Runnable { override fun run() {
-                if (left <= 0) { countdown = null; center.text = ""; center.textSize = 16f; runDrive(); return }
+                if (left <= 0) { countdown = null; center.text = ""; center.textSize = Tok.SUBTITLE; runDrive(); return }
                 center.textSize = 44f; center.text = left.toString(); left--
                 main.postDelayed(this, 1000)
             } }
@@ -977,7 +992,7 @@ class MainActivity : Activity(), CameraController.Listener {
             Sounds.shutter(prefs.soundStyle, 0L)
             exposureTicker?.let { main.removeCallbacks(it) }
             overlay.exposureEnd = 0L; overlay.invalidate()
-            center.textSize = 16f; center.text = "Stopping · merging frames…"
+            center.textSize = Tok.SUBTITLE; center.text = "Stopping · merging frames…"
         }
         ndEnd = 0L
         val ended = trigArmed || intervalRunning
@@ -1061,12 +1076,8 @@ class MainActivity : Activity(), CameraController.Listener {
     // ---------------- quick settings for the current drive mode ----------------
 
     /** A small button with a name and its value, for the panel of a drive mode. */
-    private fun chip(label: String, value: String, onClick: (View) -> Unit): TextView = TextView(this).apply {
-        text = if (label.isEmpty()) "$value ▾" else "$label  $value ▾"
-        textSize = 12.5f; setTextColor(Theme.accent); maxLines = 1
-        background = android.graphics.drawable.GradientDrawable().apply { setColor(Theme.alpha(Theme.surface, 0xC8)); cornerRadius = Theme.r(dp(14f)); setStroke(dp(1f).toInt(), Theme.a(0x55)) }
-        setPadding(dp(11f).toInt(), dp(6f).toInt(), dp(11f).toInt(), dp(6f).toInt())
-        setOnClickListener { onClick(it) }; squishy()
+    private fun chip(label: String, value: String, onClick: (View) -> Unit): TextView = uiButton(this, if (label.isEmpty()) "$value ▾" else "$label  $value ▾", Variant.SECONDARY, f = onClick).apply {
+        setTextColor(Theme.accent); (background as Skin).fill = Theme.alpha(Theme.surface, 0xC8)          // see-through: it lies on the picture
     }
 
     /** A chip that opens a list of values. */
@@ -1181,10 +1192,7 @@ class MainActivity : Activity(), CameraController.Listener {
         }, lp())
     } }
     /** Button of the bar shown while an HDR exposure is chosen on the live picture. */
-    private fun pickButton(t: String, main: Boolean, f: () -> Unit) = tv(t, 14f, f).apply {
-        setPadding(0, 0, 0, 0)
-        setTextColor(if (main) 0xFF111111.toInt() else Color.WHITE)
-        background = android.graphics.drawable.GradientDrawable().apply { setColor(if (main) Theme.accent else Theme.surface2); cornerRadius = Theme.r(dp(14f)) }
+    private fun pickButton(t: String, main: Boolean, f: () -> Unit): TextView = uiButton(this, t, if (main) Variant.PRIMARY else Variant.CHOICE) { f() }.apply { setPadding(0, 0, 0, 0)
     }
 
     /** Preview shows the exposure being chosen; the wheel only offers values that keep shadows above highlights. */
@@ -1277,7 +1285,7 @@ class MainActivity : Activity(), CameraController.Listener {
                 fun exposure(label: String, value: String, hi: Boolean) = modeRow.addView(
                     chip(label, value) { if (pickHi == hi) endPick() else startPick(hi) }.apply {
                         text = "$label  $value"
-                        if (pickHi == hi) { setTextColor(0xFF111111.toInt()); (background as android.graphics.drawable.GradientDrawable).setColor(Theme.accent) } },
+                        if (pickHi == hi) { setTextColor(Tok.ON_ACCENT); (background as Skin).fill = Theme.accent } },
                     LinearLayout.LayoutParams(-2, -2).apply { rightMargin = dp(6f).toInt() })
                 exposure("Highlights", if (prefs.drHiEv == MergePlan.AUTO) "auto" else "${evLabel(drHi())} EV", true)
                 exposure("Shadows", "${evLabel(drLo())} EV", false)
@@ -1645,7 +1653,7 @@ class MainActivity : Activity(), CameraController.Listener {
             ndEnd = 0L; ndFinishing = true; cam.cancel()
             overlay.exposureEnd = 0L; overlay.invalidate()
             shutter.progress = 1f; Sounds.shutter(prefs.soundStyle, 0L)
-            center.textSize = 16f; center.text = "Saving…"
+            center.textSize = Tok.SUBTITLE; center.text = "Saving…"
             return
         }
         overlay.exposureTotal = prefs.ndTotalMs.toLong(); overlay.exposureEnd = ndEnd; overlay.invalidate()
@@ -1667,9 +1675,9 @@ class MainActivity : Activity(), CameraController.Listener {
             // Late progress after the sequence ended (timed ND stops early, so d never reaches t): don't redraw it.
             if ((ndFinishing || !seqRunning && mode == MergeMode.ND) && d < t) return@attach
             if (fbPlan != null && d < t) return@attach            // focus bracket shows its own frame / distance counter
-            center.textSize = 16f
+            center.textSize = Tok.SUBTITLE
             center.text = if (d >= t) (if (mode == MergeMode.DETAIL) "Building 4× the pixels…" else "Saving…") else if (mode == MergeMode.ND && prefs.ndTotalMs > 0) "ND · $d frames" else "${mode.label}  $d / $t"
-            if (d >= t) main.postDelayed({ if (!seqRunning) { center.text = ""; center.textSize = 16f } }, 2500)
+            if (d >= t) main.postDelayed({ if (!seqRunning) { center.text = ""; center.textSize = Tok.SUBTITLE } }, 2500)
         }
         return ms
     }
@@ -1697,7 +1705,7 @@ class MainActivity : Activity(), CameraController.Listener {
         if (cam.analyzer.motionSink != null && trigArmed) return
         trigArmed = true; trigArmedAt = System.currentTimeMillis(); trigCount = 0
         shutter.busy = true; shutter.progress = -1f
-        center.textSize = 16f; center.text = "Armed · waiting for ${listOf("motion", "lightning", "motion or lightning")[prefs.trigType]}"
+        center.textSize = Tok.SUBTITLE; center.text = "Armed · waiting for ${listOf("motion", "lightning", "motion or lightning")[prefs.trigType]}"
         cam.analyzer.motionSink = { changed, jump -> main.post { onMotion(changed, jump) } }
         armSleep()
     }
@@ -1706,7 +1714,7 @@ class MainActivity : Activity(), CameraController.Listener {
     private fun disarmTrigger() {
         trigArmed = false
         cam.analyzer.motionSink = null
-        if (center.text.startsWith("Armed")) { center.text = ""; center.textSize = 16f }
+        if (center.text.startsWith("Armed")) { center.text = ""; center.textSize = Tok.SUBTITLE }
     }
 
     /** Called for every analysed frame while the trigger watches: shoots when enough blocks changed or the light jumped. */
@@ -2409,7 +2417,7 @@ class MainActivity : Activity(), CameraController.Listener {
     }
     /** Fingers lifted: rests on the exact focal length and shows it in the strip. */
     private fun pinchEnd() {
-        pinching = false; main.removeCallbacks(pinchSwitch); center.text = ""; center.textSize = 16f
+        pinching = false; main.removeCallbacks(pinchSwitch); center.text = ""; center.textSize = Tok.SUBTITLE
         val t = pinchTarget()
         if (prefs.pinchMode == 2 && pendingZoom != null) return                  // onCameraReady finishes it
         if (t != lensIdx) { if (pendingZoom != null) main.postDelayed(pinchSwitch, 60) else pinchLens() } else if (pendingZoom == null) setZoom(pinchMm / lenses[lensIdx].eq, snap = true)
@@ -2826,7 +2834,7 @@ class MainActivity : Activity(), CameraController.Listener {
         sensorManager?.unregisterListener(levelListener); main.removeCallbacks(statusTick); stopLocation()
         // Black needs no power on OLED, and the phone may now switch its screen off by itself.
         window.clearFlags(WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON)
-        val v = pausedView ?: TextView(this).apply { setBackgroundColor(Color.BLACK); setTextColor(0xFF8A8A8A.toInt()); textSize = 14f; gravity = Gravity.CENTER
+        val v = pausedView ?: TextView(this).apply { setBackgroundColor(Color.BLACK); setTextColor(Tok.FAINT); textSize = Tok.BODY; gravity = Gravity.CENTER
             text = "Camera paused to save battery\n\nTap to continue"; isClickable = true; setOnClickListener { idleResume() } }.also { pausedView = it; addContentView(it, ViewGroup.LayoutParams(-1, -1)) }
         v.visibility = View.VISIBLE
     }

@@ -84,15 +84,11 @@ class CrashActivity : Activity() {
         Theme.load(this)
         val f = Crash.file(this)
         val text = runCatching { f.readText() }.getOrDefault("(no details)")
-        val root = LinearLayout(this).apply { orientation = LinearLayout.VERTICAL; setBackgroundColor(0xFF0E0E0E.toInt()); setPadding(dp(16f).toInt(), dp(24f).toInt(), dp(16f).toInt(), dp(16f).toInt()) }
+        val root = LinearLayout(this).apply { orientation = LinearLayout.VERTICAL; setBackgroundColor(Tok.PANEL); setPadding(dp(16f).toInt(), dp(24f).toInt(), dp(16f).toInt(), dp(16f).toInt()) }
         root.addView(TextView(this).apply { setText("Something went wrong"); textSize = 22f; setTextColor(Color.WHITE) })
-        root.addView(TextView(this).apply { setText("Photos already saved are safe. To get this fixed, copy or share the report and put it into an issue at github.com/Daurennnn/PhotoCam-Ultra. It holds no photos and no location."); textSize = 13f; setTextColor(0xFF9E9E9E.toInt()); setPadding(0, dp(6f).toInt(), 0, dp(12f).toInt()) })
+        root.addView(TextView(this).apply { setText("Photos already saved are safe. To get this fixed, copy or share the report and put it into an issue at github.com/Daurennnn/PhotoCam-Ultra. It holds no photos and no location."); textSize = Tok.LABEL; setTextColor(Tok.FAINT); setPadding(0, dp(6f).toInt(), 0, dp(12f).toInt()) })
         val bar = LinearLayout(this).apply { orientation = LinearLayout.HORIZONTAL }
-        fun btn(t: String, f: () -> Unit) = TextView(this).apply {
-            setText(t); textSize = 15f; setTextColor(0xFF111111.toInt()); gravity = Gravity.CENTER; typeface = Typeface.DEFAULT_BOLD
-            background = android.graphics.drawable.GradientDrawable().apply { setColor(Theme.accent); cornerRadius = Theme.r(dp(14f)) }
-            setPadding(0, dp(12f).toInt(), 0, dp(12f).toInt()); setOnClickListener { f() }; squishy()
-        }
+        fun btn(t: String, f: () -> Unit) = uiButton(this, t, Variant.PRIMARY) { f() }
         bar.addView(btn("Share") { startActivity(Intent.createChooser(Intent(Intent.ACTION_SEND).setType("text/plain").putExtra(Intent.EXTRA_TEXT, text), "Send crash report")) },
             LinearLayout.LayoutParams(0, -2, 1f).apply { rightMargin = dp(6f).toInt() })
         bar.addView(btn("Copy") { getSystemService(ClipboardManager::class.java).setPrimaryClip(ClipData.newPlainText("crash", text)); pill("Copied") },
@@ -101,7 +97,7 @@ class CrashActivity : Activity() {
             LinearLayout.LayoutParams(0, -2, 1.3f).apply { leftMargin = dp(6f).toInt() })
         root.addView(bar)
         root.addView(ScrollView(this).apply { addView(TextView(this@CrashActivity).apply {
-            setText(text); textSize = 10.5f; setTextColor(0xFFDDDDDD.toInt()); typeface = Typeface.MONOSPACE; setTextIsSelectable(true); setPadding(0, dp(14f).toInt(), 0, 0) }) },
+            setText(text); textSize = 11f; setTextColor(0xFFDDDDDD.toInt()); typeface = Typeface.MONOSPACE; setTextIsSelectable(true); setPadding(0, dp(14f).toInt(), 0, 0) }) },
             LinearLayout.LayoutParams(-1, 0, 1f))
         setContentView(root)
     }
@@ -122,8 +118,7 @@ class ErrorLogActivity : Activity() {
     /** A box for this screen. */
     private fun card() = LinearLayout(this).apply { orientation = LinearLayout.VERTICAL; val p = dp(14f).toInt(); setPadding(p, p, p, p); background = android.graphics.drawable.GradientDrawable().apply { setColor(Theme.surface); cornerRadius = Theme.r(dp(14f)) } }
     /** A button for this screen. */
-    private fun button(t: String, f: () -> Unit) = text(t, 14.5f, 0xFF111111.toInt()).apply { gravity = Gravity.CENTER; typeface = Typeface.DEFAULT_BOLD; setPadding(0, dp(12f).toInt(), 0, dp(12f).toInt()); setOnClickListener { f() }; squishy()
-        background = android.graphics.drawable.GradientDrawable().apply { setColor(Theme.accent); cornerRadius = Theme.r(dp(14f)) } }
+    private fun button(t: String, f: () -> Unit) = uiButton(this, t, Variant.PRIMARY) { f() }
     /** Sends the report. */
     private fun share(t: String) = startActivity(Intent.createChooser(Intent(Intent.ACTION_SEND).setType("text/plain").putExtra(Intent.EXTRA_TEXT, t), "Send error report"))
 
@@ -140,13 +135,13 @@ class ErrorLogActivity : Activity() {
         } else {
             if (list.isEmpty()) add(text("No errors so far.", 15f, 0xFF9E9E9E.toInt()))
             for (x in list) { val lines = runCatching { x.readLines() }.getOrDefault(emptyList())
-                add(card().apply { setOnClickListener { open = x; show() }; squishy()
+                add(card().apply { look(Variant.CARD); setOnClickListener { open = x; show() }
                     addView(text(name(x), 15f, Color.WHITE)); addView(text(lines.drop(1).firstOrNull { it.isNotBlank() && !it.startsWith("Thread:") } ?: "", 12.5f, 0xFFB0B0B0.toInt()).apply { maxLines = 2; ellipsize = android.text.TextUtils.TruncateAt.END; setPadding(0, dp(3f).toInt(), 0, 0) })
                     addView(text(lines.firstOrNull()?.substringBefore(" · ") ?: "", 11.5f, 0xFF7E7E7E.toInt()).apply { setPadding(0, dp(2f).toInt(), 0, 0) }) }) }
             if (list.isNotEmpty()) { add(button("Share all") { share(list.joinToString("\n\n==========\n\n") { name(it) + "\n" + runCatching { it.readText() }.getOrDefault("") }.take(90_000)) })
-                add(text("Delete all", 14.5f, 0xFFFF6E6E.toInt()).apply { gravity = Gravity.CENTER; setPadding(0, dp(12f).toInt(), 0, dp(12f).toInt()); setOnClickListener { themedDialog(this@ErrorLogActivity, "Delete all reports?", ok = "Delete", danger = true) { list.forEach { it.delete() }; show() } } }) }
+                add(text("Delete all", 14.5f, Tok.DANGER).apply { gravity = Gravity.CENTER; setPadding(0, dp(12f).toInt(), 0, dp(12f).toInt()); setOnClickListener { themedDialog(this@ErrorLogActivity, "Delete all reports?", ok = "Delete", danger = true) { list.forEach { it.delete() }; show() } } }) }
         }
-        setContentView(LinearLayout(this).apply { orientation = LinearLayout.VERTICAL; setBackgroundColor(0xFF0E0E0E.toInt())
+        setContentView(LinearLayout(this).apply { orientation = LinearLayout.VERTICAL; setBackgroundColor(Tok.PANEL)
             addView(screenHeader(if (f != null) name(f) else "Error log", if (f != null) null else "The last 50 problems, newest first. Reports stay on this phone unless you share them.")); addView(ScrollView(context).apply { addView(col) }, LinearLayout.LayoutParams(-1, 0, 1f)) })
     }
     @Deprecated("Deprecated in Java") override fun onBackPressed() { if (open != null) { open = null; show() } else @Suppress("DEPRECATION") super.onBackPressed() }

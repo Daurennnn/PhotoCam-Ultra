@@ -22,9 +22,9 @@ class TutorialView(ctx: Context, private val steps: List<TutorialStep>, private 
     private val path = Path()
     private val dim = Paint(Paint.ANTI_ALIAS_FLAG).apply { color = 0xC4000000.toInt() }
     private val ring = Paint(Paint.ANTI_ALIAS_FLAG).apply { style = Paint.Style.STROKE; strokeWidth = ctx.dp(2f); color = Theme.accent }
-    private val title = TextView(ctx).apply { textSize = 18f; setTextColor(Color.WHITE); typeface = Typeface.create("sans-serif-medium", Typeface.NORMAL) }
-    private val body = TextView(ctx).apply { textSize = 14.5f; setTextColor(0xFFC8C8C8.toInt()); setLineSpacing(0f, 1.12f); setPadding(0, dp(8f).toInt(), 0, dp(14f).toInt()) }
-    private val count = TextView(ctx).apply { textSize = 12.5f; setTextColor(0xFF9E9E9E.toInt()) }
+    private val title = TextView(ctx).apply { textSize = Tok.TITLE; setTextColor(Color.WHITE); typeface = Typeface.create("sans-serif-medium", Typeface.NORMAL) }
+    private val body = TextView(ctx).apply { textSize = Tok.BODY; setTextColor(Tok.MUTED); setLineSpacing(0f, 1.12f); setPadding(0, dp(8f).toInt(), 0, dp(14f).toInt()) }
+    private val count = TextView(ctx).apply { textSize = Tok.LABEL; setTextColor(Tok.FAINT) }
     private val skip = button("Skip", false) { end() }
     private val back = button("Previous", false) { go(at - 1) }
     private val next = button("Next", true) { if (at == steps.size - 1) end() else go(at + 1) }
@@ -48,12 +48,7 @@ class TutorialView(ctx: Context, private val steps: List<TutorialStep>, private 
     }
 
     /** A button of the tour card. */
-    private fun button(t: String, main: Boolean, f: () -> Unit) = TextView(context).apply {
-        text = t; textSize = 14.5f; gravity = Gravity.CENTER; setTextColor(if (main) 0xFF111111.toInt() else Color.WHITE)
-        typeface = Typeface.create("sans-serif-medium", Typeface.NORMAL); minHeight = dp(42f).toInt()
-        setPadding(dp(if (main) 20f else 12f).toInt(), 0, dp(if (main) 20f else 12f).toInt(), 0)
-        if (main) background = android.graphics.drawable.GradientDrawable().apply { setColor(Theme.accent); cornerRadius = Theme.r(dp(14f)) }
-        setOnClickListener { f() }; squishy()
+    private fun button(t: String, main: Boolean, f: () -> Unit): TextView = uiButton(context, t, if (main) Variant.PRIMARY else Variant.GHOST) { f() }.apply { if (!main) setTextColor(Tok.TEXT)
     }
 
     /** Shows step [i] and lights up its buttons. */

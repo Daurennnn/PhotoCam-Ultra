@@ -58,22 +58,18 @@ class SelfTestActivity : Activity(), CameraController.Listener {
         cam = CameraController(this, prefs, this)
         cam.testSink = { name, bytes, len -> files[name] = bytes.copyOf(len) }
 
-        val root = LinearLayout(this).apply { orientation = LinearLayout.VERTICAL; setBackgroundColor(0xFF0B0B0B.toInt())
+        val root = LinearLayout(this).apply { orientation = LinearLayout.VERTICAL; setBackgroundColor(Tok.BG)
             setPadding(0, 0, dp(14f).toInt(), dp(10f).toInt()) }
         root.setPadding(dp(14f).toInt(), 0, dp(14f).toInt(), dp(10f).toInt())
         root.addView(screenHeader("Self-test"), LinearLayout.LayoutParams(-1, -2).apply { leftMargin = -dp(14f).toInt() })
         root.addView(TextView(this).apply {
             text = "Put the phone on a table facing something with detail. Takes about 1–2 minutes. Nothing is saved to your gallery."
-            textSize = 12.5f; setTextColor(0xFF9E9E9E.toInt()); setPadding(0, dp(4f).toInt(), 0, dp(10f).toInt()) })
+            textSize = Tok.LABEL; setTextColor(Tok.FAINT); setPadding(0, dp(4f).toInt(), 0, dp(10f).toInt()) })
         val top = LinearLayout(this).apply { orientation = LinearLayout.HORIZONTAL; gravity = Gravity.CENTER_VERTICAL }
         texture = TextureView(this)
         top.addView(texture, LinearLayout.LayoutParams(dp(120f).toInt(), dp(160f).toInt()))
         val btns = LinearLayout(this).apply { orientation = LinearLayout.VERTICAL; setPadding(dp(14f).toInt(), 0, 0, 0) }
-        fun btn(t: String, f: () -> Unit) = TextView(this).apply {
-            text = t; textSize = 15f; setTextColor(0xFF111111.toInt()); gravity = Gravity.CENTER; typeface = Typeface.DEFAULT_BOLD
-            background = android.graphics.drawable.GradientDrawable().apply { setColor(Theme.accent); cornerRadius = Theme.r(dp(14f)) }
-            setPadding(dp(18f).toInt(), dp(12f).toInt(), dp(18f).toInt(), dp(12f).toInt()); setOnClickListener { f() }; squishy()
-        }
+        fun btn(t: String, f: () -> Unit) = uiButton(this, t, Variant.PRIMARY) { f() }
         startBtn = btn("Run test") { start() }
         btns.addView(startBtn, LinearLayout.LayoutParams(-1, -2).apply { bottomMargin = dp(10f).toInt() })
         btns.addView(btn("Share report") {
@@ -81,7 +77,7 @@ class SelfTestActivity : Activity(), CameraController.Listener {
         }, LinearLayout.LayoutParams(-1, -2))
         top.addView(btns, LinearLayout.LayoutParams(0, -2, 1f))
         root.addView(top)
-        logView = TextView(this).apply { textSize = 10.5f; setTextColor(0xFFDDDDDD.toInt()); typeface = Typeface.MONOSPACE; setTextIsSelectable(true)
+        logView = TextView(this).apply { textSize = 11f; setTextColor(0xFFDDDDDD.toInt()); typeface = Typeface.MONOSPACE; setTextIsSelectable(true)
             setPadding(0, dp(12f).toInt(), 0, 0) }
         scroll = ScrollView(this).apply { addView(logView) }
         root.addView(scroll, LinearLayout.LayoutParams(-1, 0, 1f))

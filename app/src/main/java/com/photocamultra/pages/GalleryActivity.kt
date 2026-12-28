@@ -38,6 +38,7 @@ enum class GalleryFilter(val label: String, private val test: (GalleryEntry) -> 
 /** Grid of the photos taken with the app: filter by kind, hold to select one, keep holding and drag to select many. */
 class GalleryActivity : Activity() {
     private lateinit var grid: GridView
+    private lateinit var none: ScreenState
     private lateinit var title: TextView
     private lateinit var close: TextView
     private lateinit var phoneBtn: TextView
@@ -55,20 +56,19 @@ class GalleryActivity : Activity() {
         super.onCreate(b)
         Theme.load(this)
         filter = GalleryFilter.of(b?.getInt("f") ?: 0); b?.getStringArrayList("sel")?.let { picked.addAll(it) }
-        val root = LinearLayout(this).apply { orientation = LinearLayout.VERTICAL; setBackgroundColor(0xFF0B0B0B.toInt()) }
+        val root = LinearLayout(this).apply { orientation = LinearLayout.VERTICAL; setBackgroundColor(Tok.BG) }
         fun text(t: String, size: Float, color: Int = Color.WHITE, f: (() -> Unit)? = null) = TextView(this).apply {
             text = t; textSize = size; setTextColor(color); maxLines = 1; gravity = Gravity.CENTER
-            if (f != null) { setOnClickListener { f() }; squishy() } }
+            if (f != null) { look(Variant.ICON); setOnClickListener { f() } } }
         val head = LinearLayout(this).apply { orientation = LinearLayout.HORIZONTAL; gravity = Gravity.CENTER_VERTICAL; setPadding(dp(14f).toInt(), dp(14f).toInt(), dp(10f).toInt(), dp(6f).toInt()) }
         close = text("‹", 30f) { if (picked.isNotEmpty()) endSelect() else finish() }.apply { minWidth = dp(38f).toInt(); minHeight = dp(44f).toInt() }
         title = text("Gallery", 24f).apply { gravity = Gravity.START; typeface = android.graphics.Typeface.create("sans-serif-medium", android.graphics.Typeface.NORMAL); ellipsize = android.text.TextUtils.TruncateAt.END }
-        fun pill(t: String, f: () -> Unit) = text(t, 13f, Theme.accent, f).apply { setPadding(dp(12f).toInt(), dp(8f).toInt(), dp(12f).toInt(), dp(8f).toInt())
-            background = android.graphics.drawable.GradientDrawable().apply { setColor(Theme.surface2); cornerRadius = Theme.r(dp(14f)) } }
+        fun pill(t: String, f: () -> Unit) = uiButton(this, t, Variant.SECONDARY) { f() }.apply { setTextColor(Tok.accent) }
         phoneBtn = pill("Phone gallery  ↗") { PhotoActions.openPhoneGallery(this, GalleryStore.list(this).firstOrNull()) }
         allBtn = pill("Select all") { if (picked.size == items.size) picked.clear() else items.forEach { picked.add(it.name) }; selectionChanged() }
         head.addView(close); head.addView(title, LinearLayout.LayoutParams(0, -2, 1f)); head.addView(phoneBtn); head.addView(allBtn)
         root.addView(head)
-        chips = LinearLayout(this).apply { orientation = LinearLayout.HORIZONTAL; setPadding(dp(12f).toInt(), dp(2f).toInt(), dp(12f).toInt(), dp(10f).toInt()) }
+        chips = LinearLayout(this).apply { orientation = LinearLayout.HORIZONTAL; setPadding(dp(12f).toInt(), 0, dp(12f).toInt(), dp(4f).toInt()) }
         root.addView(HorizontalScrollView(this).apply { isHorizontalScrollBarEnabled = false; addView(chips) })
         grid = GridView(this).apply {
             horizontalSpacing = dp(2f).toInt(); verticalSpacing = dp(2f).toInt(); stretchMode = GridView.STRETCH_COLUMN_WIDTH
@@ -78,12 +78,13 @@ class GalleryActivity : Activity() {
             setOnItemLongClickListener { v, _, pos, _ -> v.buzz(android.view.HapticFeedbackConstants.LONG_PRESS); toggle(pos); startSweep(pos); true }
             setOnTouchListener { _, e -> sweepTouch(e) }
         }
-        root.addView(grid, LinearLayout.LayoutParams(-1, 0, 1f))
+        grid.selector = Skin(this, Variant.ICON); grid.isDrawSelectorOnTop = true; none = ScreenState(this)
+        root.addView(FrameLayout(this).apply { addView(grid, FrameLayout.LayoutParams(-1, -1)); addView(none, FrameLayout.LayoutParams(-1, -1)) }, LinearLayout.LayoutParams(-1, 0, 1f))
         bar = LinearLayout(this).apply { orientation = LinearLayout.HORIZONTAL; setBackgroundColor(Theme.surface) }
         for ((t, f) in listOf<Pair<String, () -> Unit>>("Share" to { PhotoActions.share(this, chosen()) }, "Lightroom" to { PhotoActions.lightroom(this, chosen()) },
             "Make JPG" to { PhotoActions.makeJpg(this, chosen()) { reload() } },
             "Delete" to { PhotoActions.confirmDelete(this, chosen()) { gone -> gone.forEach { picked.remove(it.name) }; reload() } }))
-            bar.addView(text(t, 14f, if (t == "Delete") 0xFFFF6E6E.toInt() else Color.WHITE, f).apply { setPadding(0, dp(17f).toInt(), 0, dp(17f).toInt()) }, LinearLayout.LayoutParams(0, -2, 1f))
+            bar.addView(uiButton(this, t, if (t == "Delete") Variant.DANGER else Variant.ICON) { f() }.apply { textSize = Tok.BODY }, LinearLayout.LayoutParams(0, dp(56f).toInt(), 1f))
         root.addView(bar)
         setContentView(root)
         grid.adapter = adapter
@@ -162,17 +163,13 @@ class GalleryActivity : Activity() {
         chips.removeAllViews()
         for (f in GalleryFilter.values()) {
             val n = f.pick(all).size; if (n == 0 && f != GalleryFilter.ALL && f != filter) continue
-            chips.addView(TextView(this).apply {
-                text = "${f.label}  $n"; textSize = 13f; setTextColor(if (f == filter) 0xFF111111.toInt() else Color.WHITE)
-                background = android.graphics.drawable.GradientDrawable().apply { setColor(if (f == filter) Theme.accent else Theme.surface2); cornerRadius = Theme.r(dp(14f)) }
-                setPadding(dp(12f).toInt(), dp(6f).toInt(), dp(12f).toInt(), dp(6f).toInt())
-                setOnClickListener { filter = f; picked.clear(); reload(); grid.setSelection(0) }; squishy()
-            }, LinearLayout.LayoutParams(-2, -2).apply { rightMargin = dp(6f).toInt() })
+            chips.addView(uiButton(this, "${f.label}  $n", Variant.CHOICE, f == filter) { filter = f; picked.clear(); reload(); grid.setSelection(0) }, LinearLayout.LayoutParams(-2, -2).apply { rightMargin = dp(6f).toInt() })
         }
         items = filter.pick(all)
         val names = items.mapTo(HashSet()) { it.name }; picked.retainAll(names)
         selectionChanged()
-        if (items.isEmpty()) pill("No photos yet")
+        if (items.isNotEmpty()) none.hide() else if (all.isEmpty()) none.empty("No photos yet", "Photos you take with this app appear here. They are also in your phone's gallery.", "Take a photo") { finish() }
+        else none.empty("Nothing here", "None of your photos are of this kind.", "Show all") { filter = GalleryFilter.ALL; reload() }
     }
 
     private val adapter = object : BaseAdapter() {
@@ -185,7 +182,7 @@ class GalleryActivity : Activity() {
                 addView(ImageView(context).apply { scaleType = ImageView.ScaleType.CENTER_CROP; setBackgroundColor(0xFF1A1A1A.toInt()) }, FrameLayout.LayoutParams(-1, -1))
                 addView(TextView(context).apply { textSize = 9f; setTextColor(Color.WHITE); setBackgroundColor(0x88000000.toInt()); setPadding(6, 2, 6, 2) },
                     FrameLayout.LayoutParams(-2, -2, Gravity.BOTTOM or Gravity.END))
-                addView(TextView(context).apply { textSize = 13f; gravity = Gravity.CENTER; setTextColor(0xFF111111.toInt()) },
+                addView(TextView(context).apply { textSize = Tok.LABEL; gravity = Gravity.CENTER; setTextColor(Tok.ON_ACCENT) },
                     FrameLayout.LayoutParams(dp(24f).toInt(), dp(24f).toInt(), Gravity.TOP or Gravity.END).apply { val m = dp(6f).toInt(); setMargins(m, m, m, m) })
             }
             box.layoutParams = AbsListView.LayoutParams(-1, size)
@@ -196,15 +193,16 @@ class GalleryActivity : Activity() {
             mark.text = if (sel) "✓" else ""
             mark.background = android.graphics.drawable.GradientDrawable().apply { shape = android.graphics.drawable.GradientDrawable.OVAL
                 setColor(if (sel) Theme.accent else 0x66000000); setStroke(dp(1.5f).toInt(), if (sel) Theme.accent else Color.WHITE) }
+            box.isSelected = sel; box.contentDescription = "${e.name}, ${tv.text}"
             iv.alpha = if (sel) 0.55f else 1f
             val key = e.display.toString()
             iv.tag = key
             val c = thumbCache.get(key)
-            iv.setImageBitmap(c)
+            iv.setImageBitmap(c); iv.background = if (c != null) null else TileState(this@GalleryActivity, e.display == null)
             if (c == null) e.display?.let { u -> loader.execute {
                 val bmp = Thumbs.decode(this@GalleryActivity, u, 320)
                 if (bmp != null) thumbCache.put(key, bmp)
-                main.post { if (iv.tag == key) iv.setImageBitmap(bmp) }
+                main.post { if (iv.tag == key) { iv.setImageBitmap(bmp); iv.background = if (bmp != null) null else TileState(this@GalleryActivity, true) } }
             } }
             return box
         }
@@ -216,6 +214,7 @@ class ViewerActivity : Activity() {
     private var items: MutableList<GalleryEntry> = mutableListOf()
     private var idx = 0
     private lateinit var image: ZoomView
+    private lateinit var wait: ScreenState
     private lateinit var uncropBtn: TextView
     private lateinit var caption: TextView
     private lateinit var prefs: Prefs
@@ -229,13 +228,10 @@ class ViewerActivity : Activity() {
         idx = intent.getIntExtra("i", 0).coerceIn(0, maxOf(0, items.size - 1))
         val root = FrameLayout(this).apply { setBackgroundColor(Color.BLACK) }
         image = ZoomView(this)
-        caption = TextView(this).apply { setTextColor(Color.WHITE); textSize = 12f; setShadowLayer(4f, 0f, 0f, Color.BLACK)
+        caption = TextView(this).apply { setTextColor(Color.WHITE); textSize = Tok.CAPTION; setShadowLayer(4f, 0f, 0f, Color.BLACK)
             setPadding(dp(14f).toInt(), dp(14f).toInt(), dp(14f).toInt(), dp(14f).toInt()) }
         val bar = LinearLayout(this).apply { orientation = LinearLayout.HORIZONTAL; setBackgroundColor(0xAA000000.toInt()) }
-        fun btn(t: String, f: () -> Unit) = TextView(this).apply {
-            text = t; textSize = 14f; setTextColor(Color.WHITE); gravity = Gravity.CENTER; setPadding(0, dp(16f).toInt(), 0, dp(16f).toInt())
-            setBackgroundResource(android.R.drawable.list_selector_background); setOnClickListener { f() }
-        }
+        fun btn(t: String, f: () -> Unit) = uiButton(this, t, Variant.ICON) { f() }
         uncropBtn = btn("Uncropped") {}
         uncropBtn.setOnTouchListener { v, e ->
             when (e.actionMasked) {
@@ -247,8 +243,8 @@ class ViewerActivity : Activity() {
         }
         listOf(btn("Share") { shareDialog() }, btn("Lightroom") { items.getOrNull(idx)?.let { PhotoActions.lightroom(this, listOf(it)) } }, uncropBtn,
             btn("Make JPG") { items.getOrNull(idx)?.let { e -> PhotoActions.makeJpg(this, listOf(e)) { n -> val at = items.indexOfFirst { it.name == n.name }; if (at >= 0) { items[at] = n; if (at == idx) show(idx) } } } }.also { jpgBtn = it }, btn("Delete") { confirmDelete() })
-            .forEach { it.textSize = 13f; it.maxLines = 1; bar.addView(it, LinearLayout.LayoutParams(-2, -2, 1f)) }
-        root.addView(image, FrameLayout.LayoutParams(-1, -1))
+            .forEach { bar.addView(it, LinearLayout.LayoutParams(-2, dp(56f).toInt(), 1f)) }
+        root.addView(image, FrameLayout.LayoutParams(-1, -1)); wait = ScreenState(this); root.addView(wait, FrameLayout.LayoutParams(-1, -1))
         root.addView(caption, FrameLayout.LayoutParams(-1, -2, Gravity.TOP))
         root.addView(bar, FrameLayout.LayoutParams(-1, -2, Gravity.BOTTOM))
         setContentView(root)
@@ -319,13 +315,14 @@ class ViewerActivity : Activity() {
         // At once what is there already, then the sharp one, then the two neighbours for the next swipe.
         image.setPhoto(near[e.name] ?: e.display?.let { thumbCache.get(it.toString()) }); prepareEdit(e)
         image.hasPrev = idx > 0; image.hasNext = idx < items.size - 1; image.prev = side(idx - 1); image.next = side(idx + 1)
-        val want = idx; val list = items.toList()
+        val want = idx; val list = items.toList(); wait.hide(); var there = near[e.name] != null || e.display?.let { thumbCache.get(it.toString()) } != null
+        main.postDelayed({ if (idx == want && !there && !isDestroyed) wait.loading("Loading") }, 350)
         if (!pics.isShutdown) pics.execute {
             if (idx != want || isDestroyed) return@execute
             val u = e.display; val bmp = if (u == null) null else Thumbs.decode(this, u, 2400)
             main.post {
                 if (idx != want || isDestroyed || items.getOrNull(idx) !== e) return@post
-                if (bmp != null) image.sharpen(bmp) else { image.setPhoto(null); if (u != null) caption.append("\n\nNo preview for this shot (taken before 0.4). The DNG is fine – open it in Lightroom.") }
+                there = true; if (bmp != null) { image.sharpen(bmp); wait.hide() } else { image.setPhoto(null); if (u == null) wait.error("No preview", "This shot has no preview (taken before 0.4). The DNG is fine: open it in Lightroom.") else wait.error("This photo can't be shown", "The file was moved, deleted or is damaged.") }
                 compare(request = false)
             }
             for (k in listOf(want + 1, want - 1)) { val q = list.getOrNull(k) ?: continue; val v = q.display ?: continue; if (idx != want) return@execute; if (near[q.name] != null) continue
@@ -373,7 +370,7 @@ object PhotoActions {
         val what = listOfNotNull(if (crop) "crop" else null, if (col) "colour" else null).joinToString(" + ")
         var version = 0; var type = if (noRaw == 0 && eds.all { it.e.jpg == null }) 0 else 1
         val box = LinearLayout(a).apply { orientation = LinearLayout.VERTICAL }
-        val note = TextView(a).apply { textSize = 12.5f; setTextColor(0xFF9E9E9E.toInt()); setPadding(0, dp(12f).toInt(), 0, 0) }
+        val note = TextView(a).apply { textSize = Tok.LABEL; setTextColor(Tok.FAINT); setPadding(0, dp(12f).toInt(), 0, 0) }
         fun refresh() {
             note.text = when {
                 type == 1 -> if (hasEdits && version == 0) (if (many) "Finished JPEGs" else "A finished JPEG") + " with the $what applied." else (if (many) "JPEGs" else "The JPEG") + " straight from the camera" + (if (hasEdits) ", without the $what." else ".")
@@ -384,7 +381,7 @@ object PhotoActions {
         }
         fun pick(names: List<String>, enabled: List<Boolean>, cur: Int, set: (Int) -> Unit) {
             val row = LinearLayout(a).apply { orientation = LinearLayout.HORIZONTAL }
-            val bs = names.mapIndexed { i, n -> TextView(a).apply { text = n; textSize = 14f; gravity = Gravity.CENTER; maxLines = 2; minHeight = dp(46f).toInt()
+            val bs = names.mapIndexed { i, n -> TextView(a).apply { text = n; textSize = Tok.BODY; gravity = Gravity.CENTER; maxLines = 2; minHeight = dp(46f).toInt()
                 setPadding(dp(6f).toInt(), dp(6f).toInt(), dp(6f).toInt(), dp(6f).toInt()); alpha = if (enabled[i]) 1f else 0.35f } }
             fun paint(sel: Int) = bs.forEachIndexed { i, b -> b.setTextColor(if (i == sel) 0xFF111111.toInt() else Color.WHITE)
                 b.background = android.graphics.drawable.GradientDrawable().apply { setColor(if (i == sel) Theme.accent else Theme.surface2); cornerRadius = Theme.r(dp(12f)) } }
@@ -526,18 +523,15 @@ class ReportActivity : Activity() {
     override fun onCreate(b: Bundle?) {
         super.onCreate(b)
         Theme.load(this)
-        val root = LinearLayout(this).apply { orientation = LinearLayout.VERTICAL; setBackgroundColor(0xFF0B0B0B.toInt()) }
+        val root = LinearLayout(this).apply { orientation = LinearLayout.VERTICAL; setBackgroundColor(Tok.BG) }
         root.addView(screenHeader("Capability report", "What this phone lets apps do, per lens"))
         val text = TextView(this).apply {
-            setTextColor(0xFFDDDDDD.toInt()); textSize = 11f; typeface = android.graphics.Typeface.MONOSPACE; setTextIsSelectable(true)
+            setTextColor(0xFFDDDDDD.toInt()); textSize = Tok.CAPTION; typeface = android.graphics.Typeface.MONOSPACE; setTextIsSelectable(true)
             setPadding(dp(12f).toInt(), dp(12f).toInt(), dp(12f).toInt(), dp(12f).toInt()); setText("Reading camera info…")
         }
         val bar = LinearLayout(this).apply { orientation = LinearLayout.HORIZONTAL }
         var report = ""
-        fun btn(t: String, f: () -> Unit) = TextView(this).apply {
-            setText(t); textSize = 15f; setTextColor(Color.WHITE); gravity = Gravity.CENTER; setPadding(0, dp(14f).toInt(), 0, dp(14f).toInt())
-            setBackgroundResource(android.R.drawable.list_selector_background); setOnClickListener { f() }
-        }
+        fun btn(t: String, f: () -> Unit) = uiButton(this, t, Variant.ICON) { f() }.apply { textSize = Tok.ACTION }
         bar.addView(btn("Copy") {
             getSystemService(android.content.ClipboardManager::class.java).setPrimaryClip(ClipData.newPlainText("PhotoCam Ultra report", report))
             pill("Copied")

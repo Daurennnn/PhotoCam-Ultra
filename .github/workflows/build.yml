@@ -39,7 +39,7 @@ jobs:
         run: tools/tests/run.sh
 
       - name: The code reference and the list of settings are up to date
-        run: python3 tools/make_reference.py --check && python3 tools/make_settings.py --check
+        run: python3 tools/make_reference.py --check && python3 tools/make_settings.py --check && python3 tools/check_design.py
 
       - name: APK for trying out (throwaway key, can't update an official install)
         uses: actions/upload-artifact@v4

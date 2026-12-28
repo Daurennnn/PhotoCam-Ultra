@@ -39,6 +39,7 @@
         <activity android:name=".ViewerActivity" android:exported="false" android:screenOrientation="sensor" />
         <activity android:name=".SelfTestActivity" android:exported="false" android:screenOrientation="portrait" />
         <activity android:name=".CrashActivity" android:exported="false" android:process=":report" android:taskAffinity="com.photocamultra.report" android:excludeFromRecents="true" android:screenOrientation="portrait" />
+        <activity android:name=".UiSheetActivity" android:exported="false" />
         <activity android:name=".ErrorLogActivity" android:exported="false" android:screenOrientation="sensor" />
         <activity android:name=".ReportActivity" android:exported="false" android:screenOrientation="sensor" />
         <service android:name=".CleanupJob" android:exported="false" android:permission="android.permission.BIND_JOB_SERVICE" />

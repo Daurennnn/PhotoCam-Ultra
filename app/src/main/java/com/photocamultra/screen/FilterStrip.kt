@@ -124,7 +124,7 @@ class EcoButton(ctx: Context) : View(ctx) {
     init { squishy(); contentDescription = "Turn off battery saving" }
     override fun onDraw(c: Canvas) {
         val cx = width / 2f; val cy = height / 2f
-        c.drawCircle(cx, cy, minOf(cx, cy), bg)
+        c.drawCircle(cx, cy, minOf(cx, cy) * 30 / Tok.TOUCH, bg)
         val w = dp(6.5f); val h = dp(4f)
         r.set(cx - w, cy - h, cx + w - dp(1f), cy + h); c.drawRoundRect(r, dp(1.5f), dp(1.5f), st)
         c.drawRect(cx + w, cy - dp(1.6f), cx + w + dp(1.6f), cy + dp(1.6f), fill)
@@ -140,7 +140,7 @@ class DotButton(ctx: Context) : View(ctx) {
     init { squishy() }
     override fun onDraw(c: Canvas) {
         val cx = width / 2f; val cy = height / 2f
-        c.drawCircle(cx, cy, minOf(cx, cy), bg)
+        c.drawCircle(cx, cy, minOf(cx, cy) * 30 / Tok.TOUCH, bg)
         p.color = if (on) 0xFF69F0AE.toInt() else 0xFFB0B0B0.toInt(); val s = dp(1.5f); val g = dp(5f)
         for (y in -1..1) for (x in -1..1) c.drawRect(cx + x * g - s, cy + y * g - s, cx + x * g + s, cy + y * g + s, p)
         if (!on) { p.color = 0xFFFFFFFF.toInt(); val d = dp(8f); c.drawLine(cx - d, cy - d, cx + d, cy + d, p) }

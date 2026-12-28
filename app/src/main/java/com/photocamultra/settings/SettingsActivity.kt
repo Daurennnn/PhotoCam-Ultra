@@ -62,7 +62,7 @@ class SettingsActivity : Activity() {
         strip = FrameLayout(this).apply { setBackgroundColor(0xFF151515.toInt()) }
         icons = groups.map { g -> FolderIcon(this, g.kind, g.color).apply { contentDescription = g.name; setOnClickListener { open(g.pages[0]) } } }
         val side = dp(56f).toInt()
-        val root = FrameLayout(this).apply { setBackgroundColor(0xFF0B0B0B.toInt())
+        val root = FrameLayout(this).apply { setBackgroundColor(Tok.BG)
             addView(lines, FrameLayout.LayoutParams(-1, -1)); addView(pane, FrameLayout.LayoutParams(-1, -1)); addView(strip, FrameLayout.LayoutParams(1, -1))
             icons.forEach { addView(it, FrameLayout.LayoutParams(side, side)) } }
         setContentView(root)
@@ -141,9 +141,9 @@ class SettingsActivity : Activity() {
 
     /** Heading of the page that is open. */
     private fun title() {
-        val bar = LinearLayout(this).apply { orientation = LinearLayout.HORIZONTAL; gravity = Gravity.CENTER_VERTICAL; setPadding(0, dp(18f).toInt(), 0, dp(6f).toInt()) }
-        bar.addView(TextView(this).apply { text = "‹"; textSize = 30f; setTextColor(Color.WHITE); setPadding(dp(4f).toInt(), 0, dp(14f).toInt(), dp(4f).toInt())
-            setOnClickListener { if (topic >= 0) showTopic(-1) else if (page != null && fromHome) open(null) else finish() }; squishy() })
+        val bar = LinearLayout(this).apply { orientation = LinearLayout.HORIZONTAL; gravity = Gravity.CENTER_VERTICAL; setPadding(0, dp(12f).toInt(), 0, dp(6f).toInt()) }
+        bar.addView(TextView(this).apply { text = "‹"; textSize = 30f; look(Variant.ICON); contentDescription = "Back"
+            setOnClickListener { if (topic >= 0) showTopic(-1) else if (page != null && fromHome) open(null) else finish() } })
         bar.addView(TextView(this).apply { text = if (topic >= 0) Lessons.topics[topic].name else page?.let { pageName(it) } ?: "Settings"; textSize = if (page == null) 26f else 22f; setTextColor(Color.WHITE); typeface = Typeface.create("sans-serif-medium", Typeface.NORMAL) })
         header.addView(bar)
     }
@@ -168,16 +168,13 @@ class SettingsActivity : Activity() {
         val row = LinearLayout(this).apply { orientation = LinearLayout.HORIZONTAL }
         val bar = HorizontalScrollView(this).apply { isHorizontalScrollBarEnabled = false; addView(row) }
         var lit = -1
-        val chips = heads.mapIndexed { i, (name, v) -> TextView(this).apply {
-            text = SHORT[name] ?: name; textSize = 13f; maxLines = 1
-            setPadding(dp(12f).toInt(), dp(7f).toInt(), dp(12f).toInt(), dp(7f).toInt()); squishy()
-            setOnClickListener { scroll.smoothScrollTo(0, (v.top - dp(4f)).toInt().coerceAtLeast(0)) }
+        val chips = heads.mapIndexed { i, (name, v) -> uiButton(this, SHORT[name] ?: name, Variant.CHOICE) { scroll.smoothScrollTo(0, (v.top - dp(4f)).toInt().coerceAtLeast(0)) }.apply {
             row.addView(this, LinearLayout.LayoutParams(-2, -2).apply { rightMargin = dp(6f).toInt() }) } }
         fun light() {
             val y = scroll.scrollY; val end = y > 0 && y + scroll.height >= list.height - dp(2f)
             val i = if (end) heads.lastIndex else heads.indexOfLast { it.second.top <= y + dp(40f) }.coerceAtLeast(0)
             if (i == lit) return; lit = i
-            chips.forEachIndexed { n, c -> c.setTextColor(if (n == i) 0xFF111111.toInt() else Color.WHITE); c.background = bg(if (n == i) ACCENT else Theme.surface2, 14f) }
+            chips.forEachIndexed { n, c -> c.isSelected = n == i }
             bar.smoothScrollTo((chips[i].left - dp(40f)).toInt().coerceAtLeast(0), 0)
         }
         light(); scroll.post { light() }          // again once the headings have their places
@@ -200,16 +197,15 @@ class SettingsActivity : Activity() {
     /** A row on the main settings page that opens a group of settings on its own page. */
     private fun folder(title: String, sub: String, onOpen: () -> Unit = { open(groups.first { it.name == title }.pages[0]) }) {
         val c = LinearLayout(this).apply {
-            orientation = LinearLayout.HORIZONTAL; gravity = Gravity.CENTER_VERTICAL; background = bg(CARD, 16f)
+            orientation = LinearLayout.HORIZONTAL; gravity = Gravity.CENTER_VERTICAL; look(Variant.CARD)
             setPadding(dp(18f).toInt(), dp(16f).toInt(), dp(14f).toInt(), dp(16f).toInt())
             setOnClickListener { onOpen() }
-            squishy()
         }
         val col = LinearLayout(this).apply { orientation = LinearLayout.VERTICAL }
-        col.addView(TextView(this).apply { text = pageName(title); textSize = 16f; setTextColor(Color.WHITE) })
-        col.addView(TextView(this).apply { text = sub; textSize = 12.5f; setTextColor(SUB); setPadding(0, dp(3f).toInt(), 0, 0) })
+        col.addView(TextView(this).apply { text = pageName(title); textSize = Tok.SUBTITLE; setTextColor(Color.WHITE) })
+        col.addView(TextView(this).apply { text = sub; textSize = Tok.LABEL; setTextColor(SUB); setPadding(0, dp(3f).toInt(), 0, 0) })
         c.addView(col, LinearLayout.LayoutParams(0, -2, 1f))
-        c.addView(TextView(this).apply { text = "›"; textSize = 24f; setTextColor(ACCENT); setPadding(dp(10f).toInt(), 0, 0, dp(3f).toInt()) })
+        c.addView(TextView(this).apply { text = "›"; textSize = Tok.HEADLINE; setTextColor(ACCENT); setPadding(dp(10f).toInt(), 0, 0, dp(3f).toInt()) })
         list.addView(c, LinearLayout.LayoutParams(-1, -2).apply { topMargin = dp(10f).toInt() }); cards.add(c)
     }
 
@@ -224,7 +220,7 @@ class SettingsActivity : Activity() {
     private fun section(t: String): View {
         sectionName = t
         val h = TextView(this).apply {
-            text = t.uppercase(Locale.US); textSize = 11.5f; setTextColor(ACCENT); letterSpacing = 0.12f
+            text = t.uppercase(Locale.US); textSize = Tok.CAPTION; setTextColor(ACCENT); letterSpacing = 0.12f
             typeface = Typeface.create("sans-serif-medium", Typeface.NORMAL)
             setPadding(dp(6f).toInt(), dp(22f).toInt(), 0, dp(8f).toInt())
         }
@@ -242,15 +238,16 @@ class SettingsActivity : Activity() {
         val r = LinearLayout(this).apply {
             orientation = LinearLayout.HORIZONTAL; gravity = Gravity.CENTER_VERTICAL
             setPadding(dp(16f).toInt(), dp(13f).toInt(), dp(14f).toInt(), dp(13f).toInt())
-            if (onClick != null) { setBackgroundResource(android.R.drawable.list_selector_background); setOnClickListener { onClick(right ?: it) } }
+            minimumHeight = dp(56f).toInt()
+            if (onClick != null) { background = Skin(context, Variant.ICON); isFocusable = true; setOnClickListener { onClick(right ?: it) } }
         }
         val left = LinearLayout(this).apply { orientation = LinearLayout.VERTICAL }
-        left.addView(TextView(this).apply { text = title; textSize = 15f; setTextColor(Color.WHITE) })
-        if (sub != null) left.addView(TextView(this).apply { text = sub; textSize = 12f; setTextColor(SUB); setPadding(0, dp(2f).toInt(), 0, 0) })
+        left.addView(TextView(this).apply { text = title; textSize = Tok.ACTION; setTextColor(Color.WHITE) })
+        if (sub != null) left.addView(TextView(this).apply { text = sub; textSize = Tok.CAPTION; setTextColor(SUB); setPadding(0, dp(2f).toInt(), 0, 0) })
         r.addView(left, LinearLayout.LayoutParams(0, -2, 1f))
         Help.setting(sectionName, title)?.let { h ->
             r.addView(ImageView(this).apply { setImageDrawable(HelpMark(this@SettingsActivity)); scaleType = ImageView.ScaleType.CENTER; contentDescription = "What is this?"
-                setOnClickListener { helpDialog(this@SettingsActivity, title, h) }; squishy() }, LinearLayout.LayoutParams(dp(40f).toInt(), dp(40f).toInt())) }
+                setOnClickListener { helpDialog(this@SettingsActivity, title, h) }; look(Variant.ICON) }, LinearLayout.LayoutParams(dp(Tok.TOUCH).toInt(), dp(Tok.TOUCH).toInt())) }
         if (right != null) r.addView(right)
         c.addView(r)
         return r
@@ -258,7 +255,7 @@ class SettingsActivity : Activity() {
 
     /** Small box with the current value. */
     private fun valueChip(): TextView = TextView(this).apply {
-        textSize = 13.5f; setTextColor(ACCENT); maxLines = 1
+        textSize = Tok.LABEL; setTextColor(ACCENT); maxLines = 1
         background = bg(Theme.surface2, 12f)
         setPadding(dp(10f).toInt(), dp(5f).toInt(), dp(10f).toInt(), dp(5f).toInt())
     }
@@ -269,8 +266,8 @@ class SettingsActivity : Activity() {
         fun fill() { c.removeAllViews()
             val all = Look.values().filter { !it.isNone }.map { it.name to it.label } + CubeLut.names(this).map { "lut:$it" to it }
             val seen = all.filter { !prefs.isHidden(it.first) }
-            for ((_, n) in seen.take(5)) c.addView(TextView(this).apply { text = n; textSize = 14.5f; setTextColor(Color.WHITE); gravity = Gravity.CENTER_VERTICAL; minHeight = dp(40f).toInt(); setPadding(dp(16f).toInt(), 0, dp(16f).toInt(), 0) })
-            c.addView(TextView(this).apply { text = "Show all  (${seen.size} visible, ${all.size - seen.size} hidden)  ›"; textSize = 14.5f; setTextColor(ACCENT); gravity = Gravity.CENTER_VERTICAL; minHeight = dp(48f).toInt(); setPadding(dp(16f).toInt(), 0, dp(16f).toInt(), 0)
+            for ((_, n) in seen.take(5)) c.addView(TextView(this).apply { text = n; textSize = Tok.BODY; setTextColor(Color.WHITE); gravity = Gravity.CENTER_VERTICAL; minHeight = dp(40f).toInt(); setPadding(dp(16f).toInt(), 0, dp(16f).toInt(), 0) })
+            c.addView(TextView(this).apply { text = "Show all  (${seen.size} visible, ${all.size - seen.size} hidden)  ›"; textSize = Tok.BODY; setTextColor(ACCENT); gravity = Gravity.CENTER_VERTICAL; minHeight = dp(48f).toInt(); setPadding(dp(16f).toInt(), 0, dp(16f).toInt(), 0)
                 setBackgroundResource(android.R.drawable.list_selector_background); setOnClickListener { allFilters { fill() } } }) }
         fill()
     }
@@ -279,7 +276,7 @@ class SettingsActivity : Activity() {
         val d = android.app.Dialog(this); d.requestWindowFeature(android.view.Window.FEATURE_NO_TITLE)
         val box = LinearLayout(this).apply { orientation = LinearLayout.VERTICAL; background = GradientDrawable().apply { setColor(Theme.surface); cornerRadius = Theme.r(dp(20f)); setStroke(dp(1f).toInt(), Theme.a(0x40)) } }
         box.addView(LinearLayout(this).apply { gravity = Gravity.CENTER_VERTICAL; setPadding(dp(18f).toInt(), dp(8f).toInt(), dp(6f).toInt(), dp(4f).toInt())
-            addView(TextView(context).apply { text = "Filters"; textSize = 19f; setTextColor(Color.WHITE); typeface = Typeface.create("sans-serif-medium", Typeface.NORMAL) }, LinearLayout.LayoutParams(0, -2, 1f))
+            addView(TextView(context).apply { text = "Filters"; textSize = Tok.TITLE; setTextColor(Color.WHITE); typeface = Typeface.create("sans-serif-medium", Typeface.NORMAL) }, LinearLayout.LayoutParams(0, -2, 1f))
             addView(TextView(context).apply { text = "✕"; textSize = 20f; gravity = Gravity.CENTER; setTextColor(Color.WHITE); contentDescription = "Close"; setOnClickListener { d.dismiss() }; squishy() }, LinearLayout.LayoutParams(dp(48f).toInt(), dp(48f).toInt())) })
         val inner = LinearLayout(this).apply { orientation = LinearLayout.VERTICAL }; filterTable(inner) {}
         box.addView(ScrollView(this).apply { addView(inner) }, LinearLayout.LayoutParams(-1, 0, 1f))
@@ -307,10 +304,10 @@ class SettingsActivity : Activity() {
                 val items = all.filter { prefs.isHidden(it[0]) == hidden }
                 col.addView(TextView(this).apply {
                     text = if (hidden) "Hidden  ${items.size}" else "Visible  ${items.size}"
-                    textSize = 13f; setTextColor(if (hidden) SUB else ACCENT); typeface = Typeface.create("sans-serif-medium", Typeface.NORMAL)
+                    textSize = Tok.LABEL; setTextColor(if (hidden) SUB else ACCENT); typeface = Typeface.create("sans-serif-medium", Typeface.NORMAL)
                     setPadding(dp(14f).toInt(), dp(13f).toInt(), dp(8f).toInt(), dp(7f).toInt()) })
                 for ((id, name, about, personal) in items) col.addView(DottedText(this).apply {
-                    text = name; dotted = personal.isNotEmpty(); textSize = 14.5f; maxLines = 2; ellipsize = android.text.TextUtils.TruncateAt.END
+                    text = name; dotted = personal.isNotEmpty(); textSize = Tok.BODY; maxLines = 2; ellipsize = android.text.TextUtils.TruncateAt.END
                     setTextColor(if (hidden) 0xFFB0B0B0.toInt() else Color.WHITE)
                     gravity = Gravity.CENTER_VERTICAL; minHeight = dp(46f).toInt()
                     setPadding(dp(14f).toInt(), dp(8f).toInt(), dp(8f).toInt(), dp(8f).toInt())
@@ -319,20 +316,20 @@ class SettingsActivity : Activity() {
                         val items2 = arrayListOf(
                             Mi(if (hidden) "‹  Move to Visible" else "Move to Hidden  ›") { prefs.setHidden(id, !hidden); fill(); changed() },
                             Mi("About") { pill("$name: $about", long = true) })
-                        if (personal.isNotEmpty()) items2.add(Mi("Delete…", divider = true, color = 0xFFFF6E6E.toInt()) {
+                        if (personal.isNotEmpty()) items2.add(Mi("Delete…", divider = true, color = Tok.DANGER) {
                             themedDialog(this@SettingsActivity, "Delete “$name”?", "The LUT file is removed from the app.", ok = "Delete", danger = true) {
                                 CubeLut.delete(this@SettingsActivity, name); if (prefs.activeLut == name) prefs.activeLut = ""; recreate() } })
                         themedMenu(v, items2, title = name)
                     }
                 }, LinearLayout.LayoutParams(-1, -2))
-                if (items.isEmpty()) col.addView(TextView(this).apply { text = "None"; textSize = 13.5f; setTextColor(SUB); setPadding(dp(14f).toInt(), dp(8f).toInt(), 0, dp(14f).toInt()) })
+                if (items.isEmpty()) col.addView(TextView(this).apply { text = "None"; textSize = Tok.LABEL; setTextColor(SUB); setPadding(dp(14f).toInt(), dp(8f).toInt(), 0, dp(14f).toInt()) })
             }
         }
         fill()
         // Legend
         val legend = LinearLayout(this).apply { orientation = LinearLayout.HORIZONTAL; gravity = Gravity.CENTER_VERTICAL; setPadding(dp(14f).toInt(), dp(12f).toInt(), dp(10f).toInt(), dp(8f).toInt()) }
-        legend.addView(DottedText(this).apply { text = "Name"; dotted = true; textSize = 12.5f; setTextColor(Color.WHITE); setPadding(0, 0, 0, dp(6f).toInt()) })
-        legend.addView(TextView(this).apply { text = "  personal filter you added.  Tap a filter to move it."; textSize = 12.5f; setTextColor(SUB); setPadding(0, 0, 0, dp(6f).toInt()) },
+        legend.addView(DottedText(this).apply { text = "Name"; dotted = true; textSize = Tok.LABEL; setTextColor(Color.WHITE); setPadding(0, 0, 0, dp(6f).toInt()) })
+        legend.addView(TextView(this).apply { text = "  personal filter you added.  Tap a filter to move it."; textSize = Tok.LABEL; setTextColor(SUB); setPadding(0, 0, 0, dp(6f).toInt()) },
             LinearLayout.LayoutParams(0, -2, 1f))
         c.addView(legend)
     }
@@ -351,7 +348,7 @@ class SettingsActivity : Activity() {
     /** A setting that is on or off. */
     private fun toggle(title: String, sub: String? = null, get: () -> Boolean, set: (Boolean) -> Unit) {
         val sw = Switch(this).apply {
-            isChecked = get()
+            isChecked = get(); contentDescription = title; minimumHeight = dp(Tok.TOUCH).toInt()
             thumbTintList = ColorStateList(arrayOf(intArrayOf(android.R.attr.state_checked), intArrayOf()), intArrayOf(ACCENT, 0xFFBDBDBD.toInt()))
             trackTintList = ColorStateList(arrayOf(intArrayOf(android.R.attr.state_checked), intArrayOf()), intArrayOf(Theme.a(0x88), 0xFF424242.toInt()))
             setOnCheckedChangeListener { _, v -> set(v) }
@@ -365,7 +362,7 @@ class SettingsActivity : Activity() {
         val chip = valueChip()
         val refresh = { chip.text = get().ifBlank { "—" } }; refresh(); refreshers.add(refresh)
         row(title, sub, chip) {
-            val e = EditText(this).apply { setText(get()); setSingleLine(); setSelection(get().length) }
+            val e = UiInput(this).apply { setText(get()); setSingleLine(); setSelection(get().length) }
             dialog(title, e) { set(e.text.toString().trim()); refreshAll() }
         }
     }
@@ -375,7 +372,7 @@ class SettingsActivity : Activity() {
         val chip = valueChip()
         val refresh = { chip.text = get() }; refresh(); refreshers.add(refresh)
         row(title, sub, chip) {
-            val e = EditText(this).apply { setText(get()); setSingleLine(); setSelection(get().length) }
+            val e = UiInput(this).apply { setText(get()); setSingleLine(); setSelection(get().length) }
             dialog(title, e) { val s = e.text.toString().trim().replace(Regex("[^A-Za-z0-9 _.-]"), ""); if (s.isNotEmpty()) set(s); refreshAll() }
         }
     }
@@ -401,7 +398,7 @@ class SettingsActivity : Activity() {
                 val box = LinearLayout(this).apply { orientation = LinearLayout.VERTICAL; addView(label); addView(sb) }
                 dialog(title, box) { set(min + sb.progress * step); refreshAll() }
             } else {
-                val e = EditText(this).apply { setText(get().toString()); inputType = InputType.TYPE_CLASS_NUMBER; setSingleLine(); setSelection(text.length) }
+                val e = UiInput(this).apply { setText(get().toString()); inputType = InputType.TYPE_CLASS_NUMBER; setSingleLine(); setSelection(text.length) }
                 dialog("$title ($min–$max $unit)", e) { e.text.toString().toIntOrNull()?.let { set(it.coerceIn(min, max)) }; refreshAll() }
             }
         }
@@ -417,8 +414,6 @@ class SettingsActivity : Activity() {
 
     /** Window with own content and OK. */
     private fun dialog(title: String, content: View, ok: () -> Unit) {
-        (content as? android.widget.EditText)?.apply { setTextColor(Color.WHITE); setHintTextColor(0xFF777777.toInt())
-            backgroundTintList = android.content.res.ColorStateList.valueOf(Theme.accent) }
         themedDialog(this, title, content = content) { ok() }
     }
 
@@ -447,25 +442,24 @@ class SettingsActivity : Activity() {
 
     /** The tutorial's list of topics. */
     private fun guideHome() {
-        list.addView(TextView(this).apply { text = "▶  Start the tour"; textSize = 16f; gravity = Gravity.CENTER; setTextColor(0xFF111111.toInt()); typeface = Typeface.create("sans-serif-medium", Typeface.NORMAL)
-            background = bg(ACCENT, 14f); setPadding(0, dp(14f).toInt(), 0, dp(14f).toInt()); setOnClickListener { askTour() }; squishy() }, LinearLayout.LayoutParams(-1, -2).apply { topMargin = dp(6f).toInt() })
-        list.addView(TextView(this).apply { text = "A one-minute walk over the camera screen. Your own setup comes back afterwards."; textSize = 12.5f; setTextColor(SUB); setPadding(dp(4f).toInt(), dp(8f).toInt(), 0, dp(6f).toInt()) })
-        Lessons.topics.forEachIndexed { i, tp -> val c = LinearLayout(this).apply { orientation = LinearLayout.HORIZONTAL; gravity = Gravity.CENTER_VERTICAL; background = bg(CARD, 16f); clipToOutline = true; setOnClickListener { showTopic(i) }; squishy() }
+        list.addView(uiButton(this, "▶  Start the tour", Variant.PRIMARY) { askTour() }, LinearLayout.LayoutParams(-1, -2).apply { topMargin = dp(6f).toInt() })
+        list.addView(TextView(this).apply { text = "A one-minute walk over the camera screen. Your own setup comes back afterwards."; textSize = Tok.LABEL; setTextColor(SUB); setPadding(dp(4f).toInt(), dp(8f).toInt(), 0, dp(6f).toInt()) })
+        Lessons.topics.forEachIndexed { i, tp -> val c = LinearLayout(this).apply { orientation = LinearLayout.HORIZONTAL; gravity = Gravity.CENTER_VERTICAL; look(Variant.CARD); clipToOutline = true; setOnClickListener { showTopic(i) } }
             tp.parts.firstOrNull { it.pic != 0 }?.let { c.addView(GuidePic(this, it.pic), LinearLayout.LayoutParams(dp(112f).toInt(), -2).apply { leftMargin = dp(8f).toInt() }) }
             c.addView(LinearLayout(this).apply { orientation = LinearLayout.VERTICAL; setPadding(dp(12f).toInt(), dp(13f).toInt(), dp(12f).toInt(), dp(13f).toInt())
-                addView(TextView(context).apply { text = tp.name; textSize = 15.5f; setTextColor(Color.WHITE) }); addView(TextView(context).apply { text = tp.sub; textSize = 12f; setTextColor(SUB); setPadding(0, dp(2f).toInt(), 0, 0) }) }, LinearLayout.LayoutParams(0, -2, 1f))
+                addView(TextView(context).apply { text = tp.name; textSize = Tok.ACTION; setTextColor(Color.WHITE) }); addView(TextView(context).apply { text = tp.sub; textSize = Tok.CAPTION; setTextColor(SUB); setPadding(0, dp(2f).toInt(), 0, 0) }) }, LinearLayout.LayoutParams(0, -2, 1f))
             list.addView(c, LinearLayout.LayoutParams(-1, -2).apply { topMargin = dp(8f).toInt() }) }
     }
     /** One topic with all its parts. */
     private fun guideTopic(tp: Lessons.Topic) {
         for (q in tp.parts) { val c = LinearLayout(this).apply { orientation = LinearLayout.VERTICAL; background = bg(CARD, 16f); clipToOutline = true; val s = dp(14f).toInt(); setPadding(s, s, s, s) }
-            c.addView(TextView(this).apply { text = q.title; textSize = 16.5f; setTextColor(ACCENT); typeface = Typeface.create("sans-serif-medium", Typeface.NORMAL) })
+            c.addView(TextView(this).apply { text = q.title; textSize = Tok.SUBTITLE; setTextColor(ACCENT); typeface = Typeface.create("sans-serif-medium", Typeface.NORMAL) })
             if (q.pic != 0) c.addView(GuidePic(this, q.pic), LinearLayout.LayoutParams(-1, -2).apply { topMargin = dp(10f).toInt() })
-            c.addView(TextView(this).apply { text = q.text; textSize = 14f; setTextColor(0xFFD0D0D0.toInt()); setLineSpacing(0f, 1.15f); setPadding(0, dp(8f).toInt(), 0, 0) })
+            c.addView(TextView(this).apply { text = q.text; textSize = Tok.BODY; setTextColor(0xFFD0D0D0.toInt()); setLineSpacing(0f, 1.15f); setPadding(0, dp(8f).toInt(), 0, 0) })
             check(c, q)
             list.addView(c, LinearLayout.LayoutParams(-1, -2).apply { topMargin = dp(10f).toInt() }); sections.add(q.title.substringBefore(":").substringBefore(" (") to c) }
         val n = Lessons.topics.indexOf(tp) + 1
-        if (n < Lessons.topics.size) list.addView(TextView(this).apply { text = "Next: ${Lessons.topics[n].name}  ›"; textSize = 15f; gravity = Gravity.CENTER; setTextColor(Color.WHITE); background = bg(Theme.surface2, 14f); setPadding(0, dp(13f).toInt(), 0, dp(13f).toInt()); setOnClickListener { showTopic(n) }; squishy() },
+        if (n < Lessons.topics.size) list.addView(uiButton(this, "Next: ${Lessons.topics[n].name}  ›", Variant.SECONDARY) { showTopic(n) },
             LinearLayout.LayoutParams(-1, -2).apply { topMargin = dp(14f).toInt() })
         jumpBar()
     }
@@ -473,16 +467,16 @@ class SettingsActivity : Activity() {
     /** "Check your understanding": a tap opens the question, a second one shows the answer. */
     private fun check(c: LinearLayout, q: Lessons.Part) {
         val box = LinearLayout(this).apply { orientation = LinearLayout.VERTICAL; visibility = View.GONE }
-        val answer = TextView(this).apply { text = q.a; textSize = 14f; setTextColor(0xFFD0D0D0.toInt()); setLineSpacing(0f, 1.15f); visibility = View.GONE; setPadding(0, dp(10f).toInt(), 0, 0) }
-        val show = TextView(this).apply { text = "Show answer"; textSize = 14f; gravity = Gravity.CENTER; setTextColor(ACCENT); background = bg(Theme.surface2, 12f); setPadding(0, dp(11f).toInt(), 0, dp(11f).toInt()); squishy() }
+        val answer = TextView(this).apply { text = q.a; textSize = Tok.BODY; setTextColor(0xFFD0D0D0.toInt()); setLineSpacing(0f, 1.15f); visibility = View.GONE; setPadding(0, dp(10f).toInt(), 0, 0) }
+        val show = uiButton(this, "Show answer", Variant.SECONDARY)
         fun reveal(on: Boolean) { answer.visibility = if (on) View.VISIBLE else View.GONE; show.visibility = if (on) View.GONE else View.VISIBLE; if (on) { answer.alpha = 0f; answer.animate().alpha(1f).setDuration(180).start() } }
         show.setOnClickListener { reveal(true) }
-        box.addView(TextView(this).apply { text = q.q; textSize = 14.5f; setTextColor(Color.WHITE); setLineSpacing(0f, 1.15f); setPadding(0, 0, 0, dp(2f).toInt()) })
+        box.addView(TextView(this).apply { text = q.q; textSize = Tok.BODY; setTextColor(Color.WHITE); setLineSpacing(0f, 1.15f); setPadding(0, 0, 0, dp(2f).toInt()) })
         box.addView(show, LinearLayout.LayoutParams(-1, -2).apply { topMargin = dp(10f).toInt() }); box.addView(answer)
         val arrow = TextView(this).apply { text = "›"; textSize = 20f; setTextColor(ACCENT) }
         c.addView(View(this).apply { setBackgroundColor(0x22FFFFFF) }, LinearLayout.LayoutParams(-1, dp(1f).toInt().coerceAtLeast(1)).apply { topMargin = dp(14f).toInt() })
         c.addView(LinearLayout(this).apply { gravity = Gravity.CENTER_VERTICAL; setPadding(0, dp(12f).toInt(), 0, dp(8f).toInt())
-            addView(TextView(context).apply { text = "Check your understanding"; textSize = 14f; setTextColor(ACCENT) }, LinearLayout.LayoutParams(0, -2, 1f)); addView(arrow)
+            addView(TextView(context).apply { text = "Check your understanding"; textSize = Tok.BODY; setTextColor(ACCENT) }, LinearLayout.LayoutParams(0, -2, 1f)); addView(arrow)
             // Closing hides the answer again, so the question can be asked afresh.
             setOnClickListener { val open = box.visibility != View.VISIBLE; box.visibility = if (open) View.VISIBLE else View.GONE; arrow.animate().rotation(if (open) 90f else 0f).setDuration(160).start(); reveal(false) } })
         c.addView(box)
@@ -499,7 +493,7 @@ class SettingsActivity : Activity() {
         groups.forEach { folder(it.name, it.sub) }
         scroll.setOnScrollChangeListener { _, _, _, _, _ -> if (page == null) arrange(shown) }
         list.post { arrange(shown) }
-        list.addView(TextView(this).apply { text = versionLabel(); textSize = 12f; setTextColor(SUB); gravity = Gravity.CENTER
+        list.addView(TextView(this).apply { text = versionLabel(); textSize = Tok.CAPTION; setTextColor(SUB); gravity = Gravity.CENTER
             setPadding(0, dp(28f).toInt(), 0, dp(8f).toInt()); translationX = -dp(74f) / 2 })          // middle of the screen, not of the list
     }
 
@@ -597,7 +591,7 @@ class SettingsActivity : Activity() {
                     dropdown(v, listOf("Update with current setup", "Rename…", "Move up", "Move down", "Delete")) { i ->
                         when (i) {
                             0 -> { Presets.save(this, n); pill("Updated “$n”") }
-                            1 -> { val e = EditText(this).apply { setText(n); setSingleLine() }
+                            1 -> { val e = UiInput(this).apply { setText(n); setSingleLine() }
                                 dialog("Rename preset", e) { val t = e.text.toString().trim(); if (t.isNotEmpty()) { Presets.rename(this, n, t); fillPresets() } } }
                             2 -> { Presets.move(this, n, true); fillPresets() }
                             3 -> { Presets.move(this, n, false); fillPresets() }
@@ -801,7 +795,7 @@ class SettingsActivity : Activity() {
                     val guess = CubeLut.looksLog(l.name)
                     if (guess == null) keep(l, 0) else if (!isFinishing) {
                         // Made for flat film footage, by its name: ask, because it would look far too hard on a normal photo.
-                        var pick = guess; val box = RadioGroup(this).apply { CubeLut.INPUTS.forEachIndexed { i, t -> addView(RadioButton(this@SettingsActivity).apply { id = i + 1; text = t; textSize = 15f; setTextColor(Color.WHITE); buttonTintList = ColorStateList.valueOf(ACCENT); minHeight = dp(42f).toInt() }) }
+                        var pick = guess; val box = RadioGroup(this).apply { CubeLut.INPUTS.forEachIndexed { i, t -> addView(RadioButton(this@SettingsActivity).apply { id = i + 1; text = t; textSize = Tok.ACTION; setTextColor(Color.WHITE); buttonTintList = ColorStateList.valueOf(ACCENT); minHeight = dp(42f).toInt() }) }
                             check(guess + 1); setOnCheckedChangeListener { _, id -> pick = id - 1 } }
                         themedDialog(this, "Which footage is it made for?", "Cinema LUTs often expect flat log footage. The photo is converted to it first.", content = box, ok = "Add") { keep(l, pick) } }
                 }

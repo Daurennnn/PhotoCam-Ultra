@@ -2,6 +2,15 @@
 
 What changed for people who use the app. Newest first. Before 0.69 the app was called RAW Lab, in 0.69 and 0.70 PhotoCam Pro.
 
+## 0.78
+
+- **Easier to hit**: the buttons of the camera screen look the same but take a finger on a larger area; menus, filters of the gallery, settings and dialogs are 48 dp high
+- **Easier to read**: all texts of buttons, pages and menus reach the contrast of WCAG AA in every theme colour; fewer text sizes and greys
+- **Clear states**: no camera or no permission is said on the preview, with a button that helps; the empty gallery and empty filters have a way on; photos that are loading pulse, photos that can't be read say so
+- One main button per window stands out; choices, disabled and selected buttons look the same everywhere
+- Keyboard, S Pen and screen readers: visible focus on all buttons, "selected" and "loading" are spoken
+- For developers: a design system shared with GradeIt, see docs/DESIGN.md
+
 ## 0.77
 
 - The blurred border while zooming out is now shown in the phone's power saving too; only the app's own battery saving mode turns it off

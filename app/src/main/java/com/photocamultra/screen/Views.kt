@@ -386,7 +386,7 @@ object Theme {
     /** Dark surfaces with a hint of the theme colour: cards, menus, dialogs. */
     val surface get() = mix(0xFF121212.toInt(), accent, 0.06f)
     /** A step lighter: chips and values on cards. */
-    val surface2 get() = mix(0xFF1F1F1F.toInt(), accent, 0.12f)
+    val surface2 get() = mix(0xFF1E1E1E.toInt(), accent, 0.12f)
     /** Softer accent for secondary labels (wheel titles, notes). */
     val soft get() = mix(0xFFFFFFFF.toInt(), accent, 0.45f)
     /** Same colour with alpha. */
@@ -439,7 +439,7 @@ fun themedMenu(anchor: View, items: List<Mi>, title: String? = null, keepClear: 
         isClickable = true
     }
     if (title != null) col.addView(android.widget.TextView(ctx).apply {
-        text = title.uppercase(); textSize = 11f; letterSpacing = 0.12f; setTextColor(0x99FFFFFF.toInt())
+        text = title.uppercase(); textSize = Tok.CAPTION; letterSpacing = 0.12f; setTextColor(0x99FFFFFF.toInt())
         setPadding(ctx.dp(20f).toInt(), ctx.dp(8f).toInt(), ctx.dp(20f).toInt(), ctx.dp(6f).toInt())
     })
     // Card and side menu sit side by side in one box: the side menu always to the right of the card,
@@ -550,9 +550,9 @@ private fun dividerLp(ctx: Context) = android.widget.LinearLayout.LayoutParams(-
 private fun menuRow(ctx: Context, m: Mi) = android.widget.TextView(ctx).apply {
     text = if (m.color != null) (if (m.selected) android.text.SpannableStringBuilder(colorDotText(m.text, m.color)).append("   ✓") else colorDotText(m.text, m.color))
            else if (m.sub != null) m.text + "  ›" else m.text
-    textSize = 15f; setTextColor(if (m.color != null) m.color else if (m.selected) ACCENT else Color.WHITE)
+    textSize = Tok.ACTION; setTextColor(if (m.color != null) m.color else if (m.selected) ACCENT else Color.WHITE)
     typeface = if (m.selected) Typeface.DEFAULT_BOLD else Typeface.DEFAULT
-    minWidth = ctx.dp(150f).toInt()
+    minWidth = ctx.dp(150f).toInt(); minHeight = ctx.dp(Tok.TOUCH).toInt(); gravity = android.view.Gravity.CENTER_VERTICAL; isSelected = m.selected; isFocusable = true; foreground = Skin(ctx, Variant.ICON)
     setPadding(ctx.dp(20f).toInt(), ctx.dp(11f).toInt(), ctx.dp(24f).toInt(), ctx.dp(11f).toInt())
     background = android.graphics.drawable.RippleDrawable(android.content.res.ColorStateList.valueOf(Theme.a(0x33)), null,
         android.graphics.drawable.ColorDrawable(Color.WHITE))
@@ -741,7 +741,7 @@ class ResetButton(ctx: Context) : View(ctx) {
     private val head = Path()
     init { squishy() }
     override fun onDraw(c: Canvas) {
-        val cx = width / 2f; val cy = height / 2f; val r = min(cx, cy)
+        val cx = width / 2f; val cy = height / 2f; val r = min(cx, cy) * 38 / Tok.TOUCH          // the rest is only for the finger
         c.drawCircle(cx, cy, r, bg)
         // Circle arrow turning back (anticlockwise), ending at the upper left.
         val a = r * 0.42f; val s = r * 0.24f
@@ -785,10 +785,10 @@ fun android.app.Activity.pill(text: String, long: Boolean = false) {
     val decor = window.decorView as? android.view.ViewGroup ?: return
     (decor.findViewWithTag<View>("photocam-pill"))?.let { decor.removeView(it) }
     val t = android.widget.TextView(this).apply {
-        tag = "photocam-pill"; this.text = text; textSize = 13.5f; setTextColor(Color.WHITE); gravity = android.view.Gravity.CENTER
+        tag = "photocam-pill"; this.text = text; textSize = Tok.LABEL; setTextColor(Color.WHITE); gravity = android.view.Gravity.CENTER
         maxWidth = (resources.displayMetrics.widthPixels * 0.86f).toInt()
         background = android.graphics.drawable.GradientDrawable().apply { setColor(Theme.alpha(Theme.surface, 0xF2)); cornerRadius = Theme.r(dp(20f)); setStroke(dp(1f).toInt(), Theme.a(0x66)) }
-        setPadding(dp(16f).toInt(), dp(10f).toInt(), dp(16f).toInt(), dp(10f).toInt()); elevation = dp(8f); alpha = 0f
+        setPadding(dp(16f).toInt(), dp(10f).toInt(), dp(16f).toInt(), dp(10f).toInt()); elevation = dp(8f); alpha = 0f; accessibilityLiveRegion = View.ACCESSIBILITY_LIVE_REGION_POLITE
     }
     val turned = Theme.uiRot != 0 && this is MainActivity
     if (turned) t.maxWidth = (resources.displayMetrics.heightPixels * 0.6f).toInt()
@@ -801,11 +801,7 @@ fun android.app.Activity.pill(text: String, long: Boolean = false) {
 }
 
 /** Text field styled for the dark dialogs. */
-fun themedEdit(ctx: Context, value: String = "", hint: String? = null): android.widget.EditText = android.widget.EditText(ctx).apply {
-    setText(value); this.hint = hint; setSingleLine(); setTextColor(Color.WHITE); setHintTextColor(0xFF777777.toInt()); textSize = 16f
-    backgroundTintList = android.content.res.ColorStateList.valueOf(Theme.accent)
-    highlightColor = Theme.a(0x55)
-}
+fun themedEdit(ctx: Context, value: String = "", hint: String? = null): UiInput = UiInput(ctx).apply { setText(value); this.hint = hint }
 
 /** Dialog in the app's style: dark rounded card, white title, accent (or red) action and a plain Cancel. */
 fun themedDialog(ctx: Context, title: String, message: String? = null, content: View? = null, ok: String = "OK",
@@ -816,17 +812,14 @@ fun themedDialog(ctx: Context, title: String, message: String? = null, content: 
         background = android.graphics.drawable.GradientDrawable().apply { setColor(Theme.surface); cornerRadius = Theme.r(ctx.dp(22f)); setStroke(ctx.dp(1f).toInt(), Theme.a(0x40)) }
         val p = ctx.dp(22f).toInt(); setPadding(p, p, p, ctx.dp(10f).toInt())
     }
-    col.addView(android.widget.TextView(ctx).apply { text = title; textSize = 18f; setTextColor(Color.WHITE); typeface = Typeface.create("sans-serif-medium", Typeface.NORMAL) })
-    message?.let { m -> col.addView(android.widget.TextView(ctx).apply { text = m; textSize = 14f; setTextColor(0xFFAAAAAA.toInt()); setPadding(0, ctx.dp(10f).toInt(), 0, 0) }) }
+    col.addView(android.widget.TextView(ctx).apply { text = title; textSize = Tok.TITLE; setTextColor(Color.WHITE); typeface = Typeface.create("sans-serif-medium", Typeface.NORMAL) })
+    message?.let { m -> col.addView(android.widget.TextView(ctx).apply { text = m; textSize = Tok.BODY; setTextColor(Tok.MUTED); setPadding(0, ctx.dp(10f).toInt(), 0, 0) }) }
     content?.let { col.addView(it, android.widget.LinearLayout.LayoutParams(-1, if (it is android.widget.ScrollView) 0 else -2, if (it is android.widget.ScrollView) 1f else 0f).apply { topMargin = ctx.dp(12f).toInt() }) }
     val row = android.widget.LinearLayout(ctx).apply { orientation = android.widget.LinearLayout.HORIZONTAL; gravity = android.view.Gravity.END }
-    /** A dialog button. */
-    fun b(t: String, color: Int, bold: Boolean, f: () -> Unit) = android.widget.TextView(ctx).apply {
-        text = t; textSize = 15f; setTextColor(color); typeface = if (bold) Typeface.DEFAULT_BOLD else Typeface.DEFAULT
-        setPadding(ctx.dp(16f).toInt(), ctx.dp(14f).toInt(), ctx.dp(16f).toInt(), ctx.dp(12f).toInt()); setOnClickListener { f() }; squishy()
-    }
-    if (cancel) row.addView(b("Cancel", 0xCCFFFFFF.toInt(), false) { d.dismiss() })
-    row.addView(b(ok, if (danger) 0xFFFF6E6E.toInt() else Theme.accent, true) { d.dismiss(); onOk() })
+    // A text field says below it what is wrong with the text; the window stays open until it is right.
+    (content as? UiInput)?.let { f -> val why = android.widget.TextView(ctx).apply { textSize = Tok.CAPTION; setTextColor(Tok.DANGER); visibility = View.GONE; setPadding(0, ctx.dp(Tok.XS).toInt(), 0, 0) }; f.onProblem = { w -> why.text = w ?: ""; why.visibility = if (w == null) View.GONE else View.VISIBLE }; col.addView(why) }
+    if (cancel) row.addView(uiButton(ctx, "Cancel", Variant.GHOST) { d.dismiss() }.apply { setTextColor(Tok.TEXT) })
+    row.addView(uiButton(ctx, ok, if (danger) Variant.DANGER else Variant.PRIMARY) { if ((content as? UiInput)?.valid() != false) { d.dismiss(); onOk() } }.apply { if (!danger) { val h = ctx.dp(20f).toInt(); setPadding(h, 0, h, 0) } }, android.widget.LinearLayout.LayoutParams(-2, -2).apply { leftMargin = ctx.dp(Tok.XS).toInt() })
     col.addView(row, android.widget.LinearLayout.LayoutParams(-1, -2).apply { topMargin = ctx.dp(10f).toInt() })
     d.requestWindowFeature(android.view.Window.FEATURE_NO_TITLE)
     if (ctx is MainActivity && Theme.uiRot != 0) col.rotation = Theme.uiRot.toFloat()
@@ -840,11 +833,10 @@ fun themedDialog(ctx: Context, title: String, message: String? = null, content: 
 fun android.app.Activity.screenHeader(title: String, sub: String? = null): View {
     val col = android.widget.LinearLayout(this).apply { orientation = android.widget.LinearLayout.VERTICAL; setPadding(dp(14f).toInt(), dp(18f).toInt(), dp(14f).toInt(), dp(6f).toInt()) }
     val bar = android.widget.LinearLayout(this).apply { orientation = android.widget.LinearLayout.HORIZONTAL; gravity = android.view.Gravity.CENTER_VERTICAL }
-    bar.addView(android.widget.TextView(this).apply { text = "‹"; textSize = 30f; setTextColor(Color.WHITE)
-        setPadding(dp(4f).toInt(), 0, dp(14f).toInt(), dp(4f).toInt()); setOnClickListener { finish() }; squishy() })
-    bar.addView(android.widget.TextView(this).apply { text = title; textSize = 26f; setTextColor(Color.WHITE); typeface = Typeface.create("sans-serif-medium", Typeface.NORMAL) })
+    bar.addView(android.widget.TextView(this).apply { text = "‹"; textSize = 30f; look(Variant.ICON); contentDescription = "Back"; setOnClickListener { finish() } })
+    bar.addView(android.widget.TextView(this).apply { text = title; textSize = Tok.HEADLINE; setTextColor(Color.WHITE); typeface = Typeface.create("sans-serif-medium", Typeface.NORMAL) })
     col.addView(bar)
-    sub?.let { s -> col.addView(android.widget.TextView(this).apply { text = s; textSize = 12.5f; setTextColor(0xFF8A8A8A.toInt()); setPadding(dp(32f).toInt(), 0, 0, dp(4f).toInt()) }) }
+    sub?.let { s -> col.addView(android.widget.TextView(this).apply { text = s; textSize = Tok.LABEL; setTextColor(Tok.FAINT); setPadding(dp(4f).toInt(), 0, 0, dp(4f).toInt()) }) }
     return col
 }
 
@@ -856,7 +848,7 @@ class PresetIcon(ctx: Context) : View(ctx) {
     private val path = Path()
     init { squishy(); contentDescription = "Presets" }
     // A plain View would take all the height it's offered in the top bar: keep it button-sized.
-    override fun onMeasure(w: Int, h: Int) = setMeasuredDimension(resolveSize(dp(44f).toInt(), w), resolveSize(dp(40f).toInt(), h))
+    override fun onMeasure(w: Int, h: Int) = setMeasuredDimension(resolveSize(dp(Tok.TOUCH).toInt(), w), resolveSize(dp(Tok.TOUCH).toInt(), h))
     /** Three sliders with a bookmark over the right end of the upper two. Drawn on a 440 × 410 grid. */
     override fun onDraw(c: Canvas) {
         val k = min(dp(24f), min(width * 0.8f, height * 0.7f)) / 440f
