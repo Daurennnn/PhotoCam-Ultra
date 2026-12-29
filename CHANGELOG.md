@@ -2,6 +2,16 @@
 
 What changed for people who use the app. Newest first. Before 0.69 the app was called RAW Lab, in 0.69 and 0.70 PhotoCam Pro.
 
+## 0.79
+
+- **Low noise keeps the detail**: in P mode every frame gets a much shorter shutter (zoom counted), with more ISO, slightly darker frames and up to twice as many of them instead. The sharpest of the first frames leads, blurred ones and those that don't fit exactly count less
+- **Low noise and Night sky show the merged photo** in the gallery. Before, the picture shown was the camera's JPEG of the first frame, with its blur and noise
+- **Best settings** behind the ? of every drive mode, and a ? with best settings for P, S, ISO and M
+- **Wake-up slider** of the resting screen: much larger, white text in 20 dp, outline in the theme colour. Touching the dark screen makes it readable for some seconds
+- **Finer histogram, waveform, RGB parade and vectorscope**: twice the detail in both directions, the histogram shows all 256 levels, and they follow the picture faster. While the app saves battery they stay as light as before
+- **Reset** keeps the file format (RAW stays RAW) and puts focus on AF-C. Before, it switched to RAW+JPG and AF-S
+- Holding the filter button: a line sets Standard apart from the films
+
 ## 0.78
 
 - **Easier to hit**: the buttons of the camera screen look the same but take a finger on a larger area; menus, filters of the gallery, settings and dialogs are 48 dp high

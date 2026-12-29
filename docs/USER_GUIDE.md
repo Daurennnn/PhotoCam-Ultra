@@ -39,7 +39,7 @@ The app has no internet permission. It can't send anything anywhere.
 | 4 | **Presets**: your saved setups | list | |
 | 5 | **Settings** | open | |
 | 6 | **AF points** on or off (only in AF-C Wide) | switch | |
-| 7 | **Reset** the camera settings | reset | undo |
+| 7 | **Reset** the camera settings: P, single photo, AF-C, 1×. The file format stays | reset | undo |
 | 8 | **Lens strip**: numbers are focal lengths in mm, a dot marks a real lens | choose | slide |
 | 9 | **Filters** | live strip | slide up to try them one by one |
 | 10 | **Small arrow**: hides the button rows | fold | |
@@ -129,7 +129,7 @@ The JPG has the film in it. The RAW keeps its own colours, and the film is store
 | **Single** | one photo; hold for a burst | |
 | **Bracketing (AEB)** | the same photo at several brightnesses, merged if you like | |
 | **HDR merge** | one RAW with detail in bright and dark parts. Choose *Highlights* and *Shadows* on the live picture | |
-| **Low noise** | several equal frames averaged: 4 halve the noise, 16 bring it down to a quarter | |
+| **Low noise** | several equal frames averaged: 4 halve the noise, 16 bring it down to a quarter. Use P mode: the app then keeps every frame short, so nothing blurs | |
 | **High resolution** | twice the width and height from the small shake of your hands | no! |
 | **ND / long exposure** | smooth water, empty squares, even by day | yes |
 | **Light trails** | cars become lines | yes |
@@ -138,6 +138,8 @@ The JPG has the film in it. The RAW keeps its own colours, and the film is store
 | **Focus bracketing** | sharp from front to back, for close-ups | yes |
 | **Timelapse** | a photo every few seconds, and a video at the end | yes |
 | **Motion / lightning trigger** | the phone shoots when something moves or flashes | yes |
+
+The **?** beside every mode, and beside P, S, ISO and M, explains it and lists the settings that give the best results.
 
 Pressing the shutter during a series stops it. A merge that is stopped early uses the frames taken so far. After slow modes the app returns to Single.
 

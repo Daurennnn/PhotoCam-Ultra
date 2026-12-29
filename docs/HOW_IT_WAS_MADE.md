@@ -295,6 +295,10 @@ fade out, burnt-out ones don't count. *Deghosting*: if a pixel differs from the 
 a moving person comes from one frame. The idea of merging aligned RAW bursts is described in Google's
 [HDR+ paper](https://research.google/pubs/burst-photography-for-high-dynamic-range-and-low-light-imaging-on-mobile-cameras/).
 
+Low noise adds three things, because averaging can remove noise but never blur. `lowPlan` (MainActivity) keeps each shutter at half of 1 / focal length.
+`Sharp` measures every frame, across and down separately, since a hand shakes in one direction: the sharpest of the first three becomes the
+reference, smeared ones count less. And because frames can only be moved by even pixels, `quadsFit` lets the frames count most that already lie right.
+
 `MergePlan.frames` chooses the exposures: from the highlight to the shadow exposure in steps of at most 2 EV. A frame that would be too long for a hand
 is taken several times instead.
 

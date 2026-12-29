@@ -44,7 +44,8 @@ when a stacker needs more. Detail keeps all its frames, so its count is limited 
 ## High resolution and Low noise
 High resolution (`DetailStacker`) keeps all frames, takes the sharpest of the first three as reference, counts blurred frames less and
 sharpens the result between same-coloured neighbours (`sharp`). Low noise is `MergeMode.CLEAN`: equal frames through HdrStacker with
-deghosting. In P mode both use a shutter short enough for a hand (`steady` in MainActivity) and more ISO.
+deghosting. The sharpest of the first three frames is the reference, blurred frames and places that miss the pixel grid count less
+(`Sharp`, `quadsFit`). In P mode both use a shutter short enough for a hand and more ISO (`steady` and `lowPlan` in MainActivity).
 
 ## Testing without a phone
 Merges are plain Kotlin and run on a computer: `MergeSession.addFrame(ShortArray, …)` with made-up scenes. `tools/tests`
