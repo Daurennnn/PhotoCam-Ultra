@@ -386,7 +386,7 @@ class MainActivity : Activity(), CameraController.Listener {
         lookBtn = LookButton(this).apply { setOnClickListener { pickLook() }; active = !prefs.look.isNone }
         // Hold and slide up the long side: filters change live; back on the button = the one you had.
         var fs = listOf<FilterChoice>()
-        holdScrub(lookBtn, { closeFilters(); fs = filterChoices(); fs.map { it.name } }, { fs.indexOfFirst { it.inUse() }.coerceAtLeast(0) }, up = true, live = { useFilter(fs[it]) }) { toast(fs[it].about) }
+        holdScrub(lookBtn, { closeFilters(); fs = filterChoices(); fs.map { it.name } }, { fs.indexOfFirst { it.inUse() }.coerceAtLeast(0) }, up = true, live = { useFilter(fs[it]) }, split = true) { toast(fs[it].about) }
         // Bottom-right corner of the preview, level with the lens strip (whose numbers fade before reaching it).
         previewFrame.addView(lookBtn, FrameLayout.LayoutParams(dp(Tok.TOUCH).toInt(), dp(Tok.TOUCH).toInt(), Gravity.BOTTOM or Gravity.END).apply {
             bottomMargin = dp(33f).toInt(); rightMargin = dp(8f).toInt() })
@@ -508,7 +508,7 @@ class MainActivity : Activity(), CameraController.Listener {
         addContentView(menuTab, FrameLayout.LayoutParams(dp(46f).toInt(), dp(26f).toInt(), Gravity.TOP or Gravity.CENTER_HORIZONTAL))
         previewFrame.addOnLayoutChangeListener { _, _, _, _, _, _, _, _, _ -> placeMenuTab() }
         applyMenu()
-        sleepView = SleepView(this).apply { visibility = View.GONE; onWake = { wake(); armSleep() } }
+        sleepView = SleepView(this).apply { visibility = View.GONE; onWake = { wake(); armSleep() }; onTouched = { sleepLight(true) } }
         addContentView(sleepView, ViewGroup.LayoutParams(-1, -1))
 
         val gd = GestureDetector(this, object : GestureDetector.SimpleOnGestureListener() {
@@ -1808,9 +1808,9 @@ class MainActivity : Activity(), CameraController.Listener {
                 launch(List(q.frames) { ShotSpec(q.exp, q.iso, null, "") }, ms)
             }
             Drive.LOWNOISE -> {
-                val (e, i) = steady(ln, exp, iso, 1.0); val n = prefs.lowFrames
-                val ms = newMerge(MergeMode.CLEAN, n, true, Blend.AVERAGE, 0.0, "LOWNOISE")
-                launch(List(n) { ShotSpec(e, i, null, "") }, ms)
+                val q = lowPlan(ln, exp, iso)
+                val ms = newMerge(MergeMode.CLEAN, q.frames, true, Blend.AVERAGE, q.lift, "LOWNOISE")
+                launch(List(q.frames) { ShotSpec(q.exp, q.iso, null, "") }, ms)
             }
             Drive.DETAIL -> {
                 val n = prefs.detailFrames; val (e, i) = steady(ln, exp, iso, 2.5)
@@ -1841,6 +1841,25 @@ class MainActivity : Activity(), CameraController.Listener {
         val want = (1e9 / (max(ln.eq, 24f) * k)).toLong(); if (e0 <= want) return e0 to iso
         val top = min(min(ln.isoGain, 3200), iso * 6).coerceAtLeast(iso); val light = e0.toDouble() * iso
         val i = (light / want).coerceAtMost(top.toDouble()); return (light / i).toLong().coerceIn(ln.expMin, ln.expMax) to i.roundToInt()
+    }
+
+    /** Frames of a low noise photo: shutter and ISO of each, how many, and how many stops darker than metered they are (made up for when the RAW opens). */
+    private class LowPlan(val exp: Long, val iso: Int, val frames: Int, val lift: Double)
+    /**
+     * Low noise in P mode. Blur by a shaking hand can't be taken out of a photo any more, noise can: so the shutter gets half the time of the
+     * usual rule for hands (1 / focal length, zoom counted), the ISO goes as high as the sensor really amplifies, then the frames may be up to
+     * two stops darker, and only what is still missing makes the shutter longer. Up to twice as many frames collect the light that short ones lose.
+     */
+    private fun lowPlan(ln: Lens, exp: Long, iso: Int): LowPlan {
+        val n = prefs.lowFrames; val e0 = exp.coerceAtMost(ln.expMax); if (prefs.mode != ExpMode.P || !ln.manual) return LowPlan(e0, iso, n, 0.0)
+        val hand = max(ln.eq, 24f) * prefs.zoom.coerceIn(1f, 3f); val want = 1e9 / (hand * 2); if (e0 <= want) return LowPlan(e0, iso, n, 0.0)
+        val light = e0.toDouble() * iso; val top = max(ln.isoGain, iso)
+        val i = (light / want).coerceAtMost(top.toDouble()).roundToInt()
+        val missing = light / i / want                                       // how many times too dark at the wanted shutter
+        val e = (want * max(1.0, missing / 4)).toLong().coerceIn(ln.expMin, e0)
+        val lift = (Math.log(light / (e.toDouble() * i)) / Math.log(2.0)).coerceAtLeast(0.0)
+        val old = min(e0.toDouble(), 1e9 / hand)                              // the usual rule: the light it would collect is the goal
+        return LowPlan(e, i, (n * old / e).roundToInt().coerceIn(n, max(n, min(2 * n, 32))), if (lift < 0.05) 0.0 else lift)
     }
 
     /** Slow modes are for one photo: when it is taken, the next press is a normal one again (Settings: Return to Single). */
@@ -2474,9 +2493,8 @@ class MainActivity : Activity(), CameraController.Listener {
         com.photocamultra.dropdown(anchor, items, checked, title, lensStrip, onPick)
 
     /** List of exposure modes. */
-    private fun pickMode() = dropdown(modeBtn, listOf("P – Program", "S – Shutter priority", "ISO – ISO priority", "M – Manual"), prefs.mode.ordinal) {
-        setExpMode(ExpMode.values()[it]); tellMode()
-    }
+    private fun pickMode() { val names = listOf("P – Program", "S – Shutter priority", "ISO – ISO priority", "M – Manual")
+        themedMenu(modeBtn, ExpMode.values().map { m -> Mi(names[m.ordinal], m == prefs.mode, help = Help.modeHelp[m]) { setExpMode(m); tellMode() } }, keepClear = lensStrip) }
     /** Short message that explains the exposure mode. */
     private fun tellMode() = toast(Help.mode[prefs.mode] ?: "")
     /** Changes P, S, ISO or M and shows the wheels for it. */
@@ -2491,16 +2509,16 @@ class MainActivity : Activity(), CameraController.Listener {
     /**
      * Press and hold (~0.3 s), then slide along the long side of the phone, away from the top bar: the options are
      * listed beside the finger and the one level with it is picked on release. Back on the bar = no change.
-     * A quick tap is left to the view's normal click (the dropdown).
+     * A quick tap is left to the view's normal click (the dropdown). [split]: a line sets the first option (none, standard) apart.
      */
-    private fun holdScrub(v: View, labels: () -> List<String>, cur: () -> Int, up: Boolean = false, live: ((Int) -> Unit)? = null, apply: (Int) -> Unit) {
+    private fun holdScrub(v: View, labels: () -> List<String>, cur: () -> Int, up: Boolean = false, live: ((Int) -> Unit)? = null, split: Boolean = false, apply: (Int) -> Unit) {
         var downX = 0f; var lastY = 0f; var scrubbing = false; var start = 0; var idx = 0
         val loc = IntArray(2)
         fun pick(list: ScrubList): Int { previewFrame.getLocationOnScreen(loc); return list.indexAt(lastY - loc[1], idx, start) }
         val begin = Runnable {
             val list = scrubList ?: ScrubList(this).also { scrubList = it; previewFrame.addView(it, FrameLayout.LayoutParams(-1, -1)) }
             val names = labels()
-            scrubbing = true; start = cur(); idx = start
+            scrubbing = true; start = cur(); idx = start; list.split = split && names.size > 1
             if (up) list.open(names, start, v.top - dp(4f), topBar.bottom + dp(6f), v.left - dp(16f), true)
             else list.open(names, start, topBar.bottom + dp(6f), previewFrame.height - dp(8f), v.right + dp(28f), false)
             idx = pick(list); list.index = idx; if (idx != start) live?.invoke(idx)
@@ -2700,7 +2718,7 @@ class MainActivity : Activity(), CameraController.Listener {
         if (shootingNow()) { toast("Stop shooting first"); return }
         endPick()
         val f = prefs.format
-        prefs.restoreShooting(b); beforeReset = null; defaultsSeen = null
+        prefs.restoreShooting(b); prefs.format = f; beforeReset = null; defaultsSeen = null
         reloadSetup(f); toast("Settings restored")
     }
 
@@ -2766,7 +2784,7 @@ class MainActivity : Activity(), CameraController.Listener {
         wbPanel.visibility = View.GONE
         sleepView.reset(); sleepView.text = overlay.intervalText ?: ""
         sleepView.visibility = View.VISIBLE
-        window.attributes = window.attributes.apply { screenBrightness = 0.01f }
+        sleepLight(false)
         texture.sleeping = true
         cam.analyzer.paused = !trigArmed      // the trigger still needs to watch the preview
         sensorManager?.unregisterListener(levelListener)
@@ -2777,9 +2795,17 @@ class MainActivity : Activity(), CameraController.Listener {
             View.SYSTEM_UI_FLAG_HIDE_NAVIGATION or View.SYSTEM_UI_FLAG_IMMERSIVE_STICKY }
     }
 
+    private val dimAgain = Runnable { if (sleeping) sleepLight(false) }
+    /** Dark while nobody looks; [touched] = readable for some seconds, so the wake-up slider can be found. */
+    private fun sleepLight(touched: Boolean) {
+        main.removeCallbacks(dimAgain); sleepView.lit = touched
+        window.attributes = window.attributes.apply { screenBrightness = if (touched) 0.5f else 0.05f }
+        if (touched) main.postDelayed(dimAgain, 6000)
+    }
+
     /** Screen back on after a swipe. */
     private fun wake() {
-        main.removeCallbacks(sleepRunnable)
+        main.removeCallbacks(sleepRunnable); main.removeCallbacks(dimAgain)
         if (!sleeping) return
         sleeping = false
         sleepView.visibility = View.GONE

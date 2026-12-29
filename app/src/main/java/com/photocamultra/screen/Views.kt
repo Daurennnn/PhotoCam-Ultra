@@ -302,41 +302,53 @@ class WbPadView(ctx: Context) : View(ctx) {
 class SleepView(ctx: Context) : View(ctx) {
     var text = ""; set(v) { field = v; invalidate() }
     var onWake: (() -> Unit)? = null
-    private val tp = Paint(Paint.ANTI_ALIAS_FLAG).apply { color = 0xFF9A9A9A.toInt(); textSize = dp(12f); textAlign = Paint.Align.CENTER }
-    private val track = Paint(Paint.ANTI_ALIAS_FLAG).apply { color = 0xFF2E2E2E.toInt() }
-    private val knob = Paint(Paint.ANTI_ALIAS_FLAG).apply { color = 0xFFB0B0B0.toInt() }
-    private val hint = Paint(Paint.ANTI_ALIAS_FLAG).apply { color = 0xFF7A7A7A.toInt(); textSize = dp(11f); textAlign = Paint.Align.CENTER }
+    /** Any touch of the dark screen. */
+    var onTouched: (() -> Unit)? = null
+    /** Just touched: everything at full strength. */
+    var lit = false; set(v) { field = v; invalidate() }
+    private val tp = Paint(Paint.ANTI_ALIAS_FLAG).apply { textAlign = Paint.Align.CENTER }
+    private val track = Paint(Paint.ANTI_ALIAS_FLAG)
+    private val hint = Paint(Paint.ANTI_ALIAS_FLAG).apply { textSize = dp(20f); textAlign = Paint.Align.CENTER; typeface = Typeface.create("sans-serif-medium", Typeface.BOLD) }
     private var knobX = 0f
     private var dragging = false
     private var shift = 0
-    private val tw get() = dp(190f)
-    private val th get() = dp(40f)
+    private val tw get() = min(dp(320f), width - dp(40f))
+    private val th get() = dp(68f)
     /** Left edge of the wake-up slider. */
     private fun trackLeft() = (width - tw) / 2
-    /** Top edge of the wake-up slider. */
-    private fun trackTop() = height - dp(110f)
+    /** Top edge of the wake-up slider. It moves a little each time, so nothing burns into the screen. */
+    private fun trackTop() = height - dp(150f) - shift * dp(6f)
+
+    init { contentDescription = "Screen is resting. Slide to wake" }
 
     /** Slider back to the start. */
     fun reset() { knobX = 0f; dragging = false; shift = (shift + 1) % 5; invalidate() }
 
     override fun onDraw(c: Canvas) {
         c.drawColor(Color.BLACK)
-        val y = height * (0.30f + shift * 0.06f)
-        text.split("\n").forEachIndexed { i, line -> c.drawText(line, width / 2f, y + i * dp(17f), tp) }
-        val l = trackLeft(); val t = trackTop()
-        c.drawRoundRect(l, t, l + tw, t + th, th / 2, th / 2, track)
-        if (knobX < dp(20f)) c.drawText("slide to wake  ›", l + tw / 2 + dp(14f), t + th / 2 + dp(4f), hint)
-        val r = th / 2 - dp(4f)
-        c.drawCircle(l + th / 2 + knobX, t + th / 2, r, knob)
+        val lines = text.split("\n"); tp.color = if (lit) Color.WHITE else 0xFFCCCCCC.toInt(); tp.textSize = dp(20f)
+        val wide = lines.maxOf { tp.measureText(it) }; if (wide > width - dp(32f)) tp.textSize *= (width - dp(32f)) / wide
+        val y = height * (0.28f + shift * 0.05f)
+        lines.forEachIndexed { i, line -> c.drawText(line, width / 2f, y + i * dp(30f), tp) }
+        val l = trackLeft(); val t = trackTop(); val m = dp(1.5f)
+        track.style = Paint.Style.FILL; track.color = if (lit) 0xFF3A3A3A.toInt() else 0xFF242424.toInt(); c.drawRoundRect(l, t, l + tw, t + th, th / 2, th / 2, track)
+        track.style = Paint.Style.STROKE; track.strokeWidth = dp(2.5f); track.color = Theme.accent; c.drawRoundRect(l + m, t + m, l + tw - m, t + th - m, th / 2, th / 2, track)
+        hint.color = Color.WHITE; hint.alpha = (255 * (1 - knobX / (tw - th) * 1.6f)).toInt().coerceIn(0, 255)
+        c.drawText("Slide to wake", l + th + (tw - th) / 2 - dp(6f), t + th / 2 - (hint.ascent() + hint.descent()) / 2, hint)
+        // Knob with an arrow in the theme colour.
+        val x = l + th / 2 + knobX; val cy = t + th / 2; val a = dp(8f)
+        track.style = Paint.Style.FILL; c.drawCircle(x, cy, th / 2 - dp(8f), track)
+        track.style = Paint.Style.STROKE; track.strokeWidth = dp(3.5f); track.strokeCap = Paint.Cap.ROUND; track.color = 0xFF141414.toInt()
+        c.drawLine(x - a * 0.5f, cy - a, x + a * 0.5f, cy, track); c.drawLine(x + a * 0.5f, cy, x - a * 0.5f, cy + a, track)
     }
 
     override fun onTouchEvent(e: MotionEvent): Boolean {
         val l = trackLeft(); val t = trackTop(); val maxX = tw - th
         when (e.actionMasked) {
-            MotionEvent.ACTION_DOWN -> dragging = e.y in (t - dp(20f))..(t + th + dp(20f)) && e.x in (l - dp(10f))..(l + th + dp(30f))
+            MotionEvent.ACTION_DOWN -> { onTouched?.invoke(); dragging = e.y in (t - dp(24f))..(t + th + dp(24f)) && e.x in (l - dp(16f))..(l + th + dp(40f)) }
             MotionEvent.ACTION_MOVE -> if (dragging) { knobX = (e.x - l - th / 2).coerceIn(0f, maxX); invalidate() }
             MotionEvent.ACTION_UP, MotionEvent.ACTION_CANCEL -> {
-                if (dragging && knobX > maxX * 0.85f) { buzz(HapticFeedbackConstants.CONFIRM); onWake?.invoke() }
+                if (dragging && knobX > maxX * 0.8f) { buzz(HapticFeedbackConstants.CONFIRM); onWake?.invoke() }
                 knobX = 0f; dragging = false; invalidate()
             }
         }
@@ -872,6 +884,8 @@ class ScrubList(ctx: Context) : View(ctx) {
     private var items = listOf<String>()
     private var from = 0f; private var side0 = 0f; private var pitch = 1f; private var up = false
     var index = 0; set(v) { field = v; invalidate() }
+    /** A line sets the first option (standard, none) apart from the others. */
+    var split = false
     private val card = Paint(Paint.ANTI_ALIAS_FLAG)
     private val text = Paint(Paint.ANTI_ALIAS_FLAG).apply { textSize = ctx.dp(15f); textAlign = Paint.Align.CENTER }
     private val bold = Typeface.create("sans-serif-medium", Typeface.BOLD)
@@ -912,6 +926,10 @@ class ScrubList(ctx: Context) : View(ctx) {
         card.style = Paint.Style.FILL
         c.save(); c.clipRect(r)
         val mid = from + dir * pitch * (index + 0.5f)
+        // Line between the first option and the others; with several columns also beside it.
+        if (split) { card.color = 0x80FFFFFF.toInt(); val ly = mid + dir * step * (lanes * 0.5f - index); val g = dp(0.75f)
+            c.drawRect(r.left + dp(8f), ly - g, left + laneW - (if (lanes > 1) 0f else dp(8f)), ly + g, card)
+            if (lanes > 1) c.drawRect(left + laneW - g, if (up) ly else r.top + dp(8f), left + laneW + g, if (up) r.bottom - dp(8f) else ly, card) }
         for (i in items.indices) {
             val on = i == index
             val cx = left + laneW * (i % lanes + 0.5f); val cy = mid + dir * step * (i - index)
