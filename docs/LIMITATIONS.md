@@ -1,6 +1,6 @@
 # Limitations, and what to work on next
 
-An honest list of what the app can't do, does badly or was never tried. If you want to help, start here. **State: version 0.79.**
+An honest list of what the app can't do, does badly or was never tried. If you want to help, start here. **State: version 0.80.**
 
 Difficulty: 🟢 a good first task · 🟡 needs some time · 🔴 hard, or needs special phones · ⛔ can't be solved by an app
 
@@ -33,7 +33,6 @@ Difficulty: 🟢 a good first task · 🟡 needs some time · 🔴 hard, or need
 | The app's own face search needs both eyes and a face that isn't too small | Android's old `FaceDetector` in `Faces` | 🟡 |
 | No eye autofocus, no animals | would need a model file, and the app wants to stay without libraries | 🔴 |
 | AF-T follows how a thing looks, so it can jump to something similar | `Tracker` | 🟡 |
-| **Known problem:** right after the app is opened for the first time, focus and maybe other camera settings can be unavailable (reported by a user, cause not yet checked) | app start, `MainActivity` / `CameraController` | 🟡 |
 
 ## Screens
 

@@ -2,6 +2,10 @@
 
 What changed for people who use the app. Newest first. Before 0.69 the app was called RAW Lab, in 0.69 and 0.70 PhotoCam Pro.
 
+## 0.80
+
+- **First start**: focus and other camera settings work right away. Before, they could be unavailable until the app was opened a second time, because the cameras were read before you had allowed the camera
+
 ## 0.79
 
 - **Low noise keeps the detail**: in P mode every frame gets a much shorter shutter (zoom counted), with more ISO, slightly darker frames and up to twice as many of them instead. The sharpest of the first frames leads, blurred ones and those that don't fit exactly count less
