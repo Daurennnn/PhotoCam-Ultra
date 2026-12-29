@@ -142,7 +142,7 @@ class OverlayView(ctx: Context) : View(ctx) {
     private val crop = RectF()
 
     private val scopes = ScopePaint(ctx)
-    /** The scope in the corner, a new one about 12 times a second. */
+    /** The scope in the corner, a new one about 20 times a second. */
     /** Mode, shutter, ISO … while the phone is held sideways; null = shown by the screen itself. */
     var infoText: String? = null
     var scope: ScopePic? = null; set(v) { field = v; if (showHist) invalidate() }

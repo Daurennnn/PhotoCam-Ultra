@@ -29,28 +29,30 @@ object Scopes {
     /** Brightness of a colour, as video measures it (Rec. 709). */
     private fun lum(p: Int) = (0.2126f * (p shr 16 and 255) + 0.7152f * (p shr 8 and 255) + 0.0722f * (p and 255)).toInt().coerceIn(0, 255)
 
-    /** Computes a scope from a small upright sample of the live picture. */
-    fun of(kind: Scope, px: IntArray, w: Int, h: Int): ScopePic = when (kind) {
+    /** Computes a scope from a small upright sample of the live picture. [fine] = twice the detail in both directions, for a sample twice as large. */
+    fun of(kind: Scope, px: IntArray, w: Int, h: Int, fine: Boolean = false): ScopePic { val z = if (fine) 2 else 1; return when (kind) {
         Scope.HISTOGRAM -> {
-            val n = 64; val b = Array(4) { FloatArray(n) }
-            for (p in px) { b[0][p shr 18 and 63]++; b[1][p shr 10 and 63]++; b[2][p shr 2 and 63]++; b[3][lum(p) shr 2]++ }
+            // Fine: one bar for each of the 256 levels, evened out a little with the neighbours, because the camera leaves some levels empty.
+            val n = if (fine) 256 else 64; val s = if (fine) 0 else 2; val b = Array(4) { FloatArray(n) }
+            for (p in px) { b[0][(p shr 16 and 255) shr s]++; b[1][(p shr 8 and 255) shr s]++; b[2][(p and 255) shr s]++; b[3][lum(p) shr s]++ }
+            if (fine) for (a in b) { val o = a.copyOf(); for (i in 1 until n - 1) { val i0 = max(1, i - 2); val i1 = min(n - 2, i + 2); var t = 0f; for (j in i0..i1) t += o[j]; a[i] = t / (i1 - i0 + 1) } }
             // One scale for all four, as square roots: small peaks at the ends matter most and would vanish otherwise.
             val top = sqrt(b.maxOf { it.max() }).coerceAtLeast(1f); for (a in b) for (i in 0 until n) a[i] = sqrt(a[i]) / top
             ScopePic(kind, n, 1, null, b) }
-        Scope.WAVEFORM -> { val W = 128; val H = 72; val o = IntArray(W * H); trace(px, w, h, o, W, 0, W, H, 0xE4FFEE) { lum(it) }; ScopePic(kind, W, H, o, null) }
-        Scope.PARADE -> { val W = 132; val H = 72; val o = IntArray(W * H)
-            trace(px, w, h, o, W, 0, 42, H, 0xFF6464) { it shr 16 and 255 }; trace(px, w, h, o, W, 45, 42, H, 0x64F078) { it shr 8 and 255 }; trace(px, w, h, o, W, 90, 42, H, 0x6E9BFF) { it and 255 }
+        Scope.WAVEFORM -> { val W = 128 * z; val H = 76 * z; val o = IntArray(W * H); trace(px, w, h, o, W, 0, W, H, 0xE4FFEE) { lum(it) }; ScopePic(kind, W, H, o, null) }
+        Scope.PARADE -> { val W = 132 * z; val H = 76 * z; val o = IntArray(W * H)
+            trace(px, w, h, o, W, 0, 42 * z, H, 0xFF6464) { it shr 16 and 255 }; trace(px, w, h, o, W, 45 * z, 42 * z, H, 0x64F078) { it shr 8 and 255 }; trace(px, w, h, o, W, 90 * z, 42 * z, H, 0x6E9BFF) { it and 255 }
             ScopePic(kind, W, H, o, null) }
-        Scope.VECTOR -> { val S = 96; val cnt = IntArray(S * S); val o = IntArray(S * S)
+        Scope.VECTOR -> { val S = 96 * z; val cnt = IntArray(S * S); val o = IntArray(S * S)
             for (p in px) { val (x, y) = place(p, S); cnt[y * S + x]++ }
-            val k = 9000f / px.size
+            val k = 9000f * z * z / px.size
             for (y in 0 until S) for (x in 0 until S) { val c = cnt[y * S + x]; if (c == 0) continue
                 // Every point in the colour it stands for.
                 val u = (x - S / 2f) / (S / 2f) * REACH; val v = (S / 2f - y) / (S / 2f) * REACH; val l = 165f
                 val r = l + 1.5748f * v; val g = l - 0.1873f * u - 0.4681f * v; val b = l + 1.8556f * u; fun q(f: Float) = f.toInt().coerceIn(40, 255)
                 o[y * S + x] = (min(255f, 90 + 60 * c * k).toInt() shl 24) or (q(r) shl 16) or (q(g) shl 8) or q(b) }
             ScopePic(kind, S, S, o, null) }
-    }
+    } }
 
     /** Colour strength at the edge of the vectorscope, of at most 128. */
     const val REACH = 112f
@@ -95,7 +97,7 @@ class ScopePaint(ctx: Context) {
             c.restore()
             path.reset(); for (i in 0 until n) { val px = x + w * i / (n - 1); val py = y + h - b[3][i] * h * 0.96f; if (i == 0) path.moveTo(px, py) else path.lineTo(px, py) }; c.drawPath(path, edge)
             // Burnt out: a bar at the right edge in each colour that has reached the end.
-            for (k in 0..2) if (b[k][n - 1] > 0.08f) { clip.color = RGB[k] or 0xFF000000.toInt(); c.drawRect(x + w - 3 * u, y + h * k / 3, x + w, y + h * (k + 1) / 3, clip) }
+            for (k in 0..2) if ((n - n / 64 until n).maxOf { b[k][it] } > 0.08f) { clip.color = RGB[k] or 0xFF000000.toInt(); c.drawRect(x + w - 3 * u, y + h * k / 3, x + w, y + h * (k + 1) / 3, clip) }
             return }
         val px = s.px ?: return
         val m = bmp?.takeIf { it.width == s.w && it.height == s.h } ?: Bitmap.createBitmap(s.w, s.h, Bitmap.Config.ARGB_8888).also { bmp = it }
