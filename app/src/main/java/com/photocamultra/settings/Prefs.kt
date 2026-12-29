@@ -321,11 +321,13 @@ class Prefs(ctx: Context) {
     /** The shooting settings that differ from the defaults. */
     fun shootingNow(): Map<String, Any?> = sp.all.filterKeys { it in shooting }
 
-    /** Back to the default shooting setup (P, single, AF-S, matrix, ±0 EV, AWB…); returns what was set, for undo. */
+    /** What a reset leaves alone: the file format decides what is saved, not how the camera is set. */
+    private val keptByReset = listOf("format")
+    /** Back to the default shooting setup (P, single, AF-C, matrix, ±0 EV, AWB…); returns what was set, for undo. */
     fun resetShooting(): Map<String, Any?> {
         val before = shootingNow()
-        sp.edit().apply { shooting.forEach { remove(it) }; putInt("focusMode", 1)
-            putBoolean("peak", false); putString("guide", Guide.NONE.name) }.apply()
+        sp.edit().apply { (shooting - keptByReset).forEach { remove(it) }
+            putInt("focusMode", 0); putBoolean("peak", false); putString("guide", Guide.NONE.name) }.apply()
         return before
     }
     /** Puts shooting settings back. */
