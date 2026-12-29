@@ -61,6 +61,7 @@ class MainActivity : Activity(), CameraController.Listener {
     private val main = Handler(Looper.getMainLooper())
 
     private var lenses: List<Lens> = emptyList()
+    private var findingLenses = false
     private var lensIdx = 0
     private var resumed = false
     private var openedFormat: Format? = null
@@ -162,11 +163,19 @@ class MainActivity : Activity(), CameraController.Listener {
         Cleanup.schedule(this)
         findLenses()
     }
-    /** Asks the phone for its cameras, in the background. */
+    /**
+     * Asks the phone for its cameras, in the background. Only once the camera is allowed: without the permission Android leaves out some facts
+     * (how close a lens focuses, among others), and every lens would pass for fixed focus until the next start.
+     */
     private fun findLenses() {
+        if (findingLenses || lenses.isNotEmpty() || checkSelfPermission(Manifest.permission.CAMERA) != PackageManager.PERMISSION_GRANTED) return
+        findingLenses = true
         Thread {
-            val ls = Lenses.enumerate(cam.manager, getSharedPreferences("lenses", MODE_PRIVATE))
+            var ls = Lenses.enumerate(cam.manager, getSharedPreferences("lenses", MODE_PRIVATE))
+            // Right after "Allow" the facts may still be the reduced ones: if nothing can focus, one more look a moment later.
+            if (ls.none { it.canFocus }) { Thread.sleep(800); ls = Lenses.enumerate(cam.manager, getSharedPreferences("lenses", MODE_PRIVATE)) }
             main.post {
+                findingLenses = false
                 lenses = ls.filter { it.facing != CameraMetadata.LENS_FACING_EXTERNAL }
                 lensIdx = max(0, lenses.indexOfFirst { it.key == prefs.lensKey }.takeIf { it >= 0 }
                     ?: lenses.indexOfFirst { it.facing == CameraMetadata.LENS_FACING_BACK && it.eq in 20f..30f }.takeIf { it >= 0 }
@@ -189,6 +198,7 @@ class MainActivity : Activity(), CameraController.Listener {
         orientationListener?.enable()
         listenLevel()
         startLocation()
+        findLenses()                   // allowed just now, in the dialog or in the phone's settings
         maybeOpen()
         Thread { val n = runCatching { Cleanup.sweep(this) }.getOrDefault(0); main.post { refreshThumb() } }.start()
     }
@@ -208,7 +218,7 @@ class MainActivity : Activity(), CameraController.Listener {
     }
 
     override fun onRequestPermissionsResult(code: Int, p: Array<out String>, r: IntArray) {
-        if (r.firstOrNull() == PackageManager.PERMISSION_GRANTED) maybeOpen()
+        if (r.firstOrNull() == PackageManager.PERMISSION_GRANTED) { problem.hide(); findLenses(); maybeOpen() }
         else askCamera()
     }
     /** Over the preview when there can't be any: no permission or no camera. */
