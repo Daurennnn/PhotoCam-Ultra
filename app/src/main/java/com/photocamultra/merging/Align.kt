@@ -238,6 +238,27 @@ object Align {
     }
 }
 
+/**
+ * How sharp a frame is, separately across and down: the mean square of its brightness steps, without the share that noise adds.
+ * Hand shake smears in one direction, so the two are never added up. Only for comparing frames of one series.
+ */
+object Sharp {
+    fun of(d: ShortArray, w: Int, h: Int, p: DngWriter.Params): DoubleArray {
+        val b = p.black.sum(); val range = p.white - p.black[0]; val (nS, nO) = StackInfo.noiseOf(p); val full = 4 * range * 0.9; val qh = h / 2; val qw = w / 2
+        val part = java.util.Collections.synchronizedList(ArrayList<DoubleArray>())
+        /** Brightness of one 2 × 2 block. */
+        fun q(x: Int, y: Int): Double { val i = 2 * y * w + 2 * x; return (d[i].toInt() and 0xFFFF) + (d[i + 1].toInt() and 0xFFFF) + (d[i + w].toInt() and 0xFFFF) + (d[i + w + 1].toInt() and 0xFFFF) - b }
+        Par.rows(qh / 3 - 1) { r0, r1 -> var sx = 0.0; var sy = 0.0; var n = 0.0
+            for (r in r0 until r1) { val y = r * 3; for (x in 0 until qw - 2 step 3) { val a = q(x, y); val u = q(x + 2, y); val v = q(x, y + 2); if (a > full || u > full || v > full) continue
+                // Noise of the difference of two blocks: twice the variance of one.
+                val nz = 8 * range * range * (nS * maxOf(0.0, a) / (4 * range) + nO); sx += (a - u) * (a - u) - nz; sy += (a - v) * (a - v) - nz; n++ } }
+            part.add(doubleArrayOf(sx, sy, n)) }
+        val n = part.sumOf { it[2] }; return if (n == 0.0) DoubleArray(2) else DoubleArray(2) { k -> maxOf(0.0, part.sumOf { it[k] } / n) }
+    }
+    /** Sharpness against the best of the series, 0..1: the worse of the two directions decides. */
+    fun against(s: DoubleArray, best: DoubleArray): Double = (0..1).minOf { if (best[it] <= 0) 1.0 else s[it] / best[it] }
+}
+
 /** Finds stars and follows the sky's turning. Positions in quads. */
 object Stars {
     /** A star: place and brightness. */

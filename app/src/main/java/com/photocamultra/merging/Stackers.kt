@@ -120,6 +120,18 @@ abstract class Stacker(val i: StackInfo) {
             }
         }
     }
+    /**
+     * Like [quads], for the sharpest result: frames can only be moved by even numbers of pixels, or the colours of the sensor would mix. What is left over,
+     * up to a pixel, would blur the average, so [f] also gets how well this place fits: 1 = exactly, near 0 = a whole pixel beside it.
+     */
+    protected inline fun quadsFit(warp: Warp, crossinline f: (o: Int, j: Int, k: Int, fit: Float) -> Unit) {
+        val w = i.w; val mx = i.w - 2; val my = i.h - 2; val qw = i.qw
+        Par.rows(i.qh) { a, b -> val ox = FloatArray(qw); val oy = FloatArray(qw)
+            for (qy in a until b) { warp.row(qy, qw, ox, oy)
+                for (qx in 0 until qw) { val ex = Warp.even(ox[qx]); val ey = Warp.even(oy[qx]); val sx = qx * 2 + ex; val sy = qy * 2 + ey; val o = qy * 2 * w + qx * 2; val k = qy * qw + qx
+                    if (sx < 0 || sy < 0 || sx > mx || sy > my) f(o, -1, k, 0f)
+                    else { val rx = ox[qx] - ex; val ry = oy[qx] - ey; val r = rx * rx + ry * ry; f(o, sy * w + sx, k, 1f / (1f + 6f * r * r + 2f * r)) } } } }
+    }
     /** Black level of this pixel. */
     protected fun bl(y: Int, x: Int) = i.black[(y and 1) * 2 + (x and 1)]
 
@@ -211,6 +223,8 @@ class HdrStacker(i: StackInfo) : Stacker(i) {
     /** Total weight per quad; below 0 = only burnt-out values so far, holding the gain of the darkest. */
     private val wt = FloatArray(i.qw * i.qh)
     private lateinit var ref: ShortArray
+    /** How much the next frame counts, 0..1. */
+    var share = 1f
     private val refE = light(i.first); private var maxGain = 1.0; private var n = 0
     /** Light collected by a frame: time × ISO. */
     private fun light(p: DngWriter.Params) = (p.expS ?: 0.01) * (p.iso ?: 100)
@@ -221,19 +235,20 @@ class HdrStacker(i: StackInfo) : Stacker(i) {
     override fun add(n: Int, d: ShortArray, p: DngWriter.Params) {
         val e = light(p); val g = if (refE > 0 && e > 0) refE / e else 1.0
         if (n == 0) { ref = d; setRef(d) }
-        val warp = if (n == 0) Warp.NONE else warpSharp(d, g.toFloat())
+        val clean = i.mode == MergeMode.CLEAN; val warp = if (n == 0) Warp.NONE else warpSharp(d, g.toFloat(), clean)
         val w = i.w; val gain = g.toFloat(); val b0 = i.black[0].toFloat(); val b1 = i.black[1].toFloat(); val b2 = i.black[2].toFloat(); val b3 = i.black[3].toFloat()
         val rng = i.range.toFloat(); val hard = b0 + rng * 0.95f; val soft = b0 + rng * floatArrayOf(0.55f, 0.75f, 0.90f)[i.o.blend.coerceIn(0, 2)]
-        val nz = StackInfo.noiseOf(p); val base = (weight(nz, g) / w0).toFloat()
+        val nz = StackInfo.noiseOf(p); val base = (weight(nz, g) / w0).toFloat() * share
         val guard = i.ghost > 0 && n > 0; val lim = if (i.ghost == 2) 1.8f else 2.8f
         val rn = i.noise; val nS = (rn[0] + nz[0] * g).toFloat(); val nO = (rn[1] + nz[1] * g * g).toFloat(); val sm = sum; val wq = wt; val rf = ref; val bs = i.blackSum
-        quads(warp, false) { o, j, k -> if (j >= 0) {
+        /** One quad of the frame joins the average; [fit] = how well it lies there. */
+        fun put(o: Int, j: Int, k: Int, fit: Float) { if (j >= 0) {
             val v0 = (d[j].toInt() and 0xFFFF).toFloat(); val v1 = (d[j + 1].toInt() and 0xFFFF).toFloat(); val v2 = (d[j + w].toInt() and 0xFFFF).toFloat(); val v3 = (d[j + w + 1].toInt() and 0xFFFF).toFloat()
             val mx = max(max(v0, v1), max(v2, v3))
             if (mx >= hard) {
                 if (wq[k] == 0f || wq[k] < 0f && gain > -wq[k]) { sm[o] = (v0 - b0) * gain; sm[o + 1] = (v1 - b1) * gain; sm[o + w] = (v2 - b2) * gain; sm[o + w + 1] = (v3 - b3) * gain; wq[k] = -gain }
             } else {
-                var u = base
+                var u = base * fit
                 if (mx > soft) { val t = (hard - mx) / (hard - soft); u *= max(0.004f, t * t * (3 - 2 * t)) }
                 if (guard) {
                     val r0 = rf[o].toInt() and 0xFFFF; val r1 = rf[o + 1].toInt() and 0xFFFF; val r2 = rf[o + w].toInt() and 0xFFFF; val r3 = rf[o + w + 1].toInt() and 0xFFFF
@@ -251,6 +266,7 @@ class HdrStacker(i: StackInfo) : Stacker(i) {
                 }
             }
         } }
+        if (clean && i.o.fine) quadsFit(warp) { o, j, k, f -> put(o, j, k, f) } else quads(warp, false) { o, j, k -> put(o, j, k, 1f) }
         if (g > maxGain) maxGain = g
         this.n++
     }

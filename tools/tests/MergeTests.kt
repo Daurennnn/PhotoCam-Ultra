@@ -102,5 +102,23 @@ fun develop(){ println("DEVELOP"); val nt=listOf(0.5,1.0,0.6)
     val q=(h/8 until h/3).flatMap{y->(w/8 until w/2 step 3).map{x->DoubleArray(3){ch(x,y,it)}}}; val m=DoubleArray(3){c->q.map{it[c]}.average()}; val sd=sqrt(q.map{(it[1]-m[1]).pow(2)}.average()); val cs=sqrt(q.map{(it[0]-it[1]-m[0]+m[1]).pow(2)}.average())
     println("  ISO $iso half=$half: $ms ms, grey ${m.map{"%.1f".format(it)}}, noise ${"%.2f".format(sd)}, colour noise ${"%.2f".format(cs)}")
     expect("develop: grey is grey",max(abs(m[0]-m[1]),abs(m[2]-m[1])),0.0..2.0); expect("develop: noise",sd,0.0..(if(iso==100)2.5 else 14.0)); expect("develop: colour noise",cs,0.0..(if(iso==100)1.5 else 6.0)) } else println("  ISO $iso half=$half: $ms ms") } } }
-fun main(a:Array<String>){ if("t" in a[0])trails(); if("h" in a[0])hdr(); if("n" in a[0]){ night(); shortNight() }; if("f" in a[0])focus(); if("d" in a[0])detail(); if("j" in a[0])develop()
+/** Low noise by hand in the dark: every frame is shifted by a broken number of pixels, the first and some others are smeared by hand shake, lamps burn out. */
+fun lowNoise(){ println("LOW NOISE"); val rn=java.util.Random(3); val iso=3200; val n=16
+ fun sc(x:Double,y:Double):Double{ val b=0.004+0.03*noise(x/70,y/70).pow(2); if(x in 300.0..1700.0&&y in 300.0..1200.0){ val u=(x-300)%200; val v=(y-300)%180; if(u in 40.0..150.0&&v in 40.0..120.0) return if((u%28)<4) 0.02 else 0.22; if(abs((x*.6+y)%90-45)<2.2) return b+0.06 }
+  return if(hypot((x%400)-200,(y%300)-20)<5) 1.4 else b }
+ val shakes=List(n){k->Triple(if(k==0)0.0 else rn.nextGaussian()*9,if(k==0)0.0 else rn.nextGaussian()*9, when{ k==0->11.0; k%4==1->8.0; else->rn.nextDouble()*1.5})}
+ val fr=shakes.map{(dx,dy,len)->raw(iso){x,y-> var a=0.0; val m=max(1,(len*1.0).roundToInt()); for(j in 0 until m) a+=min(1.2,sc(x+dx,y+dy+len*((j+.5)/m-.5))); min(1.0,a/m)}}
+ // How much of the light and dark of the window bars is left (1 = all) and the noise of the dark sky. The place is found first, as the result lies like its reference frame.
+ fun look(name:String,r:Res):Pair<Double,Double>{ var best=0.0; for(oy in -26..26 step 2) for(ox in -26..26){ var hi=0.0; var lo=0.0; var c=0; for(by in 0 until 4) for(bx in 1 until 6){ val x0=300+bx*200+40; val y0=300+by*180+70; for(y in y0 until y0+30 step 3) for(b in 1..3){ val q=(x0+(140-(40%28)+28*b-40)%112); val base=x0+0; val t=(28-(40%28))+28*(b-1)+2; lo+=r.img[y+oy][base+t+ox]; hi+=r.img[y+oy][base+t+14+ox]; c++ } }; best=max(best,(hi-lo)/c/0.20) }
+  val sky=sqrt((0 until 40000).map{k-> val x=100+k%200; val y=1300+k/200; val d=r.img[y][x]-r.img[y][x+2]; d*d/2.0 }.average()); println("  $name: detail kept ${"%.2f".format(best)}  noise ${"%.5f".format(sky)}"); return best to sky }
+ // Fine strokes across the shake: rows of the cross beams, sharpness as mean squared slope above the noise.
+ fun slope(r:Res):Double{ var a=0.0; var c=0; for(y in 330 until 1150 step 2) for(x in 330 until 1650 step 2){ val d=(r.img[y+4][x]-r.img[y][x]).toDouble(); a+=d*d; c++ }; return a/c }
+ val one=run(MergeSession(MergeMode.ND,1,false,0,Blend.AVERAGE,0.0),listOf(Triple(fr[2].copyOf(),pr(0.016,iso),16000000L))); look("one steady frame",one); println("  slope one steady frame ${"%.6f".format(slope(one))}")
+ val r=run(MergeSession(MergeMode.CLEAN,n,true,1,Blend.AVERAGE,0.0),fr.map{Triple(it.copyOf(),pr(0.016,iso),16000000L)},"lownoise"); val (d,z)=look("merged",r); val sl=slope(r); println("  slope merged ${"%.6f".format(sl)}")
+ val t=Array(H){y->FloatArray(W){x->min(1.0,sc(x+.0,y+.0)).toFloat()}}; println("  slope of the scene ${"%.6f".format(slope(Res(r.p,t)))}")
+ println("  sharpness of the frames: "+fr.map{Sharp.of(it,W,H,pr(0.016,iso)).joinToString("/"){"%.0f".format(it)}})
+ lowNoiseLimits(d,z,sl) }
+/** Averaging must lower the noise to less than half of one frame and keep the fine contrast of the scene in spite of shaking hands. */
+fun lowNoiseLimits(d:Double,z:Double,sl:Double){ expect("low noise: detail",d,0.9..1.1); expect("low noise: noise",z,0.0..0.019); expect("low noise: fine contrast",sl,0.0017..0.0026) }
+fun main(a:Array<String>){ if("t" in a[0])trails(); if("h" in a[0])hdr(); if("n" in a[0]){ night(); shortNight() }; if("f" in a[0])focus(); if("d" in a[0])detail(); if("j" in a[0])develop(); if("c" in a[0])lowNoise()
  println(if(failed.isEmpty()) "All results within their limits" else "${failed.size} results outside their limits:\n"+failed.joinToString("\n")); System.exit(if(failed.isEmpty())0 else 1) }

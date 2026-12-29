@@ -136,7 +136,26 @@ class MergeSession(
         opts.dark?.takeIf { it.size == d.size }?.let { k -> Par.rows(h) { a, b -> for (i in a * w until b * w) d[i] = max(0, (d[i].toInt() and 0xFFFF) - k[i]).toShort() } }
         keep?.let { (st as? DetailStacker)?.hold(it) }; keep = null
         if (groupOf > 1) { bundle(d); return }
-        st.add(idx, d, p)
+        if (idx == 0 && mode == MergeMode.CLEAN && align && total >= 4 && w.toLong() * h * 18 < Runtime.getRuntime().maxMemory() * 0.6) toss = 3
+        if (idx < toss) { tries.add(Triple(d.copyOf(), p, Sharp.of(d, w, h, p))); if (tries.size == toss) chooseFirst(); return }
+        if (toss > 0) steady(d, p) else st.add(idx, d, p)
+    }
+    /** Low noise: this many frames are looked at before the merge starts. The sharpest becomes the one all others are lined up with; the very first often shakes from the press. */
+    private var toss = 0
+    /** Those frames, with their sharpness. */
+    private val tries = ArrayList<Triple<ShortArray, DngWriter.Params, DoubleArray>>()
+    private var bestSharp = DoubleArray(2); private var used = 0
+    /** Starts the merge with the sharpest of the first frames. */
+    private fun chooseFirst() {
+        if (tries.isEmpty()) return
+        for (k in 0..1) bestSharp[k] = tries.maxOf { it.third[k] }
+        val l = tries.sortedByDescending { Sharp.against(it.third, bestSharp) }; tries.clear(); bestSharp = l[0].third; st.add(0, l[0].first, l[0].second); used = 1
+        for (q in l.drop(1)) steady(q.first, q.second, q.third)
+    }
+    /** Adds a frame that counts the less, the more it is smeared by hand shake against the sharpest one. */
+    private fun steady(d: ShortArray, p: DngWriter.Params, s: DoubleArray = Sharp.of(d, w, h, p)) {
+        (st as? HdrStacker)?.share = ((Sharp.against(s, bestSharp) - 0.4) / 0.4).coerceIn(0.1, 1.0).toFloat()
+        st.add(used++, d, p)
     }
     /** The stacker for this kind of merge, described by its first frame. */
     private fun stacker(p: DngWriter.Params) = Stacker.of(StackInfo(mode, w, h, p.black.copyOf(), p.white.toDouble(), p, align, ghost, blend, opts))
@@ -178,6 +197,7 @@ class MergeSession(
         val n = processed.coerceAtLeast(1)
         try {
             if (groupOf > 1) endBundle()
+            chooseFirst()                                // stopped before the choice was made
             st.finish()
             onDark?.let { f ->
                 val k = ShortArray(w * h)
