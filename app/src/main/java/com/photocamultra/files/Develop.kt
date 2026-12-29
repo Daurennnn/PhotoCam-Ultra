@@ -29,6 +29,17 @@ class RawFile(val p: DngWriter.Params, val px: ShortArray, val shading: Array<Sh
     }
 
     companion object {
+        /** Lens shading tables from a DNG's gain maps (OpcodeList2). */
+        fun shadingOf(maps: ByteBuffer): Array<Shading?> { val sh = arrayOfNulls<Shading>(4); val g = maps.duplicate().order(ByteOrder.BIG_ENDIAN); var o = 4
+            repeat(g.getInt(0)) { val n = g.getInt(o + 12); val q = o + 16; val pos = g.getInt(q) * 2 + g.getInt(q + 4); val rows = g.getInt(q + 32); val cols = g.getInt(q + 36)
+                if (pos in 0..3 && rows > 1 && cols > 1) sh[pos] = Shading(rows, cols, FloatArray(rows * cols) { g.getFloat(q + 76 + 4 * it) }); o = q + n }
+            return sh }
+
+        /** A picture that is still in memory: the result of a merge, read row by row. [lift] = stops brighter than the RAW opens. */
+        fun of(p: DngWriter.Params, reader: (Int, ShortArray) -> Unit, lift: Double): RawFile { val px = ShortArray(p.w * p.h)
+            Par.rows(p.h) { a, b -> val row = ShortArray(p.w); for (y in a until b) { reader(y, row); System.arraycopy(row, 0, px, y * p.w, p.w) } }
+            return RawFile(p.copy(baselineExposure = p.baselineExposure + lift), px, p.gainMap?.let { shadingOf(ByteBuffer.wrap(it)) } ?: arrayOfNulls(4)) }
+
         /** Reads plain and packed files written by DngWriter. Other DNGs are refused. */
         fun read(ch: FileChannel): RawFile {
             fun bytes(off: Long, n: Int): ByteBuffer { val b = ByteBuffer.allocate(n); while (b.hasRemaining()) if (ch.read(b, off + b.position()) < 0) break; b.flip(); return b.order(ByteOrder.LITTLE_ENDIAN) }
@@ -51,10 +62,7 @@ class RawFile(val p: DngWriter.Params, val px: ShortArray, val shading: Array<Sh
                     val x0 = i % tx * ts; val y0 = i / tx * ts; for (y in 0 until min(ts, hh - y0)) System.arraycopy(t, y * ts, px, (y0 + y) * w + x0, min(ts, w - x0)) } }
             } else { val off = r[273]!!.num().toLong(); Par.rows(hh, 64) { y0, y1 -> bytes(off + 2L * w * y0, 2 * w * (y1 - y0)).asShortBuffer().get(px, y0 * w, w * (y1 - y0)) } }
             val cfa = r[33422]!!.all().map { it.toInt() }.toIntArray()
-            val sh = arrayOfNulls<Shading>(4)
-            r[51009]?.let { t -> val g = t.data.duplicate().order(ByteOrder.BIG_ENDIAN); var o = 4
-                repeat(g.getInt(0)) { val n = g.getInt(o + 12); val q = o + 16; val pos = g.getInt(q) * 2 + g.getInt(q + 4); val rows = g.getInt(q + 32); val cols = g.getInt(q + 36)
-                    if (pos in 0..3 && rows > 1 && cols > 1) sh[pos] = Shading(rows, cols, FloatArray(rows * cols) { g.getFloat(q + 76 + 4 * it) }); o = q + n } }
+            val sh = r[51009]?.let { shadingOf(it.data) } ?: arrayOfNulls(4)
             val m = { t: Int -> a[t]?.all() }
             val prm = DngWriter.Params(w, hh, r[50714]!!.all(), r[50717]!!.num().toLong(), cfa, m(50721), m(50722), m(50964), m(50965), null, null, a[50778]?.num()?.toInt() ?: 21, a[50779]?.num()?.toInt(),
                 m(50728)!!.toList(), a[274]?.num()?.toInt() ?: 1, null, 1f, 0f, "", "", x[33434]?.num(), x[33437]?.num(), x[34855]?.num()?.toInt(), x[37386]?.num(), null,
@@ -143,7 +151,10 @@ object Develop {
 
     /** A finished JPEG of the whole frame, without look or crop, with the usual EXIF. Slow: off the main thread. */
     fun jpeg(ctx: Context, dng: Uri, quality: Int): ByteArray {
-        val f = ctx.contentResolver.openFileDescriptor(dng, "r")!!.use { d -> FileInputStream(d.fileDescriptor).channel.use { RawFile.read(it) } }
+        return jpeg(ctx, ctx.contentResolver.openFileDescriptor(dng, "r")!!.use { d -> FileInputStream(d.fileDescriptor).channel.use { RawFile.read(it) } }, quality)
+    }
+    /** The same for a picture in memory. */
+    fun jpeg(ctx: Context, f: RawFile, quality: Int): ByteArray {
         val b = render(f); val o = ByteArrayOutputStream(6_000_000); b.compress(Bitmap.CompressFormat.JPEG, quality, o); b.recycle()
         val t = File.createTempFile("develop", ".jpg", ctx.cacheDir)
         try { t.writeBytes(o.toByteArray()); val e = ExifInterface(t.path); val p = f.p

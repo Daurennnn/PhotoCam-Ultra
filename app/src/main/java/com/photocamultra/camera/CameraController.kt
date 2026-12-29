@@ -1334,9 +1334,13 @@ class CameraController(private val ctx: Context, private val prefs: Prefs, priva
             try {
                 val stamp = SimpleDateFormat("yyyyMMdd_HHmmss_SSS", Locale.US).format(Date())
                 val base = "${meta.prefix}_${stamp}_$label"
-                // CLEAN keeps the camera's own JPEG as preview (it looks like the result); other modes use a render of the merge.
+                // Low noise and night: the gallery shows the merged photo itself, developed at full size. The camera's JPEG is only its first
+                // frame, with that frame's blur and noise; it stands in when memory is short, and for DETAIL, which is too big to develop here.
+                val merged = if (ms.mode == MergeMode.CLEAN || ms.mode == MergeMode.NIGHT) try { Develop.jpeg(ctx, RawFile.of(prm, reader, 0.8), meta.jpegQuality) }
+                    catch (t: Throwable) { Crash.note("merge preview", t); null } else null
+                val pic = merged ?: firstJpeg.takeIf { ms.mode == MergeMode.DETAIL || prm.baselineExposure < 0.3 && (ms.mode == MergeMode.CLEAN || ms.mode == MergeMode.NIGHT) }
                 var dngPrev: Triple<ByteArray, Int, Int>? = null; var galleryJpeg: ByteArray? = null
-                if ((ms.mode == MergeMode.CLEAN || ms.mode == MergeMode.NIGHT || ms.mode == MergeMode.DETAIL) && firstJpeg != null) { dngPrev = PreviewImages.forDng(coloured(firstJpeg, meta), meta.exifOrientation, if (prefs.bigPreview) PreviewImages.FULL else PreviewImages.SMALL); galleryJpeg = firstJpeg }
+                if (pic != null) { dngPrev = PreviewImages.forDng(coloured(pic, meta), meta.exifOrientation, if (prefs.bigPreview) PreviewImages.FULL else PreviewImages.SMALL); galleryJpeg = pic }
                 else if (argb != null) { val (d, g) = PreviewImages.fromArgb(argb, meta.exifOrientation); dngPrev = if (!meta.coloured) d else PreviewImages.forDng(coloured(g, meta), meta.exifOrientation, if (prefs.bigPreview) PreviewImages.FULL else PreviewImages.SMALL); galleryJpeg = g }
                 val out = DngWriter.encode(prm.copy(preview = dngPrev?.first, previewW = dngPrev?.second ?: 0, previewH = dngPrev?.third ?: 0, xmp = xmpOf(meta, prm.w, prm.h)), meta.packed, reader)
                 val dngUri = writeDng(base, out)
