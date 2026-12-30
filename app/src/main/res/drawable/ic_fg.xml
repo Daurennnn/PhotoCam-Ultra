@@ -1,11 +1,24 @@
 <?xml version="1.0" encoding="utf-8"?>
-<vector xmlns:android="http://schemas.android.com/apk/res/android"
+<!-- Lens glass: a gold ring around a blue coated front element. -->
+<vector xmlns:android="http://schemas.android.com/apk/res/android" xmlns:aapt="http://schemas.android.com/aapt"
     android:width="108dp" android:height="108dp"
     android:viewportWidth="108" android:viewportHeight="108">
-    <path android:strokeColor="#FFD54F" android:strokeWidth="4"
-        android:pathData="M54,30a24,24 0,1 1,0 48a24,24 0,1 1,0 -48z" />
-    <path android:fillColor="#FFD54F"
-        android:pathData="M54,44a10,10 0,1 1,0 20a10,10 0,1 1,0 -20z" />
-    <path android:strokeColor="#FFFFFF" android:strokeWidth="2"
-        android:pathData="M38,38L44,38M38,38L38,44M70,70L64,70M70,70L70,64" />
+    <path android:strokeColor="#FFD54F" android:strokeWidth="3.2"
+        android:pathData="M27,54a27,27 0,1 1,54 0a27,27 0,1 1,-54 0z" />
+    <path android:pathData="M32,54a22,22 0,1 1,44 0a22,22 0,1 1,-44 0z">
+        <aapt:attr name="android:fillColor">
+            <gradient android:type="radial" android:centerX="48.7" android:centerY="46.1" android:gradientRadius="35.2">
+                <item android:offset="0" android:color="#6E7BFF" />
+                <item android:offset="0.4" android:color="#2B2F7A" />
+                <item android:offset="1" android:color="#07070F" />
+            </gradient>
+        </aapt:attr>
+    </path>
+    <path android:strokeColor="#33FFFFFF" android:strokeWidth="1.4"
+        android:pathData="M40.5,54a13.5,13.5 0,1 1,27 0a13.5,13.5 0,1 1,-27 0z" />
+    <path android:fillColor="#050508" android:pathData="M47,54a7,7 0,1 1,14 0a7,7 0,1 1,-14 0z" />
+    <group android:pivotX="46" android:pivotY="44.5" android:rotation="-40">
+        <path android:fillColor="#FFFFFF" android:fillAlpha="0.85" android:pathData="M40,44.5a6,3.4 0,1 1,12 0a6,3.4 0,1 1,-12 0z" />
+    </group>
+    <path android:fillColor="#FFB3E6" android:fillAlpha="0.7" android:pathData="M60.3,64a2.2,2.2 0,1 1,4.4 0a2.2,2.2 0,1 1,-4.4 0z" />
 </vector>

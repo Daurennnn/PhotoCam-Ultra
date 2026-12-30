@@ -1329,7 +1329,7 @@ class CameraController(private val ctx: Context, private val prefs: Prefs, priva
         // Memory for frames waiting to be merged (kept outside the Java heap).
         ms.maxQueue = FramePool.budget(ctx, rawReader?.let { it.width.toLong() * it.height * 2 } ?: 25_000_000L)
         ms.onProgress = { d, t -> post { onProgress(d, t) } }
-        ms.onError = { t -> Crash.note("merge", t); post { l.onMessage("Merge failed: ${t.message}") } }
+        ms.onError = { t -> Crash.note("merge", t); post { l.onMessage(if (Crash.outOfMemory(t)) Crash.RAM else "Merge failed: ${t.message}") } }
         ms.onFinished = { prm, reader, firstJpeg, argb ->
             try {
                 val stamp = SimpleDateFormat("yyyyMMdd_HHmmss_SSS", Locale.US).format(Date())
@@ -1353,7 +1353,7 @@ class CameraController(private val ctx: Context, private val prefs: Prefs, priva
                 if (testSink == null) GalleryStore.add(ctx, entry)
                 post { l.onSaved(entry); l.onMessage("${ms.mode.label} saved") }
             } catch (e: Exception) {
-                Crash.note("merge save", e); post { l.onMessage("Merge save failed: ${e.message}") }
+                Crash.note("merge save", e); post { l.onMessage(if (Crash.outOfMemory(e)) Crash.RAM else "Merge save failed: ${e.message}") }
             }
         }
     }

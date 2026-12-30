@@ -24,9 +24,19 @@ object Crash {
     /** The newest report. */
     fun file(ctx: Context) = File(ctx.filesDir, "last_crash.txt")
 
+    /** Shown wherever the app ran out of the memory Android gives it. */
+    const val RAM = "RAM limit exceeded"
+    /** Memory held back, so there is still room to write the report when the rest is full. */
+    @Volatile private var reserve: ByteArray? = null
+    /** Whether [e], or what caused it, is a full memory. */
+    fun outOfMemory(e: Throwable?) = generateSequence(e) { it.cause }.take(8).any { it is OutOfMemoryError }
+    /** How full the app's memory is, for the report. */
+    private fun memory() = Runtime.getRuntime().let { "Memory: ${(it.totalMemory() - it.freeMemory()) shr 20} of ${it.maxMemory() shr 20} MB" }
+
     /** Catches errors on every thread from now on. */
     fun install(ctx: Context) {
         app = ctx.applicationContext
+        if (reserve == null) reserve = runCatching { ByteArray(4 shl 20) }.getOrNull()
         val prev = Thread.getDefaultUncaughtExceptionHandler()
         if (prev is Handler) return
         Thread.setDefaultUncaughtExceptionHandler(Handler(prev))
@@ -42,17 +52,20 @@ object Crash {
     /** A problem the app has dealt with itself (a photo that couldn't be saved …): only written to the log. */
     fun note(what: String, e: Throwable) {
         android.util.Log.e("PhotoCam", what, e); val ctx = app ?: return
+        if (outOfMemory(e)) android.os.Handler(android.os.Looper.getMainLooper()).post { runCatching { Toast.makeText(ctx, RAM, Toast.LENGTH_LONG).show() } }
         val v = runCatching { ctx.packageManager.getPackageInfo(ctx.packageName, 0).versionName }.getOrNull()
-        keep(ctx, "PhotoCam Ultra $v · ${Build.MODEL} · Android ${Build.VERSION.RELEASE}\nHandled: $what\n\n" + e.stackTraceToString())
+        keep(ctx, "PhotoCam Ultra $v · ${Build.MODEL} · Android ${Build.VERSION.RELEASE}\nHandled: $what\n${memory()}\n\n" + e.stackTraceToString())
     }
 
     /** Writes the report and opens it. False when errors come too fast to go on. */
     fun report(t: Thread, e: Throwable): Boolean {
         android.util.Log.e("PhotoCam", "error on ${t.name}", e)
         val ctx = app ?: return false
+        val mem = runCatching { memory() }.getOrDefault("")
+        if (outOfMemory(e)) reserve = null
         runCatching {
             val v = ctx.packageManager.getPackageInfo(ctx.packageName, 0).versionName
-            val text = "PhotoCam Ultra $v · ${Build.MODEL} · Android ${Build.VERSION.RELEASE}\nThread: ${t.name}\n\n" + e.stackTraceToString()
+            val text = "PhotoCam Ultra $v · ${Build.MODEL} · Android ${Build.VERSION.RELEASE}\nThread: ${t.name}\n$mem\n\n" + e.stackTraceToString()
             file(ctx).writeText(text); keep(ctx, text)
         }
         val now = System.currentTimeMillis()
@@ -85,8 +98,9 @@ class CrashActivity : Activity() {
         val f = Crash.file(this)
         val text = runCatching { f.readText() }.getOrDefault("(no details)")
         val root = LinearLayout(this).apply { orientation = LinearLayout.VERTICAL; setBackgroundColor(Tok.PANEL); setPadding(dp(16f).toInt(), dp(24f).toInt(), dp(16f).toInt(), dp(16f).toInt()) }
-        root.addView(TextView(this).apply { setText("Something went wrong"); textSize = 22f; setTextColor(Color.WHITE) })
-        root.addView(TextView(this).apply { setText("Photos already saved are safe. To get this fixed, copy or share the report and put it into an issue at github.com/Daurennnn/PhotoCam-Ultra. It holds no photos and no location."); textSize = Tok.LABEL; setTextColor(Tok.FAINT); setPadding(0, dp(6f).toInt(), 0, dp(12f).toInt()) })
+        val ram = "java.lang.OutOfMemoryError" in text
+        root.addView(TextView(this).apply { setText(if (ram) Crash.RAM else "Something went wrong"); textSize = 22f; setTextColor(Color.WHITE) })
+        root.addView(TextView(this).apply { setText((if (ram) "PhotoCam used up all the memory Android allows one app and had to stop. Let a merge finish before the next one, or use fewer frames or a lower resolution. " else "") + "Photos already saved are safe. To get this fixed, copy or share the report and put it into an issue at github.com/Daurennnn/PhotoCam-Ultra. It holds no photos and no location."); textSize = Tok.LABEL; setTextColor(Tok.FAINT); setPadding(0, dp(6f).toInt(), 0, dp(12f).toInt()) })
         val bar = LinearLayout(this).apply { orientation = LinearLayout.HORIZONTAL }
         fun btn(t: String, f: () -> Unit) = uiButton(this, t, Variant.PRIMARY) { f() }
         bar.addView(btn("Share") { startActivity(Intent.createChooser(Intent(Intent.ACTION_SEND).setType("text/plain").putExtra(Intent.EXTRA_TEXT, text), "Send crash report")) },

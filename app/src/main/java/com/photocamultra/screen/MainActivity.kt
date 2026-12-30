@@ -1773,6 +1773,9 @@ class MainActivity : Activity(), CameraController.Listener {
         val mode = when (prefs.drive) { Drive.CLEAN, Drive.AEB -> MergeMode.HDR; Drive.TRAILS -> MergeMode.TRAILS; Drive.NIGHT -> MergeMode.NIGHT; Drive.DETAIL -> MergeMode.DETAIL; Drive.LOWNOISE -> MergeMode.CLEAN; Drive.FOCUS -> MergeMode.FOCUS; else -> MergeMode.ND }
         val need = ln.megapixels * 1e6 * Stacker.bytesPerPixel(mode, prefs.nightStars && !prefs.nightAlign)
         if (need > Runtime.getRuntime().maxMemory() * 0.7) { toast("This lens's RAW files are too large to merge on this phone (${ln.megapixels.roundToInt()} MP)."); return false }
+        // Earlier merges that are still working hold their pictures: starting another on top would fill the memory.
+        val rt = Runtime.getRuntime(); fun free() = rt.maxMemory() - (rt.totalMemory() - rt.freeMemory())
+        if (need > free()) { System.gc(); if (need > free()) { toast("${Crash.RAM}: wait for the last photo to finish merging"); return false } }
         return true
     }
 

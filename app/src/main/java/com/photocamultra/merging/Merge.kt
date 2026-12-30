@@ -136,7 +136,7 @@ class MergeSession(
         opts.dark?.takeIf { it.size == d.size }?.let { k -> Par.rows(h) { a, b -> for (i in a * w until b * w) d[i] = max(0, (d[i].toInt() and 0xFFFF) - k[i]).toShort() } }
         keep?.let { (st as? DetailStacker)?.hold(it) }; keep = null
         if (groupOf > 1) { bundle(d); return }
-        if (idx == 0 && mode == MergeMode.CLEAN && align && total >= 4 && w.toLong() * h * 18 < Runtime.getRuntime().maxMemory() * 0.6) toss = 3
+        if (idx == 0 && mode == MergeMode.CLEAN && align && total >= 4 && w.toLong() * h * 18 < Runtime.getRuntime().maxMemory() * 0.6 && w.toLong() * h * 8 < Runtime.getRuntime().let { it.maxMemory() - (it.totalMemory() - it.freeMemory()) }) toss = 3
         if (idx < toss) { tries.add(Triple(d.copyOf(), p, Sharp.of(d, w, h, p))); if (tries.size == toss) chooseFirst(); return }
         if (toss > 0) steady(d, p) else st.add(idx, d, p)
     }
