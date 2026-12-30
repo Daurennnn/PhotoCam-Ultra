@@ -2,6 +2,11 @@
 
 What changed for people who use the app. Newest first. Before 0.69 the app was called RAW Lab, in 0.69 and 0.70 PhotoCam Pro.
 
+## 0.81
+
+- **New icon**: a lens glass in a gold ring
+- **RAM limit exceeded**: when the app runs out of memory it now says so, and the report shows how full the memory was. A new merge waits while the last one still needs the memory
+
 ## 0.80
 
 - **First start**: focus and other camera settings work right away. Before, they could be unavailable until the app was opened a second time, because the cameras were read before you had allowed the camera

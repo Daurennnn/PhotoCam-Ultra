@@ -1,6 +1,6 @@
 # Limitations, and what to work on next
 
-An honest list of what the app can't do, does badly or was never tried. If you want to help, start here. **State: version 0.80.**
+An honest list of what the app can't do, does badly or was never tried. If you want to help, start here. **State: version 0.81.**
 
 Difficulty: 🟢 a good first task · 🟡 needs some time · 🔴 hard, or needs special phones · ⛔ can't be solved by an app
 
@@ -57,3 +57,4 @@ Everything is checked on an emulated phone and used on one Galaxy S25 Ultra. Rep
 Android 10 to 13. Run *Settings → App, sound & battery → Run self-test* and add the report to an [issue](https://github.com/Daurennnn/PhotoCam-Ultra/issues).
 
 Not yet judged in the field: how fast lenses change since 0.74, stabilisation off on the main lens, night sky with the new total time, light trails with cars, face boxes on other phones, continuous zoom between lenses of other makers.
+- Android gives one app a fixed amount of memory (512 MB on the S25 Ultra). One report showed it full in 0.79; what filled it is not known yet. The report now records how full it was.
