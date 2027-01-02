@@ -33,7 +33,7 @@ Download the newest APK from the [`apk`](apk) folder, or build it yourself. Then
 Any of these:
 
     ./gradlew :app:assembleRelease                      # needs a JDK 17 and the Android SDK
-    VERSION_CODE=81 VERSION_NAME=0.81 ./build.sh         # without Gradle; also needs kotlinc 2.1.21
+    VERSION_CODE=82 VERSION_NAME=0.82 ./build.sh         # without Gradle; also needs kotlinc 2.1.21
 
 or open the folder in Android Studio. `build.sh` finds the tools through `ANDROID_HOME` and `KOTLIN_HOME`.
 

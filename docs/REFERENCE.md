@@ -427,67 +427,70 @@ this file, improve the comment in the code instead. For the ideas behind it, rea
   - [`spotAf(ln: Lens)`](../app/src/main/java/com/photocamultra/camera/CameraController.kt#L447): In continuous mode many phones (Samsung) quietly ignore the chosen area after a moment and focus on the middle. So a point is focused with single AF runs, which do respect it, and a new run starts as soon as the picture there changes.
   - [`watchSpot()`](../app/src/main/java/com/photocamultra/camera/CameraController.kt#L451): Tells the analyzer which place to watch.
   - [`kickAf()`](../app/src/main/java/com/photocamultra/camera/CameraController.kt#L456): Starts one autofocus run on the present area.
-  - [`CaptureRequest.Builder.commonFocus(ln: Lens, overrideD: Float?)`](../app/src/main/java/com/photocamultra/camera/CameraController.kt#L462): Focus settings that live picture and photos share.
-  - [`CaptureRequest.Builder.commonColor(ln: Lens)`](../app/src/main/java/com/photocamultra/camera/CameraController.kt#L477): White balance settings that live picture and photos share.
-  - [`priorityFor(ln: Lens): Int`](../app/src/main/java/com/photocamultra/camera/CameraController.kt#L504): Only while the metered exposure fits between the limits of a 24–30 fps preview; otherwise normal metering is right.
-  - [`instantOn(ln: Lens)`](../app/src/main/java/com/photocamultra/camera/CameraController.kt#L518): Setting: on = RAW frames run along with the preview.
-  - [`dropRing()`](../app/src/main/java/com/photocamultra/camera/CameraController.kt#L522): Gives back the RAW frames kept for zero shutter lag.
-  - [`instantFrame(sp: ShotSpec): Pair<Image, TotalCaptureResult>?`](../app/src/main/java/com/photocamultra/camera/CameraController.kt#L525): The newest finished frame of the running preview, when it is just what a photo taken now would be.
-  - [`previewBuilder(): CaptureRequest.Builder?`](../app/src/main/java/com/photocamultra/camera/CameraController.kt#L539): The request that runs all the time: exposure as the photo will have it, focus, colour, faces, meter.
-  - [`updatePreview()`](../app/src/main/java/com/photocamultra/camera/CameraController.kt#L597): Applies changed settings to the running preview. Call after changing any field.
-  - [`updatePreviewInternal()`](../app/src/main/java/com/photocamultra/camera/CameraController.kt#L600): Sends the live picture request again with the current settings.
-  - [`physical(r: TotalCaptureResult, pid: String): CaptureResult?`](../app/src/main/java/com/photocamultra/camera/CameraController.kt#L609): Result of the single lens behind a multi-camera.
-  - [`now0()`](../app/src/main/java/com/photocamultra/camera/CameraController.kt#L615): Milliseconds now.
-  - [`planned(): Triple<Long, Int, Float>`](../app/src/main/java/com/photocamultra/camera/CameraController.kt#L678): Exposure that a shot taken now would use, plus the error in stops if limits forced a compromise.
-  - [`stops(a: Double, b: Double)`](../app/src/main/java/com/photocamultra/camera/CameraController.kt#L698): Difference of two exposures in stops.
-  - [`toSensor(ln: Lens, vx: Float, ny: Float): Pair<Float, Float>`](../app/src/main/java/com/photocamultra/camera/CameraController.kt#L703): Place on the upright screen (0..1) → place on the sensor.
-  - [`toView(ln: Lens, sx: Float, sy: Float): Pair<Float, Float>`](../app/src/main/java/com/photocamultra/camera/CameraController.kt#L711): Place on the sensor (0..1) → place on the upright screen.
-  - [`facesOn(ln: Lens)`](../app/src/main/java/com/photocamultra/camera/CameraController.kt#L727): Whether face priority is in charge now.
-  - [`watchFaces()`](../app/src/main/java/com/photocamultra/camera/CameraController.kt#L729): Starts or stops the app's own search to match the focus mode.
-  - [`readFaces(ln: Lens, r: CaptureResult)`](../app/src/main/java/com/photocamultra/camera/CameraController.kt#L737): Takes the faces from a camera result, if this lens reports any.
-  - [`useFaces(ln: Lens, f: List<android.graphics.Rect>)`](../app/src/main/java/com/photocamultra/camera/CameraController.kt#L748): Shows the faces (the main one first) and focuses on the main one.
-  - [`rectAt(ln: Lens, sx: Float, sy: Float, frac: Float): MeteringRectangle`](../app/src/main/java/com/photocamultra/camera/CameraController.kt#L764): A metering or focus area around a place, [frac] of the frame wide.
-  - [`aeRegions(ln: Lens): Array<MeteringRectangle>?`](../app/src/main/java/com/photocamultra/camera/CameraController.kt#L773): Areas for metering: none (matrix), a soft middle, or one spot.
-  - [`areaSize()`](../app/src/main/java/com/photocamultra/camera/CameraController.kt#L780): AF-S / AF-C tap: a precise spot (small box); AF-T a larger zone that copes with movement.
-  - [`defaultRegions(ln: Lens): Array<MeteringRectangle>?`](../app/src/main/java/com/photocamultra/camera/CameraController.kt#L782): AF-C with no point: a center box, or nothing (= the camera decides over the whole frame / faces).
-  - [`tapFocus(nx: Float, ny: Float, trigger: Boolean = true)`](../app/src/main/java/com/photocamultra/camera/CameraController.kt#L789): Focus (and spot metering) at a point. trigger = a deliberate tap: in AF-C it fires a one-shot focus straight away, then hands back to continuous AF once locked. Tracking updates move the area silently.
-  - [`clearFocusArea()`](../app/src/main/java/com/photocamultra/camera/CameraController.kt#L810): Wide area: let the camera choose (whole frame, faces first when enabled).
-  - [`calibrateWb()`](../app/src/main/java/com/photocamultra/camera/CameraController.kt#L813): Daylight reference for manual white balance (camera gains + color matrix under the D55 preset).
-  - [`srgbOfKelvin(k: Int): FloatArray`](../app/src/main/java/com/photocamultra/camera/CameraController.kt#L827): Colour of light with this temperature, as linear RGB.
-  - [`manualGains(day: RggbChannelVector): RggbChannelVector`](../app/src/main/java/com/photocamultra/camera/CameraController.kt#L838): Red, green and blue amplification for the chosen kelvin and tint, relative to daylight.
-  - [`setExposurePoint(nx: Float, ny: Float)`](../app/src/main/java/com/photocamultra/camera/CameraController.kt#L847): Separate spot-metering point (when not linked to focus).
-  - [`resetFocus()`](../app/src/main/java/com/photocamultra/camera/CameraController.kt#L854): Forgets point, lock and tracking.
-  - [`class Pending(val meta: ShotMeta, val spec: ShotSpec, val needRaw: Boolean, val needJpeg: Boolean)`](../app/src/main/java/com/photocamultra/camera/CameraController.kt#L869): A photo whose RAW, JPG and result haven't all arrived yet.
-  - [`captureBurst(spec: ShotSpec, meta: ShotMeta, fps: Int, rawOnly: Boolean)`](../app/src/main/java/com/photocamultra/camera/CameraController.kt#L894): Shoots until cancel(), [fps] photos a second (0 = as fast as this lens can). [rawOnly] leaves the JPG out, which is faster on most phones; the gallery picture is then made from the RAW data.
-  - [`capture(specs: List<ShotSpec>, meta: ShotMeta)`](../app/src/main/java/com/photocamultra/camera/CameraController.kt#L906): Takes these exposures one after the other; with a merge in [meta] the frames go there.
-  - [`settleFocus(target: Float, ln: Lens, done: (Float) -> Unit)`](../app/src/main/java/com/photocamultra/camera/CameraController.kt#L947): Manual focus at [target] as reported by the camera; calls back with the correction to apply to commands.
-  - [`cancel()`](../app/src/main/java/com/photocamultra/camera/CameraController.kt#L972): Stops a series after the present frame.
-  - [`finishSeq()`](../app/src/main/java/com/photocamultra/camera/CameraController.kt#L975): A series has ended: back to the normal preview.
-  - [`next()`](../app/src/main/java/com/photocamultra/camera/CameraController.kt#L984): Takes the next exposure of a series, or waits when too many photos are still being written.
-  - [`stillRequest(sp: ShotSpec, meta: ShotMeta, withJpeg: Boolean, withPreview: Boolean, withRaw: Boolean = true, minNs: Long = 0L): CaptureRequest`](../app/src/main/java/com/photocamultra/camera/CameraController.kt#L1005): Builds a still request. Merge bursts skip the JPEG after the first frame and keep the preview alive.
-  - [`stillCallback(sp: ShotSpec, meta: ShotMeta, needRaw: Boolean, needJpeg: Boolean, sound: Boolean, done: () -> Unit)`](../app/src/main/java/com/photocamultra/camera/CameraController.kt#L1041): Collects the result of a photo.
-  - [`shoot(sp: ShotSpec)`](../app/src/main/java/com/photocamultra/camera/CameraController.kt#L1068): Sends one still request.
-  - [`depth(sp: ShotSpec)`](../app/src/main/java/com/photocamultra/camera/CameraController.kt#L1088): Frames queued ahead. Fewer when they are long, so stopping doesn't take many seconds.
-  - [`pumpFast()`](../app/src/main/java/com/photocamultra/camera/CameraController.kt#L1094): Keeps several frames queued, so the sensor runs back to back without a gap between exposures. Merges take a JPG with the first frame only; bursts take it with every frame if it was asked for.
-    - [`room()`](../app/src/main/java/com/photocamultra/camera/CameraController.kt#L1100): Room for one more? Merges: buffers not yet merged. Bursts: copies not yet written (JPG bursts sit in the app's own memory).
-  - [`startSequence()`](../app/src/main/java/com/photocamultra/camera/CameraController.kt#L1124): Starts a series. For a merge, focus and white balance are held, so all frames match.
-  - [`drain(r: ImageReader, isRaw: Boolean)`](../app/src/main/java/com/photocamultra/camera/CameraController.kt#L1141): Takes new frames from a reader. A reader lends out only a few frames at a time and throws when all are out (crash reported on 0.65): then frames nobody asked for are given back first; otherwise the new one simply waits its turn.
-  - [`onImage(img: Image, isRaw: Boolean)`](../app/src/main/java/com/photocamultra/camera/CameraController.kt#L1154): A RAW or JPG has arrived: finds the photo it belongs to by its time stamp.
-  - [`tryComplete(ts: Long, p: Pending)`](../app/src/main/java/com/photocamultra/camera/CameraController.kt#L1170): Saves the photo as soon as all its parts are there.
-  - [`class Shot(val meta: ShotMeta, val spec: ShotSpec, val raw: RawPx?, val rawResult: TotalCaptureResult, val jpeg: ByteArray?, val burst: Boolean)`](../app/src/main/java/com/photocamultra/camera/CameraController.kt#L1181): What is needed to write a photo, no longer tied to the camera's own few buffers when it comes from a burst.
-  - [`bytesOf(img: Image): ByteArray`](../app/src/main/java/com/photocamultra/camera/CameraController.kt#L1184): The JPEG bytes of a camera image.
-  - [`hand(p: Pending)`](../app/src/main/java/com/photocamultra/camera/CameraController.kt#L1187): Passes a complete photo on to be written.
-  - [`saveRoom(p: RawPx)`](../app/src/main/java/com/photocamultra/camera/CameraController.kt#L1220): Gives the frame back to the pool after saving.
-  - [`store(name: String, mime: String, len: Int, put: (java.io.OutputStream) -> Unit): String`](../app/src/main/java/com/photocamultra/camera/CameraController.kt#L1229): Writes a file and remembers its size, for the count of photos left.
-  - [`gpsOf(meta: ShotMeta): DoubleArray?`](../app/src/main/java/com/photocamultra/camera/CameraController.kt#L1236): Latitude, longitude and height for the file, if geotagging is on.
-  - [`cropInfo(meta: ShotMeta): Pair<Boolean, Float>`](../app/src/main/java/com/photocamultra/camera/CameraController.kt#L1239): Whether this photo is cropped, and to which shape.
-  - [`xmpOf(meta: ShotMeta, w: Int, h: Int): String?`](../app/src/main/java/com/photocamultra/camera/CameraController.kt#L1248): Lightroom settings for the file: crop and look, both changeable there. The sensor picture itself stays whole.
-  - [`writeDng(base: String, f: DngWriter.File)`](../app/src/main/java/com/photocamultra/camera/CameraController.kt#L1255): Writes a finished DNG; returns its address.
-  - [`coloured(j: ByteArray, meta: ShotMeta): ByteArray`](../app/src/main/java/com/photocamultra/camera/CameraController.kt#L1258): The photo's look or LUT baked into a JPEG.
-  - [`entryOf(meta: ShotMeta, jpg: String?, dng: String?, base: String, info: String, prev: String?, original: ByteArray?): GalleryEntry`](../app/src/main/java/com/photocamultra/camera/CameraController.kt#L1266): The gallery entry of a finished photo.
-  - [`save(p: Shot)`](../app/src/main/java/com/photocamultra/camera/CameraController.kt#L1274): Writes DNG and JPG of one photo.
-  - [`attach(ms: MergeSession, meta: ShotMeta, label: String, onProgress: (Int, Int) -> Unit)`](../app/src/main/java/com/photocamultra/camera/CameraController.kt#L1328): Hooks a merge session up so its result is written like any other shot.
-  - [`post(r: () -> Unit)`](../app/src/main/java/com/photocamultra/camera/CameraController.kt#L1362): Runs something on the main thread.
+  - [`afModeFor(ln: Lens): Int?`](../app/src/main/java/com/photocamultra/camera/CameraController.kt#L463): The autofocus mode held for a stacked series, so nothing changes between its frames.
+  - [`holdFocus(ln: Lens, done: () -> Unit)`](../app/src/main/java/com/photocamultra/camera/CameraController.kt#L474): Keeps the lens where autofocus put it. The distance the camera reports in AF must not be set by hand: on some lenses it is not true (the S25 Ultra jumped to 10 m), so the autofocus itself is held. Continuous AF is locked with a trigger; single AF stays put anyway until the next trigger.
+  - [`releaseFocus()`](../app/src/main/java/com/photocamultra/camera/CameraController.kt#L488): Lets autofocus run again after a series.
+  - [`CaptureRequest.Builder.commonFocus(ln: Lens, overrideD: Float?)`](../app/src/main/java/com/photocamultra/camera/CameraController.kt#L496): Focus settings that live picture and photos share.
+  - [`CaptureRequest.Builder.commonColor(ln: Lens)`](../app/src/main/java/com/photocamultra/camera/CameraController.kt#L509): White balance settings that live picture and photos share.
+  - [`priorityFor(ln: Lens): Int`](../app/src/main/java/com/photocamultra/camera/CameraController.kt#L536): Only while the metered exposure fits between the limits of a 24–30 fps preview; otherwise normal metering is right.
+  - [`instantOn(ln: Lens)`](../app/src/main/java/com/photocamultra/camera/CameraController.kt#L550): Setting: on = RAW frames run along with the preview.
+  - [`dropRing()`](../app/src/main/java/com/photocamultra/camera/CameraController.kt#L554): Gives back the RAW frames kept for zero shutter lag.
+  - [`instantFrame(sp: ShotSpec): Pair<Image, TotalCaptureResult>?`](../app/src/main/java/com/photocamultra/camera/CameraController.kt#L557): The newest finished frame of the running preview, when it is just what a photo taken now would be.
+  - [`previewBuilder(): CaptureRequest.Builder?`](../app/src/main/java/com/photocamultra/camera/CameraController.kt#L571): The request that runs all the time: exposure as the photo will have it, focus, colour, faces, meter.
+  - [`updatePreview()`](../app/src/main/java/com/photocamultra/camera/CameraController.kt#L629): Applies changed settings to the running preview. Call after changing any field.
+  - [`updatePreviewInternal()`](../app/src/main/java/com/photocamultra/camera/CameraController.kt#L632): Sends the live picture request again with the current settings.
+  - [`physical(r: TotalCaptureResult, pid: String): CaptureResult?`](../app/src/main/java/com/photocamultra/camera/CameraController.kt#L641): Result of the single lens behind a multi-camera.
+  - [`now0()`](../app/src/main/java/com/photocamultra/camera/CameraController.kt#L647): Milliseconds now.
+  - [`planned(): Triple<Long, Int, Float>`](../app/src/main/java/com/photocamultra/camera/CameraController.kt#L710): Exposure that a shot taken now would use, plus the error in stops if limits forced a compromise.
+  - [`stops(a: Double, b: Double)`](../app/src/main/java/com/photocamultra/camera/CameraController.kt#L730): Difference of two exposures in stops.
+  - [`toSensor(ln: Lens, vx: Float, ny: Float): Pair<Float, Float>`](../app/src/main/java/com/photocamultra/camera/CameraController.kt#L735): Place on the upright screen (0..1) → place on the sensor.
+  - [`toView(ln: Lens, sx: Float, sy: Float): Pair<Float, Float>`](../app/src/main/java/com/photocamultra/camera/CameraController.kt#L743): Place on the sensor (0..1) → place on the upright screen.
+  - [`facesOn(ln: Lens)`](../app/src/main/java/com/photocamultra/camera/CameraController.kt#L759): Whether face priority is in charge now.
+  - [`watchFaces()`](../app/src/main/java/com/photocamultra/camera/CameraController.kt#L761): Starts or stops the app's own search to match the focus mode.
+  - [`readFaces(ln: Lens, r: CaptureResult)`](../app/src/main/java/com/photocamultra/camera/CameraController.kt#L769): Takes the faces from a camera result, if this lens reports any.
+  - [`useFaces(ln: Lens, f: List<android.graphics.Rect>)`](../app/src/main/java/com/photocamultra/camera/CameraController.kt#L780): Shows the faces (the main one first) and focuses on the main one.
+  - [`rectAt(ln: Lens, sx: Float, sy: Float, frac: Float): MeteringRectangle`](../app/src/main/java/com/photocamultra/camera/CameraController.kt#L796): A metering or focus area around a place, [frac] of the frame wide.
+  - [`aeRegions(ln: Lens): Array<MeteringRectangle>?`](../app/src/main/java/com/photocamultra/camera/CameraController.kt#L805): Areas for metering: none (matrix), a soft middle, or one spot.
+  - [`areaSize()`](../app/src/main/java/com/photocamultra/camera/CameraController.kt#L812): AF-S / AF-C tap: a precise spot (small box); AF-T a larger zone that copes with movement.
+  - [`defaultRegions(ln: Lens): Array<MeteringRectangle>?`](../app/src/main/java/com/photocamultra/camera/CameraController.kt#L814): AF-C with no point: a center box, or nothing (= the camera decides over the whole frame / faces).
+  - [`tapFocus(nx: Float, ny: Float, trigger: Boolean = true)`](../app/src/main/java/com/photocamultra/camera/CameraController.kt#L821): Focus (and spot metering) at a point. trigger = a deliberate tap: in AF-C it fires a one-shot focus straight away, then hands back to continuous AF once locked. Tracking updates move the area silently.
+  - [`clearFocusArea()`](../app/src/main/java/com/photocamultra/camera/CameraController.kt#L842): Wide area: let the camera choose (whole frame, faces first when enabled).
+  - [`calibrateWb()`](../app/src/main/java/com/photocamultra/camera/CameraController.kt#L845): Daylight reference for manual white balance (camera gains + color matrix under the D55 preset).
+  - [`srgbOfKelvin(k: Int): FloatArray`](../app/src/main/java/com/photocamultra/camera/CameraController.kt#L859): Colour of light with this temperature, as linear RGB.
+  - [`manualGains(day: RggbChannelVector): RggbChannelVector`](../app/src/main/java/com/photocamultra/camera/CameraController.kt#L870): Red, green and blue amplification for the chosen kelvin and tint, relative to daylight.
+  - [`setExposurePoint(nx: Float, ny: Float)`](../app/src/main/java/com/photocamultra/camera/CameraController.kt#L879): Separate spot-metering point (when not linked to focus).
+  - [`resetFocus()`](../app/src/main/java/com/photocamultra/camera/CameraController.kt#L886): Forgets point, lock and tracking.
+  - [`class Pending(val meta: ShotMeta, val spec: ShotSpec, val needRaw: Boolean, val needJpeg: Boolean)`](../app/src/main/java/com/photocamultra/camera/CameraController.kt#L901): A photo whose RAW, JPG and result haven't all arrived yet.
+  - [`captureBurst(spec: ShotSpec, meta: ShotMeta, fps: Int, rawOnly: Boolean)`](../app/src/main/java/com/photocamultra/camera/CameraController.kt#L926): Shoots until cancel(), [fps] photos a second (0 = as fast as this lens can). [rawOnly] leaves the JPG out, which is faster on most phones; the gallery picture is then made from the RAW data.
+  - [`capture(specs: List<ShotSpec>, meta: ShotMeta)`](../app/src/main/java/com/photocamultra/camera/CameraController.kt#L938): Takes these exposures one after the other; with a merge in [meta] the frames go there.
+  - [`settleFocus(target: Float, ln: Lens, done: (Float) -> Unit)`](../app/src/main/java/com/photocamultra/camera/CameraController.kt#L979): Manual focus at [target] as reported by the camera; calls back with the correction to apply to commands.
+  - [`cancel()`](../app/src/main/java/com/photocamultra/camera/CameraController.kt#L1004): Stops a series after the present frame.
+  - [`finishSeq()`](../app/src/main/java/com/photocamultra/camera/CameraController.kt#L1007): A series has ended: back to the normal preview.
+  - [`next()`](../app/src/main/java/com/photocamultra/camera/CameraController.kt#L1017): Takes the next exposure of a series, or waits when too many photos are still being written.
+  - [`stillRequest(sp: ShotSpec, meta: ShotMeta, withJpeg: Boolean, withPreview: Boolean, withRaw: Boolean = true, minNs: Long = 0L): CaptureRequest`](../app/src/main/java/com/photocamultra/camera/CameraController.kt#L1038): Builds a still request. Merge bursts skip the JPEG after the first frame and keep the preview alive.
+  - [`stillCallback(sp: ShotSpec, meta: ShotMeta, needRaw: Boolean, needJpeg: Boolean, sound: Boolean, done: () -> Unit)`](../app/src/main/java/com/photocamultra/camera/CameraController.kt#L1074): Collects the result of a photo.
+  - [`shoot(sp: ShotSpec)`](../app/src/main/java/com/photocamultra/camera/CameraController.kt#L1101): Sends one still request.
+  - [`depth(sp: ShotSpec)`](../app/src/main/java/com/photocamultra/camera/CameraController.kt#L1121): Frames queued ahead. Fewer when they are long, so stopping doesn't take many seconds.
+  - [`pumpFast()`](../app/src/main/java/com/photocamultra/camera/CameraController.kt#L1127): Keeps several frames queued, so the sensor runs back to back without a gap between exposures. Merges take a JPG with the first frame only; bursts take it with every frame if it was asked for.
+    - [`room()`](../app/src/main/java/com/photocamultra/camera/CameraController.kt#L1133): Room for one more? Merges: buffers not yet merged. Bursts: copies not yet written (JPG bursts sit in the app's own memory).
+  - [`startSequence()`](../app/src/main/java/com/photocamultra/camera/CameraController.kt#L1157): Starts a series. For a merge, focus and white balance are held, so all frames match.
+  - [`drain(r: ImageReader, isRaw: Boolean)`](../app/src/main/java/com/photocamultra/camera/CameraController.kt#L1174): Takes new frames from a reader. A reader lends out only a few frames at a time and throws when all are out (crash reported on 0.65): then frames nobody asked for are given back first; otherwise the new one simply waits its turn.
+  - [`onImage(img: Image, isRaw: Boolean)`](../app/src/main/java/com/photocamultra/camera/CameraController.kt#L1187): A RAW or JPG has arrived: finds the photo it belongs to by its time stamp.
+  - [`tryComplete(ts: Long, p: Pending)`](../app/src/main/java/com/photocamultra/camera/CameraController.kt#L1203): Saves the photo as soon as all its parts are there.
+  - [`class Shot(val meta: ShotMeta, val spec: ShotSpec, val raw: RawPx?, val rawResult: TotalCaptureResult, val jpeg: ByteArray?, val burst: Boolean)`](../app/src/main/java/com/photocamultra/camera/CameraController.kt#L1214): What is needed to write a photo, no longer tied to the camera's own few buffers when it comes from a burst.
+  - [`bytesOf(img: Image): ByteArray`](../app/src/main/java/com/photocamultra/camera/CameraController.kt#L1217): The JPEG bytes of a camera image.
+  - [`hand(p: Pending)`](../app/src/main/java/com/photocamultra/camera/CameraController.kt#L1220): Passes a complete photo on to be written.
+  - [`saveRoom(p: RawPx)`](../app/src/main/java/com/photocamultra/camera/CameraController.kt#L1253): Gives the frame back to the pool after saving.
+  - [`store(name: String, mime: String, len: Int, put: (java.io.OutputStream) -> Unit): String`](../app/src/main/java/com/photocamultra/camera/CameraController.kt#L1262): Writes a file and remembers its size, for the count of photos left.
+  - [`gpsOf(meta: ShotMeta): DoubleArray?`](../app/src/main/java/com/photocamultra/camera/CameraController.kt#L1269): Latitude, longitude and height for the file, if geotagging is on.
+  - [`cropInfo(meta: ShotMeta): Pair<Boolean, Float>`](../app/src/main/java/com/photocamultra/camera/CameraController.kt#L1272): Whether this photo is cropped, and to which shape.
+  - [`xmpOf(meta: ShotMeta, w: Int, h: Int): String?`](../app/src/main/java/com/photocamultra/camera/CameraController.kt#L1281): Lightroom settings for the file: crop and look, both changeable there. The sensor picture itself stays whole.
+  - [`writeDng(base: String, f: DngWriter.File)`](../app/src/main/java/com/photocamultra/camera/CameraController.kt#L1288): Writes a finished DNG; returns its address.
+  - [`coloured(j: ByteArray, meta: ShotMeta): ByteArray`](../app/src/main/java/com/photocamultra/camera/CameraController.kt#L1291): The photo's look or LUT baked into a JPEG.
+  - [`entryOf(meta: ShotMeta, jpg: String?, dng: String?, base: String, info: String, prev: String?, original: ByteArray?): GalleryEntry`](../app/src/main/java/com/photocamultra/camera/CameraController.kt#L1299): The gallery entry of a finished photo.
+  - [`save(p: Shot)`](../app/src/main/java/com/photocamultra/camera/CameraController.kt#L1307): Writes DNG and JPG of one photo.
+  - [`attach(ms: MergeSession, meta: ShotMeta, label: String, onProgress: (Int, Int) -> Unit)`](../app/src/main/java/com/photocamultra/camera/CameraController.kt#L1361): Hooks a merge session up so its result is written like any other shot.
+  - [`post(r: () -> Unit)`](../app/src/main/java/com/photocamultra/camera/CameraController.kt#L1395): Runs something on the main thread.
 
 ## Lenses.kt
 

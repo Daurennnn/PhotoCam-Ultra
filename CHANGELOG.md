@@ -2,6 +2,10 @@
 
 What changed for people who use the app. Newest first. Before 0.69 the app was called RAW Lab, in 0.69 and 0.70 PhotoCam Pro.
 
+## 0.82
+
+- **Stacked modes keep the focus**: High res, Low noise and the other merged modes no longer move the lens when shooting with autofocus (it could jump to 10 m). The autofocus is now held for the series instead of setting the distance by hand
+
 ## 0.81
 
 - **New icon**: a lens glass in a gold ring
