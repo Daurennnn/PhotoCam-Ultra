@@ -325,7 +325,7 @@ class CameraController(private val ctx: Context, private val prefs: Prefs, priva
         session = null
         if (!keep) try { device?.close() } catch (_: Exception) {}
         device = null
-        seq = null; busy = false; burst = false; dropRing()
+        seq = null; busy = false; burst = false; heldAf = null; dropRing()
         for (p in pending.values) p.close()
         pending.clear(); orphans.forEach { it.second.close() }; orphans.clear()
         val r = rawReader; val j = jpegReader; val a = anaReader
@@ -458,17 +458,49 @@ class CameraController(private val ctx: Context, private val prefs: Prefs, priva
         kickT = now0(); afLocked = false
         try { val b = previewBuilder() ?: return; b.put(CaptureRequest.CONTROL_AF_TRIGGER, CONTROL_AF_TRIGGER_START); s.capture(b.build(), null, handler) } catch (e: Exception) { Log.w(TAG, "af", e) } }
 
+    /** The autofocus mode held for a stacked series, so nothing changes between its frames. */
+    @Volatile private var heldAf: Int? = null
+    private fun afModeFor(ln: Lens): Int? = when {
+        (focusMode == 1 || spotAf(ln) || System.currentTimeMillis() < tapBoostUntil) && CONTROL_AF_MODE_AUTO in ln.afModes -> CONTROL_AF_MODE_AUTO
+        CONTROL_AF_MODE_CONTINUOUS_PICTURE in ln.afModes -> CONTROL_AF_MODE_CONTINUOUS_PICTURE
+        else -> null
+    }
+
+    /**
+     * Keeps the lens where autofocus put it. The distance the camera reports in AF must not be set by hand: on some lenses
+     * it is not true (the S25 Ultra jumped to 10 m), so the autofocus itself is held. Continuous AF is locked with a
+     * trigger; single AF stays put anyway until the next trigger.
+     */
+    private fun holdFocus(ln: Lens, done: () -> Unit) {
+        val mode = afModeFor(ln) ?: return done()
+        heldAf = mode; updatePreviewInternal()
+        if (mode != CONTROL_AF_MODE_CONTINUOUS_PICTURE) return done()
+        try { previewBuilder()?.let { b -> b.put(CaptureRequest.CONTROL_AF_TRIGGER, CONTROL_AF_TRIGGER_START); session?.capture(b.build(), previewCb, handler) } } catch (e: Exception) { Log.w(TAG, "af hold", e) }
+        val since = resultCount; val t0 = System.currentTimeMillis()
+        val wait = object : Runnable { override fun run() {
+            val locked = resultCount - since >= 2 && (lastAfState == CONTROL_AF_STATE_FOCUSED_LOCKED || lastAfState == CONTROL_AF_STATE_NOT_FOCUSED_LOCKED)
+            if (locked || cancelReq || System.currentTimeMillis() - t0 > 800) done() else handler.postDelayed(this, 25)
+        } }
+        handler.postDelayed(wait, 40)
+    }
+
+    /** Lets autofocus run again after a series. */
+    private fun releaseFocus() {
+        val mode = heldAf ?: return; heldAf = null
+        if (mode == CONTROL_AF_MODE_CONTINUOUS_PICTURE) { afLocked = false
+            try { previewBuilder()?.let { b -> b.put(CaptureRequest.CONTROL_AF_TRIGGER, CONTROL_AF_TRIGGER_CANCEL); session?.capture(b.build(), previewCb, handler) } } catch (e: Exception) { Log.w(TAG, "af release", e) } }
+        updatePreviewInternal()
+    }
+
     /** Focus settings that live picture and photos share. */
     private fun CaptureRequest.Builder.commonFocus(ln: Lens, overrideD: Float?) {
         val d = overrideD ?: if (manualFocus && ln.canFocus) focusD else null
         if (d != null && ln.canFocus) {
             put(CaptureRequest.CONTROL_AF_MODE, CONTROL_AF_MODE_OFF)
             put(CaptureRequest.LENS_FOCUS_DISTANCE, d.coerceIn(0f, ln.minFocus))
-        } else if ((focusMode == 1 || spotAf(ln) || System.currentTimeMillis() < tapBoostUntil) && CONTROL_AF_MODE_AUTO in ln.afModes) {
-            put(CaptureRequest.CONTROL_AF_MODE, CONTROL_AF_MODE_AUTO)
-            if (ln.maxAfRegions > 0) (regions ?: defaultRegions(ln))?.let { put(CaptureRequest.CONTROL_AF_REGIONS, it) }
-        } else if (CONTROL_AF_MODE_CONTINUOUS_PICTURE in ln.afModes) {
-            put(CaptureRequest.CONTROL_AF_MODE, CONTROL_AF_MODE_CONTINUOUS_PICTURE)
+        } else {
+            val mode = heldAf ?: afModeFor(ln) ?: return
+            put(CaptureRequest.CONTROL_AF_MODE, mode)
             if (ln.maxAfRegions > 0) (regions ?: defaultRegions(ln))?.let { put(CaptureRequest.CONTROL_AF_REGIONS, it) }
         }
     }
@@ -976,6 +1008,7 @@ class CameraController(private val ctx: Context, private val prefs: Prefs, priva
         val ms = seqMeta?.merge
         if (cancelReq && ms != null && ms.mode != MergeMode.MULTI) handler.postDelayed({ io.execute { ms.stop() } }, 600)
         seq = null; busy = false; burst = false; early?.first?.close(); early = null
+        releaseFocus()
         if (focusOverride != null || awbLocked || lens?.let { instantOn(it) } == true) { focusOverride = null; awbLocked = false; updatePreviewInternal() }
         post { l.onSequenceDone() }
     }
@@ -1127,8 +1160,8 @@ class CameraController(private val ctx: Context, private val prefs: Prefs, priva
         if (m != null) {
             // Lock everything at the first frame so the frames match: focus at its current distance, AWB held.
             val ln = lens
-            if (ln != null && ln.canFocus && !manualFocus && specs.all { it.focusD == null } && lastFocusD >= 0f) focusOverride = lastFocusD
             awbLocked = true
+            if (ln != null && ln.canFocus && !manualFocus && heldAf == null && specs.all { it.focusD == null }) { holdFocus(ln) { startSequence() }; return }
         }
         if (burst || m != null && specs.size > 1 && specs.all { it.focusD == null }) { fastSubmitted = 0; fastInflight = 0; pumpFast() }
         else next()
